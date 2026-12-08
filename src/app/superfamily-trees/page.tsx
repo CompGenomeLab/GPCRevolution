@@ -3,13 +3,8 @@ import { Suspense } from 'react';
 import { SuperfamilyTreeViewer } from '@/components/superfamily-trees/SuperfamilyTreeViewer';
 
 export const metadata: Metadata = {
-  title: 'Superfamily trees | GPCR Evolution DB',
+  title: 'Superfamily trees (Beta) | GPCR Evolution DB',
   description: 'Maximum likelihood trees of representative sequences from the GPCR families of the superfamily study.',
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-  },
 };
 
 export default function SuperfamilyTreesPage() {

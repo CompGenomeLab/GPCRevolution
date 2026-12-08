@@ -3,13 +3,8 @@ import { Suspense } from 'react';
 import { SpeciesViewer } from '@/components/species/SpeciesViewer';
 
 export const metadata: Metadata = {
-  title: 'GPCRs per species | GPCR Evolution DB',
+  title: 'GPCRs per species (Beta) | GPCR Evolution DB',
   description: 'Every potential GPCR of each searched eukaryotic genome, with the filtering step that kept or removed it.',
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-  },
 };
 
 export default function SpeciesPage() {

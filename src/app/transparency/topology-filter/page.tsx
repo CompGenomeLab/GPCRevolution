@@ -5,11 +5,6 @@ import { TopologyFilterViewer } from '@/components/topology-filter/TopologyFilte
 export const metadata: Metadata = {
   title: 'Topology filter | GPCR Evolution DB',
   description: 'The topology alignment of every GPCR family and what the 0.8 topology-score filter removed.',
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-  },
 };
 
 export default function TopologyFilterPage() {

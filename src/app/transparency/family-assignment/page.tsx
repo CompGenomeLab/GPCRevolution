@@ -5,11 +5,6 @@ import { FamilyAssignmentViewer } from '@/components/family-assignment/FamilyAss
 export const metadata: Metadata = {
   title: 'Family assignment | GPCR Evolution DB',
   description: 'How the members of each GPCR family were extracted from their search trees and filtered.',
-  robots: {
-    index: false,
-    follow: false,
-    nocache: true,
-  },
 };
 
 export default function FamilyAssignmentPage() {

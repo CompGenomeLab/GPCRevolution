@@ -418,6 +418,22 @@ export function SpeciesViewer() {
     return () => { cancelled = true; };
   }, [taxID, searchParams]);
 
+  // Each species gets its own title and description in the browser, so search engines list it by name; the
+  // route stays one static page and no page per species is built.
+  useEffect(() => {
+    if (!data) return;
+    document.title = `${data.name} GPCRs (Beta) | GPCR Evolution DB`;
+    const desc = `${data.total.toLocaleString('en-US')} GPCRs in ${Object.keys(data.counts).length} families ` +
+      `in the ${data.name} proteome, with every potential GPCR and the filtering step that kept or removed it.`;
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'description';
+      document.head.appendChild(meta);
+    }
+    meta.content = desc;
+  }, [data]);
+
   const display = useMemo(() => {
     const m: Record<string, string> = {};
     index?.families.forEach(f => { m[f.key] = f.display; });
@@ -498,7 +514,12 @@ export function SpeciesViewer() {
 
       {data && index && (
         <>
-          <h1 className="text-3xl font-bold"><i>{data.name}</i></h1>
+          <h1 className="flex items-center gap-3 text-3xl font-bold">
+            <i>{data.name}</i>
+            <span className="rounded-sm bg-[#424874]/10 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-[#424874] dark:bg-[#E6E6FA]/15 dark:text-[#E6E6FA]">
+              Beta
+            </span>
+          </h1>
 
           <Taxonomy data={data} />
 
