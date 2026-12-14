@@ -2,8 +2,10 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { Download } from 'lucide-react'
+import { ChevronDown, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { SortTh, downloadTsv } from '@/components/species/parts'
 import { FastaDownloadButton } from '@/components/FastaDownloadButton'
 import { SEQUENCE_FAMILIES, countSequences, downloadFastaZip } from '@/lib/sequence-download'
@@ -25,10 +27,19 @@ const lineageValue = (row: TaxonomyRecord, level: string) => {
   return v === 'NA' ? '' : v
 }
 
+/** Ranks of the taxonomy column at first; the user picks among all the ranks the page offers. */
+const DEFAULT_TAXONOMY_RANKS = ['kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species']
+
+/** The genome's taxonomy as one string, ranks joined by ';' (as GTDB does); a missing rank is '-', so every row has
+ * the same positions. */
+const taxonomyString = (row: TaxonomyRecord, ranks: string[]) => ranks.map(l => lineageValue(row, l) || '-').join(';')
+
 /** The genomes in view with their lineages and their counts for the shown families, in the order of the plot. */
-export function CountTable({ data, selectedLevels, activeGenes, countMap, finalStep = true }: {
+export function CountTable({ data, selectedLevels, availableLevels, activeGenes, countMap, finalStep = true }: {
   data: TaxonomyRecord[]
   selectedLevels: TaxonomicLevel[]
+  /** the ranks the page offers, in rank order: the choices of the taxonomy column */
+  availableLevels: TaxonomicLevel[]
   activeGenes: string[]
   countMap: Map<string, GeneCountData>
   /** whether the counts shown are of the final step (the only one with sequence files) */
@@ -39,6 +50,14 @@ export function CountTable({ data, selectedLevels, activeGenes, countMap, finalS
     !cur || cur.col !== col ? { col, dir: -1 } : cur.dir === -1 ? { col, dir: 1 } : null)
   // the species column is always shown, so the species rank is not repeated as a lineage column
   const levels = selectedLevels.filter(l => l !== 'species')
+  // the last column: the full taxonomy over the ranks picked, in rank order; none picked, no column
+  const [taxonomyPicked, setTaxonomyPicked] = useState<string[]>(
+    () => DEFAULT_TAXONOMY_RANKS.filter(l => availableLevels.includes(l)))
+  const taxonomyRanks = useMemo(() => availableLevels.filter(l => taxonomyPicked.includes(l)),
+    [availableLevels, taxonomyPicked])
+  const toggleRank = (l: string, on: boolean) =>
+    setTaxonomyPicked(cur => (on ? [...cur, l] : cur.filter(x => x !== l)))
+  const taxonomyHeader = taxonomyRanks.join(';')
 
   // Rows in the order of the clicked column; without one, in the order of the plot.
   const rows = useMemo(() => {
@@ -46,6 +65,7 @@ export function CountTable({ data, selectedLevels, activeGenes, countMap, finalS
     const key = (r: TaxonomyRecord): string | number => {
       if (sort.col === 'species') return genomeName(r).toLowerCase()
       if (sort.col.startsWith('lin:')) return lineageValue(r, sort.col.slice(4)).toLowerCase()
+      if (sort.col === 'taxonomy') return taxonomyString(r, taxonomyRanks).toLowerCase()
       return countMap.get(String(r.taxID))?.[sort.col.slice(4)] ?? 0
     }
     return [...data].sort((a, b) => {
@@ -54,7 +74,7 @@ export function CountTable({ data, selectedLevels, activeGenes, countMap, finalS
       if ((ka === '') !== (kb === '')) return ka === '' ? 1 : -1
       return (ka < kb ? -1 : ka > kb ? 1 : 0) * sort.dir
     })
-  }, [data, sort, countMap])
+  }, [data, sort, countMap, taxonomyRanks])
 
   // the study's families among the shown columns (uploaded columns carry a '*' and have no sequences)
   const families = useMemo(() => activeGenes.filter(g => g.endsWith('_count')).map(g => g.slice(0, -'_count'.length))
@@ -82,6 +102,26 @@ export function CountTable({ data, selectedLevels, activeGenes, countMap, finalS
           <span className="text-sm font-normal text-muted-foreground">{fmtInt(data.length)} genomes</span>
         </h2>
         <div className="flex flex-wrap items-center gap-2">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" title="The ranks of the Taxonomy column, the last column of the table">
+              Taxonomy column ({taxonomyRanks.length ? `${taxonomyRanks.length} ranks` : 'off'})
+              <ChevronDown className="ml-1 h-4 w-4" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end" className="w-56 p-2">
+            <div className="mb-1 flex justify-between px-1 text-xs">
+              <button type="button" className="cursor-pointer underline" onClick={() => setTaxonomyPicked(availableLevels)}>All</button>
+              <button type="button" className="cursor-pointer underline" onClick={() => setTaxonomyPicked([])}>None</button>
+            </div>
+            {availableLevels.map(l => (
+              <label key={l} className="flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm hover:bg-muted">
+                <Checkbox checked={taxonomyPicked.includes(l)} onCheckedChange={c => toggleRank(l, c === true)} />
+                <span className="capitalize">{l}</span>
+              </label>
+            ))}
+          </PopoverContent>
+        </Popover>
         <FastaDownloadButton count={fastaCount}
           detail={`The sequences counted in the table: ${fastaCount === null ? '…' : fmtInt(fastaCount)} final members of ` +
             `${families.length} ${families.length === 1 ? 'family' : 'families'} in ${fmtInt(taxids.length)} genomes, ` +
@@ -91,11 +131,13 @@ export function CountTable({ data, selectedLevels, activeGenes, countMap, finalS
           download={onProgress => downloadFastaZip({ families, taxids, name: 'taxonomic_distribution', onProgress })} />
         <Button variant="outline" size="sm" title="The table as shown (genomes, lineages and families in view), as TSV" onClick={() => downloadTsv(
           'taxonomic_distribution_counts.tsv',
-          ['taxID', 'species', ...levels, ...activeGenes.map(formatPhyleticGeneLabel)],
+          ['taxID', 'species', ...levels, ...activeGenes.map(formatPhyleticGeneLabel),
+           ...(taxonomyRanks.length ? [taxonomyHeader] : [])],
           rows.map(r => {
             const counts = countMap.get(String(r.taxID))
             return [String(r.taxID), genomeName(r), ...levels.map(l => lineageValue(r, l)),
-                    ...activeGenes.map(g => counts?.[g] ?? 0)]
+                    ...activeGenes.map(g => counts?.[g] ?? 0),
+                    ...(taxonomyRanks.length ? [taxonomyString(r, taxonomyRanks)] : [])]
           }))}>
           <Download className="mr-1 h-4 w-4" /> Download counts
         </Button>
@@ -114,6 +156,11 @@ export function CountTable({ data, selectedLevels, activeGenes, countMap, finalS
                   {formatPhyleticGeneLabel(g)}
                 </SortTh>
               ))}
+              {taxonomyRanks.length > 0 && (
+                <SortTh col="taxonomy" sort={sort} onSort={onSort}>
+                  Taxonomy <span className="normal-case tracking-normal font-normal">({taxonomyHeader})</span>
+                </SortTh>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -134,6 +181,9 @@ export function CountTable({ data, selectedLevels, activeGenes, countMap, finalS
                     const c = counts?.[g] ?? 0
                     return <td key={g} className={`px-3 py-1 text-right tabular-nums ${c ? '' : 'text-muted-foreground'}`}>{fmtInt(c)}</td>
                   })}
+                  {taxonomyRanks.length > 0 && (
+                    <td className="px-3 py-1 text-xs text-muted-foreground">{taxonomyString(r, taxonomyRanks)}</td>
+                  )}
                 </tr>
               )
             })}

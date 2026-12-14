@@ -22,6 +22,7 @@ export const RELEASES: Release[] = [
       { text: 'Receptors grouped into the 19 GPCR families of the superfamily analysis; Class B split into B1 and B2' },
       { text: 'Six proteins that are not GPCRs removed from the receptor list (GPR107, GPR108, GPR137A/B/C, TPRA1)' },
       { text: 'Home page statistics for the superfamily data and a card for every tool', href: '/' },
+      { text: 'Family Taxonomic Distribution count table: a Taxonomy column with the ranks of your choice', href: '/taxonomic-distribution' },
     ],
   },
   {

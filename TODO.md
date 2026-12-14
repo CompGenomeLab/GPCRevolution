@@ -73,19 +73,6 @@ items follow.
   Built with it (2026-10-23): a click on a family count cell opens that genome's species page filtered to the
   family (`/species?taxid=..&family=..`), the hover names the genome, and at 25 genomes or fewer in view the
   plot lists links to their species pages.
-- [ ] **Phyletic distribution, table of what is shown (later; user, 2026-10-23).** A table under the plot listing
-  the genomes currently in view, with a species name column, their counts per shown family and a link to each
-  species page. It follows the plot: as the user clicks lineages and zooms in or out, the table shows exactly the
-  genomes and families in view, at the Source Data step selected. Downloads integrated into it: the table as TSV,
-  and the sequences in view as FASTA. A right-click menu was considered and set aside (too much to ask of users).
-  Depends on: our own sequences (UniProt 2025_02, as searched) saved and served by the site, per genome or per
-  family, which is not done yet; no fetching from UniProt.
-  **Count table built 2026-10-23, committed and pushed 2026-10-24 (`3bee107`), under review:** `src/components/phyletic-distribution/CountTable.tsx`
-  under the plot. Columns: the selected lineage ranks, species (always, linked to its species page), then the
-  selected families in plot order; counts from the Source Data step selected; rows = genomes in view (follows
-  lineage clicks and filters); sortable headers and TSV download as on the species page (`SortTh`, `downloadTsv`
-  now exported from `SpeciesViewer.tsx`). Built 2026-10-24: "Download FASTA" (final members of the genomes and
-  families in view; Final step only) and "Download counts" (the table as shown, TSV) above the table.
 - [ ] **Topology filter and long ICL3 (found 2026-10-23, user to decide).** `trimal -gt 0.1` drops the TM6/TM7
   columns of sequences with a long ICL3 (human CHRM1-5, HRH1), so they score 0 there and fail. Scoring over the
   helices present (at least 5) would recover 9,429 of 16,853 topology removals (Class A 7,712). Changes the
@@ -196,6 +183,13 @@ items follow.
   structural-overlap tool. The viewer itself needs further improvement first (user, 2026-10-22).
 
 ## Done
+
+- 2026-12-14
+  - Taxonomic distribution count table (`src/components/phyletic-distribution/CountTable.tsx`, built 2026-10-23,
+    pushed 2026-10-24 in `3bee107`): genomes in view with the selected lineage ranks, species (linked to its
+    species page) and the selected families at the Source Data step selected; sortable; "Download counts" (TSV)
+    and "Download FASTA" (Final step). Reviewed by the user; last column added: Taxonomy, the ranks picked (default
+    kingdom to species, any of the page's ranks by checkbox) joined by ';' as in GTDB, '-' for a missing rank.
 
 - 2026-12-13 (checked; the work itself was committed and pushed earlier)
   - ML trees page `/superfamily-trees`: live, in the Tools menu as a Beta entry (`3bee107`, 2026-10-24), Figure 3

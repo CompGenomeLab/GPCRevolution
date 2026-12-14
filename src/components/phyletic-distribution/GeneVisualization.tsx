@@ -221,6 +221,7 @@ export function GeneVisualization() {
           <CountTable
             data={state.raw}
             selectedLevels={state.selectedLevels}
+            availableLevels={state.availableLevels}
             activeGenes={state.activeGenes}
             countMap={state.countMap}
             finalStep={sourceData === 'final'}
