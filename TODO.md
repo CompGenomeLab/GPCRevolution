@@ -36,10 +36,7 @@ items follow.
   - **FASTA download built 2026-10-24:** "Download FASTA" above the sequence table gives exactly the rows shown
     (kept, removed and control sequences, after the filters and search), one FASTA per family in a ZIP;
     `public/sequences/` (final, `removed/`, `controls/`; indexes by `scripts/index-sequence-fasta.mjs`; README
-    "Sequence downloads"). Still to check on the live site: the download reads only the needed parts of the large
-    sequence files (HTTP range requests, `src/lib/sequence-download.ts`). If the host ignores them, the download
-    still works but fetches each whole file, so it is slow. Check in the browser's Network tab that the sequence
-    files answer with status 206 (part of the file) rather than 200 (the whole file).
+    "Sequence downloads"). Checked on the live site 2026-12-14 (user): the download works.
   - **Literature sequences on the species pages (long run; user, 2026-10-24).** All sequences of the literature
     comparison (not only the 18 of the trees), each on its species page with the study's citation, the family
     the study gave, our matching family and the MMseqs2 search metrics (best hit, bits, identity, coverage,
