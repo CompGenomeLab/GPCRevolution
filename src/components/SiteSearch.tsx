@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { PageBadge } from '@/components/species/parts';
 import receptors from '../../public/receptors.json';
 
 interface Receptor {
@@ -16,8 +17,10 @@ interface Receptor {
   name: string;
 }
 
-/** taxID, scientific name, NCBI common name, lineage, GPCRs (public/species/search.json) */
-type SpeciesHit = [string, string, string, string, number];
+/** taxID, scientific name, NCBI common name, lineage, GPCRs (public/species/search.json); a genome known only
+ * from published studies has a sixth field, 1, and counts its literature sequences instead
+ * (public/species/literature/search.json; its key is lit-<name> when it has no NCBI species taxID) */
+type SpeciesHit = [string, string, string, string, number, 1?];
 
 export type SearchScope = 'receptors' | 'species';
 
@@ -39,12 +42,14 @@ const PLACEHOLDERS: Record<'hero' | 'compact', Record<SearchScope, string>> = {
   },
 };
 
-// Loaded once, the first time a species search runs.
+// Loaded once, the first time a species search runs: our searched genomes, then the literature-only ones (the
+// search still works without the latter).
 let speciesList: Promise<SpeciesHit[]> | null = null;
 function loadSpecies() {
   if (!speciesList) {
-    speciesList = fetch('/species/search.json')
-      .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+    const get = (url: string) => fetch(url).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+    speciesList = Promise.all([get('/species/search.json'), get('/species/literature/search.json').catch(() => [])])
+      .then(([ours, literature]) => [...ours, ...literature])
       .catch(e => { speciesList = null; throw e; });
   }
   return speciesList;
@@ -183,17 +188,22 @@ export function SiteSearch({ variant = 'compact', className, scope: scopeProp, o
               </CommandGroup>
             ) : (
               <CommandGroup>
-                {speciesHits.map(([taxID, name, common, lineage, total]) => (
+                {speciesHits.map(([taxID, name, common, lineage, total, literature]) => (
                   <CommandItem key={taxID} value={`${taxID} ${name}`} className="cursor-pointer text-left"
                                onSelect={() => go(`/species?taxid=${encodeURIComponent(taxID)}`)}>
                     <div className="flex w-full flex-col items-start">
-                      <span className="font-medium">
-                        <i>{name}</i>{common ? (
-                          <span className="font-normal text-muted-foreground"> | {common.charAt(0).toUpperCase() + common.slice(1)}</span>
-                        ) : null}
+                      <span className="flex items-center gap-2 font-medium">
+                        <span>
+                          <i>{name}</i>{common ? (
+                            <span className="font-normal text-muted-foreground"> | {common.charAt(0).toUpperCase() + common.slice(1)}</span>
+                          ) : null}
+                        </span>
+                        {literature ? <PageBadge kind="literature" className="px-1 py-px text-[10px] leading-none" /> : null}
                       </span>
                       <span className="text-sm text-muted-foreground">
-                        {lineage} | GPCRs: {total.toLocaleString('en-US')} | Taxonomy ID: {taxID}
+                        {[lineage,
+                          literature ? `Literature sequences: ${total.toLocaleString('en-US')}` : `GPCRs: ${total.toLocaleString('en-US')}`,
+                          taxID.startsWith('lit-') ? '' : `Taxonomy ID: ${taxID}`].filter(Boolean).join(' | ')}
                       </span>
                     </div>
                   </CommandItem>

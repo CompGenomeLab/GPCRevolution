@@ -2,16 +2,19 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Check, Download, Loader2, X } from 'lucide-react';
+import { AlertTriangle, Check, Download, Loader2, X } from 'lucide-react';
 import { FastaDownloadButton } from '@/components/FastaDownloadButton';
 import { downloadSequencesZip, type SequenceRef } from '@/lib/sequence-download';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ControlHint } from '@/components/phyletic-distribution/ControlPanel';
-import type { GpcrRow, SpeciesIndex, SpeciesPayload } from '@/types/species';
+import type { GpcrRow, LiteratureGenome, LiteratureIndex, SpeciesIndex, SpeciesPayload } from '@/types/species';
+import { LiteratureGenomeView, LiteratureSection } from './Literature';
+import { PageBadge, Section, SortTh, Taxonomy, downloadTsv, fmtInt } from './parts';
 
 const DATA_DIR = '/species';
+const LITERATURE_DIR = '/species/literature';
 const DEFAULT_TAXID = '9606';
 const CUTOFF = 0.8;
 const RED = 'text-[#b3261e]';
@@ -28,8 +31,6 @@ const OUTCOMES: [string, string, (r: GpcrRow) => boolean][] = [
   ['overlap', 'Given to the other family', r => r[4] === 'overlap'],
   ['dikarya', 'Fungal, moved from Class A to GPR1', r => r[4] === 'dikarya'],
 ];
-
-const fmtInt = (n: number) => n.toLocaleString('en-US');
 
 function evalueNumber(e: string) {
   const v = parseFloat(e);
@@ -132,95 +133,6 @@ function PipelineTable({ index, data, onPick }: {
         </tbody>
       </table>
     </div>
-  );
-}
-
-const LINK = 'underline decoration-dotted hover:text-foreground';
-/** Ranks shown before the lineage is expanded; the genome itself and the added groupings are always shown. */
-const CANONICAL_RANKS = new Set(['domain', 'superkingdom', 'kingdom', 'phylum', 'class', 'order', 'family', 'genus', 'species']);
-
-/** The lineage from Eukaryota down to the genome, in our taxonomy: NCBI with the
- * groupings it lacks (Unikonta, Archaeplastida, Holozoa, Holomycota) added. */
-function Taxonomy({ data }: { data: SpeciesPayload }) {
-  const [expanded, setExpanded] = useState(false);
-  const path = data.taxonomy;
-  // the groupings we added (negative taxIDs) are always shown
-  const canonical = path.filter((n, i) => CANONICAL_RANKS.has(n[2]) || n[0] < 0 || i === path.length - 1);
-  const collapsible = canonical.length < path.length;
-  const hidden = collapsible && !expanded ? path.length - canonical.length : 0;
-  const shown = hidden ? canonical : path;
-  const added = path.some(n => n[0] < 0);
-  const toggle = (
-    <button type="button" onClick={() => setExpanded(e => !e)}
-            className="rounded border border-dashed px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground">
-      {hidden ? `show all ${path.length} levels` : 'show main ranks only'}
-    </button>
-  );
-  return (
-    <Section title="Taxonomy" hint={<>
-      The lineage of this genome, from Eukaryota down to the species, as in the NCBI Taxonomy. Only the main ranks
-      are shown until the lineage is expanded. Groupings marked * were added by us and are not NCBI nodes.</>}>
-      <div className="space-y-2 rounded-lg border px-4 py-3">
-      <ol className="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-sm">
-        {shown.map(([id, name, rank], i) => {
-          const last = i === shown.length - 1;
-          const synthetic = id < 0;
-          const label = rank && rank !== 'no rank' ? rank : '';
-          return (
-            <li key={id} className="inline-flex items-center gap-1">
-              {synthetic ? (
-                <span className="rounded border border-dashed border-amber-500 px-1.5 py-0.5 text-amber-800 dark:text-amber-300"
-                      title={`${name}: a grouping we added; it is not an NCBI Taxonomy node`}>
-                  {name}*
-                </span>
-              ) : (
-                <a target="_blank" rel="noreferrer" title={label || undefined}
-                   href={`https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=${id}`}
-                   className={`rounded px-1.5 py-0.5 hover:bg-muted ${last ? 'font-semibold' : ''}`}>
-                  {['genus', 'species', 'subspecies', 'strain', 'subgenus'].includes(rank) ? <i>{name}</i> : name}
-                  {label && <span className="ml-1 text-[10px] uppercase tracking-wide text-muted-foreground">{label}</span>}
-                </a>
-              )}
-              {!last && <span className="text-muted-foreground">›</span>}
-            </li>
-          );
-        })}
-        {collapsible && <li className="ml-1">{toggle}</li>}
-      </ol>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 pt-1">
-        <p className="text-xs text-muted-foreground">
-          {added ? '* Grouping we added to the NCBI Taxonomy; it is not an NCBI node.' : ''}
-        </p>
-        <div className="ml-auto flex flex-wrap justify-end gap-x-4 text-sm text-muted-foreground">
-          <span>Taxonomy ID: <span className="tabular-nums text-foreground">{data.taxID}</span></span>
-          <a className={LINK} target="_blank" rel="noreferrer"
-             href={`https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=${data.taxID}`}>NCBI Taxonomy</a>
-          <a className={LINK} target="_blank" rel="noreferrer"
-             href={`https://www.uniprot.org/taxonomy/${data.taxID}`}>UniProt taxonomy</a>
-          <a className={LINK} target="_blank" rel="noreferrer"
-             href={`https://www.uniprot.org/proteomes?query=organism_id:${data.taxID}`}>UniProt proteome</a>
-        </div>
-      </div>
-      </div>
-    </Section>
-  );
-}
-
-/** A titled part of the page: the title above, any links beside it, the content below. */
-function Section({ title, hint, aside, children }: {
-  title: string; hint?: React.ReactNode; aside?: React.ReactNode; children: React.ReactNode;
-}) {
-  return (
-    <section className="space-y-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="inline-flex items-center gap-1 text-lg font-bold">
-          {title}
-          {hint && <ControlHint id={'hint-' + title.replace(/\W+/g, '-')} label={`About ${title}`}>{hint}</ControlHint>}
-        </h2>
-        {aside}
-      </div>
-      {children}
-    </section>
   );
 }
 
@@ -350,39 +262,8 @@ function Summary({ index, data, family, outcome, onPick }: {
 type SortColumn = 'accession' | 'gene' | 'protein' | 'family' | 'evalue' | 'core' | 'topology' | 'overlap' | 'final';
 type SortState = { col: SortColumn; dir: 1 | -1 } | null;
 
-/** A column header that sorts the table: first click ascending, second descending, third back to the default. */
-export function SortTh<C extends string = SortColumn>({ col, sort, onSort, className = '', hint, children }: {
-  col: C; sort: { col: C; dir: 1 | -1 } | null; onSort: (col: C) => void; className?: string;
-  hint?: React.ReactNode; children: React.ReactNode;
-}) {
-  const on = sort?.col === col;
-  const Icon = !on ? ArrowUpDown : sort.dir === 1 ? ArrowUp : ArrowDown;
-  return (
-    <th className={`px-3 py-2 ${className}`} aria-sort={on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
-      <span className="inline-flex items-center gap-1">
-        <button type="button" onClick={() => onSort(col)}
-                className={`inline-flex cursor-pointer items-center gap-1 uppercase tracking-wide hover:text-foreground ${on ? 'text-foreground' : ''}`}>
-          {children}
-          <Icon className={`h-3 w-3 ${on ? '' : 'opacity-40'}`} aria-hidden />
-        </button>
-        {hint}
-      </span>
-    </th>
-  );
-}
-
 function Mark({ ok }: { ok: boolean }) {
   return ok ? <Check className="inline h-4 w-4 text-emerald-600" /> : <X className={`inline h-4 w-4 ${RED}`} />;
-}
-
-export function downloadTsv(name: string, header: string[], rows: (string | number | null)[][]) {
-  const text = [header, ...rows].map(r => r.map(v => (v === null ? '' : String(v))).join('\t')).join('\n') + '\n';
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/tab-separated-values' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 export function SpeciesViewer() {
@@ -406,25 +287,55 @@ export function SpeciesViewer() {
       .catch(e => setError(String(e)));
   }, []);
 
+  // The literature index tells which genomes have literature rows, and which of them are literature-only
+  // (no proteome of ours). Without it the page still shows our own data.
+  const [litIndex, setLitIndex] = useState<LiteratureIndex | null | undefined>(undefined);
+  const [litData, setLitData] = useState<LiteratureGenome | null>(null);
   useEffect(() => {
+    fetch(LITERATURE_DIR + '/index.json')
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(setLitIndex)
+      .catch(() => setLitIndex(null));
+  }, []);
+
+  useEffect(() => {
+    if (litIndex === undefined) return;
     let cancelled = false;
     setLoading(true);
     setError(null);
-    fetch(`${DATA_DIR}/species/${encodeURIComponent(taxID)}.json`)
-      .then(r => { if (!r.ok) throw new Error('taxID ' + taxID + ' ' + r.status); return r.json(); })
-      .then(d => { if (!cancelled) { setData(d); setFamily(searchParams.get('family') || 'all'); setOutcome('all'); setText(''); } })
+    const entry = litIndex?.genomes[taxID];
+    const literatureOnly = entry ? entry[2] === 0 : false;
+    const getJson = (url: string, what: string) => fetch(url)
+      .then(r => { if (!r.ok) throw new Error(what + ' ' + r.status); return r.json(); });
+    Promise.all([
+      literatureOnly ? null : getJson(`${DATA_DIR}/species/${encodeURIComponent(taxID)}.json`, 'taxID ' + taxID),
+      entry ? getJson(`${LITERATURE_DIR}/genomes/${encodeURIComponent(taxID)}.json`, 'literature ' + taxID) : null,
+    ])
+      .then(([d, lit]) => {
+        if (cancelled) return;
+        setData(d);
+        setLitData(lit);
+        setFamily(searchParams.get('family') || 'all'); setOutcome('all'); setText('');
+      })
       .catch(e => { if (!cancelled) setError(String(e)); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [taxID, searchParams]);
+  }, [taxID, searchParams, litIndex]);
 
   // Each species gets its own title and description in the browser, so search engines list it by name; the
   // route stays one static page and no page per species is built.
   useEffect(() => {
-    if (!data) return;
-    document.title = `${data.name} GPCRs (Beta) | GPCR Evolution DB`;
-    const desc = `${data.total.toLocaleString('en-US')} GPCRs in ${Object.keys(data.counts).length} families ` +
-      `in the ${data.name} proteome, with every potential GPCR and the filtering step that kept or removed it.`;
+    if (!data && !litData) return;
+    let desc: string;
+    if (data) {
+      document.title = `${data.name} GPCRs (Beta) | GPCR Evolution DB`;
+      desc = `${data.total.toLocaleString('en-US')} GPCRs in ${Object.keys(data.counts).length} families ` +
+        `in the ${data.name} proteome, with every potential GPCR and the filtering step that kept or removed it.`;
+    } else {
+      document.title = `${litData!.name} GPCRs (Literature) | GPCR Evolution DB`;
+      desc = `${litData!.rows.length.toLocaleString('en-US')} GPCRs reported for ${litData!.name} in published ` +
+        'studies, with their family labels and our matching proteins and families.';
+    }
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
     if (!meta) {
       meta = document.createElement('meta');
@@ -432,7 +343,7 @@ export function SpeciesViewer() {
       document.head.appendChild(meta);
     }
     meta.content = desc;
-  }, [data]);
+  }, [data, litData]);
 
   const display = useMemo(() => {
     const m: Record<string, string> = {};
@@ -516,12 +427,10 @@ export function SpeciesViewer() {
         <>
           <h1 className="flex items-center gap-3 text-3xl font-bold">
             <i>{data.name}</i>
-            <span className="rounded-sm bg-[#424874]/10 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-[#424874] dark:bg-[#E6E6FA]/15 dark:text-[#E6E6FA]">
-              Beta
-            </span>
+            <PageBadge kind="beta" />
           </h1>
 
-          <Taxonomy data={data} />
+          <Taxonomy taxonomy={data.taxonomy} taxID={data.taxID} />
 
           <Controls index={index} data={data} active={family} onPick={k => {
             setFamily(k);
@@ -668,8 +577,13 @@ export function SpeciesViewer() {
               }} />
             </div>
           </details>
+
+          {litIndex && litData && <LiteratureSection index={litIndex} data={litData} familyName={name} />}
         </>
       )}
+
+      {/* a genome known only from published studies: no proteome of ours */}
+      {!data && litIndex && litData && <LiteratureGenomeView index={litIndex} data={litData} familyName={name} />}
     </div>
   );
 }

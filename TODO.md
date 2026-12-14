@@ -40,6 +40,28 @@ items follow.
     the study gave, our matching family and the MMseqs2 search metrics (best hit, bits, identity, coverage,
     E-value; `05_literature_comparison` of the archive). Keep them apart from our counts (391,856 stays as
     published). Species with literature sequences only (e.g. Petromyzon marinus) would need their own pages.
+    **Committed 2026-12-13 (not pushed):** "Literature" section of the species pages and literature-only genome pages
+    (`src/components/species/Literature.tsx`), data `public/species/literature/` (1,463 genomes, 49,663 rows; 862
+    of ours, 601 literature-only) from `scripts/build_literature_species.py --archive <release/ or the archive zip>
+    --species-dir public/species --out public/species/literature` (now also runs from the unpacked archive).
+    - 2026-12-13: study list links each study's full reference to its DOI (`CITATIONS` in the builder, from the
+      superfamily manuscript's reference list); the study filter is only the menu above the table.
+    - 2026-12-13, taxonomy of the literature-only genomes: all 601 now have a lineage (582 species, 16 genus,
+      3 higher; before, 10 had none and 23 only a genus). Checked in order: closeness to our species (archive
+      taxdump, sequence hits), the studies' own tables (Liu et al. Table S1/S3 MycoCosm portals; Garcia De Las
+      Bayonas & King Supplementary Table 1 and EukProt dataset IDs), then the current NCBI Taxonomy. **The study
+      is the reference** (user): a page keeps the study's name and its own page; NCBI only gives the lineage, with
+      a note on the page on how NCBI records it (`TAXON_OVERRIDES`, each with its source; `placement` field).
+      Fixed this way: Mortierella globulifera AD054 (NCBI Dissophora globulifera), Rhodosporidium glutinis ATCC
+      204091 (Rhodotorula glutinis; NCBI files the strain under R. toruloides), Absidia padenii NRRL 2977
+      (Chlamydoabsidia padenii), Pinnaticoemansia coranantispora and Phyllosticta citrichinaensis x2 (NCBI
+      spellings coronantispora, citrichinensis), Saccharomycetaceae sp Ashbya aceri ([Ashbya] aceris), Exophiala
+      limosa JF 03-4F (E. viscosa: its genome paper, Carr et al. 2023 G3 jkad110, names JF 03-4F / CBS 148802 an
+      additional strain of E. viscosa; "limosa" is not in the paper), Pycnoporus and Melanogaster at the fungal
+      genus (both names are also animal genera), MAST-03A/04A/04C (strains MAST-3A/4A/4C-sp1 from the EukProt
+      IDs), Colponemidia sp split into Colp-10 and Colp-15 (two EukProt datasets), Acanthoecidae, Apusomonadida,
+      Bicosoecida at the family/order. Garcia's misspellings Choanoeca perplea / flea merged into C. perplexa /
+      C. flexa (`MANUAL_NAMES`; rows marked "reported as"). cf./afn. strains and "sp" protists stay at genus.
 - [ ] **Phyletic distribution, filtering steps: built 2026-10-23, not committed.** Source Data now offers the five
   steps (found, seven-helix core, structural fit, overlaps resolved, final; final opens first), explained in its
   info hint. Tables `public/phyletic-distribution/tax_counts_per_family_{clade,core,topology,overlap}.tsv` from
@@ -66,9 +88,36 @@ items follow.
   columns of sequences with a long ICL3 (human CHRM1-5, HRH1), so they score 0 there and fail. Scoring over the
   helices present (at least 5) would recover 9,429 of 16,853 topology removals (Class A 7,712). Changes the
   paper's counts; not applied.
+  Decided (user, 2026-12-13): fix later, and name it as a limitation in the paper's Discussion. The literature
+  comparison on the species pages shows it directly: known receptors removed by the topology filter, e.g. human
+  and mouse muscarinic M1-M5, HRH1, GnRHR, CysLT2, GPR75 and ADGRL4, and many zebrafish muscarinic receptors
+  (Filter column "Topology").
+- [ ] **Liu et al. 2026 class C6 (RGS-domain 7TM, "GprK-like") is Class C (user, 2026-12-13): future work.**
+  None of the 774 C6 sequences is in any of our clades, but 226 (174 direct matches, 52 loose) were taken into
+  the Class C search tree, and by no other search (the "Class C?" red labels on the species pages). They come
+  from 128 fungal genomes, 125 of which have no Class C member of ours. Next: place them in the Class C search
+  tree and compare their scores with the extracted Class C members (archive `01_homology_search/classC/`), and
+  decide how to bring them into Class C. Related, same check: Liu C16 (112) and Garcia De Las Bayonas & King
+  Glutamate (25) red "Class C?" proteins, and the early-diverging fungi with red "Class A?" but no Class A of
+  ours (Rhizophagus irregularis, Rozella allomycis, Glomus cerebriforme, Thamnocephalis sphaerospora).
 - [ ] **Recover sequences filtered out wrongly (idea, user, 2026-10-24; no solid approach yet).** Some true
   GPCRs are removed by the filters (e.g. the long-ICL3 case above). Find a general way to recover them for the
   database without changing the paper's counts, e.g. as a separate, flagged set.
+- [ ] **GPCR check and annotation tool (idea, user, 2026-12-13).** A tool that says whether a sequence is a GPCR
+  and what the evidence is, using the paper's molecular definition: align the candidate structurally to the
+  structural alignment of the 19 families, run the motif check, report its similarity to each family, and show
+  which motifs and domains it has. Two uses: people check their own sequences, and match a receptor of interest
+  to a family to see its motifs and domains (an annotation tool). Could also be the general way to recover the
+  sequences filtered out wrongly (item above). Test cases from the literature comparison (species pages):
+  - likely GPCRs we miss: Liu C6 (Class C searches only), Liu C16 and Garcia Glutamate red "Class C?",
+    Garcia GPRch1 (GP143 search; e.g. A9UZG3 Monosiga brevicollis, F2TZB4 Salpingoeca rosetta), Krishnan 2012
+    fungal "Nutrient receptor" removed by topology from the Class C clade (e.g. E9DY03, A0A0L0S2M4, I1BSI9),
+    Liu C14 / Pth11-like removed by topology from the Class A clade (e.g. V5IR26 Neurospora crassa), and Class A
+    receptors with long ICL3 (muscarinic M1-5, HRH1).
+  - likely not GPCRs, as negative controls: Liu C4 (PQ-loop), C8 (HlyIII), C9 (bacteriorhodopsin), C11 (GPR89),
+    C13 (Ost-alpha / TMEM184); Garcia TMEM87, GPR107/108, GPR137, GPR180, TMEM145.
+  - unknown: Liu C10, C12, C14 bulk; Garcia GPCR_TKL/K (174, acanthoecid choanoflagellates only; their 7TM
+    parts, 142-371 aa, have no hit in our proteomes, best E = 0.68).
 - [ ] **Fig. 2, lineage distribution and origins** (new). Port `06_family_origins/lineage_origin_figure.html`
   of the archive.
 - [ ] **ML trees page: live (pushed), not in the menu.** `/superfamily-trees`. 2026-11-13: third view
