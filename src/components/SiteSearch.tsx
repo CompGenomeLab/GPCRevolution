@@ -6,6 +6,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { PageBadge } from '@/components/species/parts';
+import { BetaBadge } from '@/components/BetaBadge';
 import receptors from '../../public/receptors.json';
 
 interface Receptor {
@@ -146,11 +147,7 @@ export function SiteSearch({ variant = 'compact', className, scope: scopeProp, o
           {SCOPES.map(({ key, label, beta }) => (
             <SelectItem key={key} value={key} className="cursor-pointer">
               {label}
-              {beta && (
-                <span className="rounded-sm bg-[#424874]/10 px-1 py-px text-[10px] font-semibold uppercase leading-none tracking-wide text-[#424874] dark:bg-[#E6E6FA]/15 dark:text-[#E6E6FA]">
-                  Beta
-                </span>
-              )}
+              {beta && <BetaBadge />}
             </SelectItem>
           ))}
         </SelectContent>

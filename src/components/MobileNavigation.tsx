@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { BetaBadge } from '@/components/BetaBadge';
 import { useState } from 'react';
 import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ interface NavigationItem {
     title: string;
     href: string;
     description: string;
+    beta?: boolean;
   }[];
 }
 
@@ -45,10 +47,11 @@ export default function MobileNavigation({ items }: MobileNavigationProps) {
                         <Link
                           key={subIndex}
                           href={subItem.href}
-                          className="block text-sm text-muted-foreground hover:text-foreground transition-colors"
+                          className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
                           onClick={() => setIsOpen(false)}
                         >
                           {subItem.title}
+                          {subItem.beta && <BetaBadge />}
                         </Link>
                       ))}
                     </div>
