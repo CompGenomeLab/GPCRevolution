@@ -1,0 +1,68 @@
+/**
+ * What changed on the site, for visitors, shown on the home page: one entry per push date, newest first, with short
+ * bullets (written for users, no unpublished results). When a change visitors would notice is pushed, add its bullet
+ * under that day's date. `PLANNED` lists what is coming: only work that is safe to announce.
+ */
+export interface UpdateItem {
+  text: string;
+  /** page the bullet is about */
+  href?: string;
+}
+
+export interface Release {
+  /** YYYY-MM-DD, the day of the push */
+  date: string;
+  items: UpdateItem[];
+}
+
+export const RELEASES: Release[] = [
+  {
+    date: '2026-12-14',
+    items: [
+      { text: 'Receptors grouped into the 19 GPCR families of the superfamily analysis; Class B split into B1 and B2' },
+      { text: 'Six proteins that are not GPCRs removed from the receptor list (GPR107, GPR108, GPR137A/B/C, TPRA1)' },
+      { text: 'Home page statistics for the superfamily data and a card for every tool', href: '/' },
+    ],
+  },
+  {
+    date: '2026-12-13',
+    items: [
+      { text: 'GPCRs reported by published studies shown on the species pages, next to ours', href: '/species?taxid=9606' },
+      { text: 'UniProt release shown on the receptor and species pages' },
+    ],
+  },
+  {
+    date: '2026-12-08',
+    items: [{ text: 'Species, trees, distribution and transparency pages open to search engines' }],
+  },
+  {
+    date: '2026-11-13',
+    items: [{ text: 'Simplified circular view on the Superfamily Trees page', href: '/superfamily-trees' }],
+  },
+  {
+    date: '2026-10-24',
+    items: [
+      { text: 'Species pages for 2,760 eukaryotes, with FASTA downloads', href: '/species?taxid=9606' },
+      { text: 'New tool: Superfamily Trees', href: '/superfamily-trees' },
+      { text: 'Family Taxonomic Distribution: filtering steps, count table and FASTA downloads', href: '/taxonomic-distribution' },
+    ],
+  },
+  {
+    date: '2026-10-22',
+    items: [{ text: 'Transparency pages on family assignment and filtering (listed in the FAQ)', href: '/faq' }],
+  },
+  {
+    date: '2026-09-27',
+    items: [{ text: 'Superfamily Logo Comparison: more families, controls and a second alignment', href: '/superfamily-logo' }],
+  },
+  {
+    date: '2026-07-23',
+    items: [{ text: 'New tool: taxonomic distribution of the GPCR families', href: '/taxonomic-distribution' }],
+  },
+];
+
+export const PLANNED: string[] = [
+  'A page for every GPCR family, including the fungal and protist families without a human member',
+  'Ortholog data for the human GPCRs still missing a receptor page',
+  'A taxon browser for the taxonomic distribution, with downloads per lineage',
+];

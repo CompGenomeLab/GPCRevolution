@@ -8,6 +8,7 @@ import RootContainer from '@/components/RootContainer';
 import { SiteSearch, type SearchScope } from '@/components/SiteSearch';
 import { BarChart3, Table, Combine, Type, Globe, Network, type LucideIcon } from 'lucide-react';
 import { BetaBadge } from '@/components/BetaBadge';
+import { ComingNext, UpdateList } from '@/components/Updates';
 import { navigationItems } from '@/components/TheHeader';
 
 /** Genomes with a species page and their final GPCRs (public/species/index.json; Table S1 total), written out
@@ -190,6 +191,22 @@ export default function Home() {
                 </Link>
               );
             })}
+          </div>
+        </RootContainer>
+      </section>
+
+      {/* Updates Section */}
+      <section className="py-12 sm:py-16 bg-muted/50 px-4 sm:px-0">
+        <RootContainer>
+          <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-10 text-left">
+            <div className="space-y-5">
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground">Latest Updates</h2>
+              <UpdateList limit={3} />
+            </div>
+            <div className="space-y-5">
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground">Coming Next</h2>
+              <ComingNext />
+            </div>
           </div>
         </RootContainer>
       </section>
