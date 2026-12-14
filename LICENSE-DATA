@@ -1,0 +1,17 @@
+The data of the GPCR Evolution Database, the files in the `public/` folder of this repository and served at
+https://gpcrevolution.org, are licensed under the Creative Commons Attribution-NonCommercial 4.0 International
+License (CC BY-NC 4.0).
+
+Copyright (c) 2025-2026 CompGenomeLab
+
+You may share and adapt the data for non-commercial purposes, provided you give appropriate credit (cite the
+publications listed at https://gpcrevolution.org/cite-us), provide a link to the license and indicate if changes
+were made. For commercial use, contact us (https://gpcrevolution.org/contact).
+
+Summary: https://creativecommons.org/licenses/by-nc/4.0/
+Full legal text: https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+Sequences and annotations taken from UniProtKB remain available from UniProt under its own license (CC BY 4.0,
+https://www.uniprot.org/help/license); this license covers what the GPCR Evolution Database adds to them.
+
+The source code of this repository is licensed separately under the MIT License; see LICENSE.

@@ -92,15 +92,6 @@ items follow.
     data to these pages (family-wide alignment and distribution), or give them family pages as above.
   Since 2026-12-14 the receptor list gives GP143 and GP157 their family as class (was "Unclassified").
 
-### Repository
-
-- [ ] **Rewrite README.md (user, 2026-12-14).** The repository is public and its README does not look good: it
-  starts with the create-next-app boilerplate ("Getting Started", "Learn More", "Deploy on Vercel"; the site is
-  deployed with GitHub Pages), then developer notes (analytics, taxonomy tree, sequence downloads). It says nothing
-  about what the GPCR Evolution Database is. Start with the database (what it offers, link to the site, how to
-  cite it, how to request a feature: GitHub issues or the contact page), then a short section for developers (run
-  locally with `npx next dev`, data layout, the build scripts), keeping the existing notes there.
-
 ### Deferred
 
 - [ ] **GPCR check and annotation tool (idea, user, 2026-12-13; long-term, not a short-term goal, user 2026-12-14).** A tool that says whether a sequence is a GPCR
@@ -136,6 +127,9 @@ items follow.
 ## Done
 
 - 2026-12-14
+  - README.md rewritten (what the database is, the data in `public/`, downloading it, running the site locally,
+    updating the data, feature requests, license, citation), and licenses added: code MIT (`LICENSE`), data in
+    `public/` CC BY-NC 4.0 (`LICENSE-DATA`), copyright CompGenomeLab (user, option A).
   - Per-species page (`/species`), with site search, FASTA downloads and the literature sequences; approved by the user
     2026-12-14. Original item: For each searched species: every potential GPCR (all sequences after clade
     extraction) with its search E-value and whether and at which step it was removed (single 7TM core, topology

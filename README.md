@@ -1,140 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GPCR Evolution Database
 
-## Getting Started
+The GPCR Evolution Database ([gpcrevolution.org](https://gpcrevolution.org)) brings together evolutionary data on
+G protein-coupled receptors (GPCRs):
 
-First, run the development server:
+- **Human receptors:** ortholog alignments, trees, residue conservation and snake plots for 839 human GPCRs, with
+  tools to compare receptors.
+- **The GPCR superfamily:** the members of 19 GPCR families in 2,760 eukaryotic reference proteomes (UniProt 2025_02),
+  with species pages, the families' taxonomic distribution, superfamily trees and sequence logos.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+This repository holds the website and all the data it serves.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Data in this repository
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Everything the site shows is in `public/`, as plain files:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Folder | Contents |
+|---|---|
+| `receptors.json` | The human receptors: gene name, family, number of orthologs and the paths of their files |
+| `alignments/` | Ortholog alignments per receptor (`<gene>_orthologs_MSA.fasta`) and the human alignment of each family (`class<family>_humans_MSA.fasta`) |
+| `receptor_trees/` | Ortholog trees per receptor (Newick, and an SVG drawing) |
+| `conservation_files/` | Residue conservation per receptor |
+| `snakeplots/` | Snake plots per receptor (HTML) |
+| `species/` | One JSON file per genome (`species/<taxID>.json`): every candidate GPCR, its family and filter outcome, and the control proteins; `index.json` and `search.json` list the genomes; `literature/` holds the GPCRs reported by published studies |
+| `sequences/` | Full-length sequences (FASTA) of the superfamily: `<family>.fasta` the final members, `removed/` the sequences removed by the filters, `controls/` the control proteins (G alpha, G beta, G gamma, TBP, RPB1) |
+| `phyletic-distribution/` | GPCR counts per genome and family at each filtering step (TSV), and the NCBI and Open Tree of Life taxonomies |
+| `superfamily-trees/` | Maximum likelihood trees of the superfamily |
+| `superfamily_logo_*` | Family alignments and position mappings for the superfamily logos |
+| `family-assignment/`, `topology-filter/` | Data of the transparency pages |
 
-## Learn More
+## Downloading the data
 
-To learn more about Next.js, take a look at the following resources:
+- **Single files:** every file in `public/` is served by the site at the same path, e.g.
+  `https://gpcrevolution.org/receptors.json` or `https://gpcrevolution.org/sequences/classA_1.fasta`.
+- **Everything:** clone the repository (several hundred MB):
+  `git clone https://github.com/CompGenomeLab/GPCRevolution.git`
+- **From the site:** the species pages and the Family Taxonomic Distribution page have **Download FASTA** and TSV
+  buttons for the rows in view.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+FASTA files over 95 MB are split into numbered parts (`classA_1.fasta`, `classA_2.fasta`), since GitHub refuses
+files over 100 MB. Within a file, the sequences of one genome form one block; `<family>.index.json` gives each
+block's byte position, which the download buttons use to fetch only the genomes needed.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Running the site locally
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-## Analytics (Google Analytics 4)
-
-This project supports GA4 to track visits and geography.
-
-1) Create a GA4 property and web data stream. Copy the Measurement ID (looks like `G-XXXXXXX`).
-
-2) Set the environment variable locally or in your hosting provider:
-
-```
-NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXX
-```
-
-You can use `.env.local` during development. See `.env.local.example`.
-
-3) The app automatically loads GA and tracks route changes. No additional setup is needed.
-
-Notes:
-- GA4 reports: Acquisition (source/medium/referrals) and Demographics (country/city).
-- GA4 does not identify individual users; data is aggregate. Ensure cookie/consent compliance as required.
-
-## Phyletic-distribution taxonomy tree
-
-Generate the NCBI Taxonomy hierarchy used by the hidden phyletic-distribution
-tool:
+With [Node.js](https://nodejs.org) installed (the deployment uses version 24):
 
 ```bash
-npm run generate:phyletic-tree
+npm install
+npx next dev
 ```
 
-The taxonomy covers every organism in the searched database, the 2,760 NCBI
-taxIDs of the UniProt 2025_02 eukaryotic reference proteome set, including
-organisms in which no family was found (a taxon with no counts row has no hits
-in any family). `taxonomy_eukaryotes_filtered.json` is built from that taxID
-list with `scripts/ncbi_taxonomy_create.py` and the NCBI taxonomy dump of
-September 2025. TaxID 1450536, since merged by NCBI into 856835
-(*Guyanagaster necrorhizus*), is placed at 856835 and keeps its searched ID.
+Then open [http://localhost:3000](http://localhost:3000). (`npm run dev` uses Turbopack, which in Next.js 15.3 fails
+to load the site's Google font; `npx next dev` does not.) The live site is a static export deployed to GitHub Pages
+on every push to `main` (`.github/workflows/deploy.yml`).
 
-The page can switch to the Open Tree of Life reference taxonomy (OTT 3.7.3),
-served as `taxonomy_ott.json`, `taxonomy_ott.nwk` and
-`taxonomy_ott.tree-order.json` in the same formats. It is matched to the same
-taxIDs through OTT's `ncbi:` source identifiers and places 2,662 of the 2,760;
-the 98 OTT has no NCBI mapping for are absent from that view. The OTT files are
-not made by `generate:phyletic-tree`: OTT's rank labels do not nest (an unranked
-group can sit above a larger "order"), so rebuilding the nesting from flat rank
-columns fails, and the newick is written from the OTT hierarchy itself with
-internal nodes labelled `rank__name` like the NCBI tree. Both sets of files are
-built by `build_taxonomy_trees.py` in the GPCR superfamily analysis (step 7).
+## Updating the data
 
-The generator reads
-`public/phyletic-distribution/taxonomy_eukaryotes_filtered.json` and writes
-`public/phyletic-distribution/taxonomy_eukaryotes_filtered.nwk` plus
-`public/phyletic-distribution/taxonomy_eukaryotes_filtered.tree-order.json`.
+The superfamily data are built from the analysis archive of the GPCR superfamily study; the builders live in that
+analysis (`GPCR_Superfamily`) and write into `public/`. Steps that run here:
 
-- Newick tips are NCBI taxIDs so they map directly to visualization records.
-- Every populated taxonomy field is retained, including `Cellular Root`, all
-  named ranks, `Clade` through `Clade 21`, and `No Rank` through `No Rank 3`.
-  Empty and `NA` values never create nodes.
-- Because the JSON stores ranked and unranked fields in separate flattened
-  columns, groups are nested by containment of their sampled descendant taxa.
-  Repeated names in different lineages are separated by broader context.
-- Multifurcations are preserved as nodes with any number of children; the tree
-  is never forced into a binary topology.
-- The companion order file is the authoritative leaf order used by the
-  visualization, preventing the taxonomy bars and tree tips from diverging.
-- Branch lengths are layout distances, not evolutionary distances. The whole
-  hierarchy is stretched to the available height; lineages may contain
-  different numbers of populated taxonomy layers while all tips stay aligned.
+- **Sequences:** after any change to `public/sequences/`, rebuild the byte-position indexes with
+  `node scripts/index-sequence-fasta.mjs`. A FASTA replaced without it leaves stale offsets and the downloads
+  return wrong sequences.
+- **Literature sequences:** `python scripts/build_literature_species.py --archive <archive> --species-dir public/species --out public/species/literature`.
+- **Taxonomy tree:** `npm run generate:phyletic-tree` writes the NCBI taxonomy tree
+  (`public/phyletic-distribution/taxonomy_eukaryotes_filtered.nwk` and `.tree-order.json`) from
+  `taxonomy_eukaryotes_filtered.json`. The Open Tree of Life files are built in the superfamily analysis.
+- **Sitemap:** `node scripts/build-sitemap.mjs` writes `public/sitemap.xml` and `public/robots.txt`.
+- **Site updates:** add a line for each change visitors would notice to `src/data/updates.ts`; the home page and
+  `/updates` show them.
 
-For future visualization, prune the tree by visible taxID tips and retain child
-arrays of arbitrary length. The NCBI tree should be described as a taxonomy
-hierarchy and displayed as a cladogram by default.
+Google Analytics is used when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set (e.g. in `.env.local`).
 
-## Sequence downloads (FASTA)
+## Feature requests and contact
 
-`public/sequences/` holds the full-length, unaligned sequences (UniProtKB 2025_02, as searched, with their UniProt
-headers) of every sequence the species pages list, one FASTA per family:
+Missing a feature or found a problem? [Open an issue](https://github.com/CompGenomeLab/GPCRevolution/issues) or
+write to us through the [contact page](https://gpcrevolution.org/contact).
 
-- `<family>.fasta`: the final members of each GPCR family (after the GPR1 reassignment);
-- `removed/<family>.fasta`: the members of each family's clade removed by the filters (no single 7TM core, or
-  topology score below 0.8); a sequence removed from two clades is in both;
-- `controls/<control>.fasta`: the control clades (G alpha, G beta, G gamma, TBP, RPB1).
+## License
 
-A file over 95 MB is split into numbered parts (`classA_1.fasta`, `classA_2.fasta`), since GitHub refuses files
-over 100 MB. Within each file the sequences of one genome form one contiguous block.
+- **Code:** [MIT License](LICENSE).
+- **Data** (everything in `public/`): [CC BY-NC 4.0](LICENSE-DATA), free for non-commercial use with citation. For
+  commercial use, [contact us](https://gpcrevolution.org/contact). Sequences from UniProtKB stay available from
+  UniProt under its own license.
 
-The **Download FASTA** buttons do not fetch whole files. They read `<family>.index.json`, which gives for each
-taxID the file, byte offset, byte length and number of sequences of its block, and fetch only the genomes needed
-with HTTP range requests (`src/lib/sequence-download.ts`), then zip one FASTA per family in the browser. For all
-human Class A sequences that is 0.18 MB instead of 111 MB. The species page downloads exactly the rows its table
-shows (kept, removed and control sequences, after its filters and search); the taxonomic-distribution page the
-final members of the genomes and families in view (Final step only).
+## Citation
 
-To update the sequences, rebuild the FASTA files and then their indexes:
-
-```bash
-# in the GPCR_Superfamily repository (needs its Zenodo archive)
-python code_and_data/04_overlap_assignment/website/build_family_fasta.py --out <GPCRevolution>/public/sequences
-# here: rewrite the byte-position indexes of public/sequences/ and its subfolders; run it after any FASTA change
-node scripts/index-sequence-fasta.mjs
-```
-
-The index script stops with an error if a genome's sequences are not one contiguous block or a header has no
-`OX=` taxID. A FASTA replaced without rerunning it leaves stale offsets, and the downloads return wrong sequences.
+See [Cite Us](https://gpcrevolution.org/cite-us): cite the database preprint (Selçuk & Adebali, bioRxiv 2026,
+doi:[10.64898/2026.09.08.750181](https://doi.org/10.64898/2026.09.08.750181)), and for the human receptor data and
+tools also Selçuk et al., *British Journal of Pharmacology* 2026
+(doi:[10.1111/bph.70538](https://doi.org/10.1111/bph.70538)).

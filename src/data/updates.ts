@@ -25,6 +25,7 @@ export const RELEASES: Release[] = [
       { text: 'Family Taxonomic Distribution count table: a Taxonomy column with the ranks of your choice', href: '/taxonomic-distribution' },
       { text: 'Latest updates on the home page, and all updates on the new Updates page', href: '/updates' },
       { text: 'Beta tools marked in the Tools menu' },
+      { text: 'Data released under CC BY-NC 4.0 and code under the MIT License; new README on GitHub' },
     ],
   },
   {
