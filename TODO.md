@@ -21,7 +21,8 @@ items follow.
   score, overlap assignment, Dikarya reassignment); UniProt IDs and counts per family, per lineage
   (Glutamate-, cAMP-, Rhodopsin-related; STE2 apart) and in total; G protein IDs and counts; optionally the
   control counts (TBP, RBP1). All inputs are in the paper's Zenodo archive (stages 01-04 and 10).
-  **First version built 2026-10-23, not committed, not in the menu, noindex:** `/species?taxid=<taxID>`
+  **First version built 2026-10-23, committed and pushed 2026-10-24 (`3bee107`), indexed by search engines since
+  2026-12-08 (`eea8980`); reached through the site search, not the Tools menu:** `/species?taxid=<taxID>`
   (`src/app/species/page.tsx`, `src/components/species/SpeciesViewer.tsx`, `src/types/species.ts`), data
   `public/species/` (index.json + one JSON per genome, 64 MB) from
   `release/.../04_overlap_assignment/website/build_species_data.py --out <public/species>`. Totals equal the
@@ -30,17 +31,21 @@ items follow.
     home page and in the header; species names from `public/species/search.json` (with NCBI common names).
     Built 2026-10-23; 2026-10-24: dropdown restyled as part of the box, "Species" marked Beta, the home heading
     follows it ("Find your receptor" / "Find your species").
-  - Later (user, 2026-10-24; requested 2026-10-23): show the database version on the page.
+  - Done 2026-12-13 (`fa67775`): the database version is shown on the page ("UniProtKB Release 2025_02" at the
+    top right of the title; receptor pages show 2021_03), with an FAQ question on the release of each part.
   - **FASTA download built 2026-10-24:** "Download FASTA" above the sequence table gives exactly the rows shown
     (kept, removed and control sequences, after the filters and search), one FASTA per family in a ZIP;
     `public/sequences/` (final, `removed/`, `controls/`; indexes by `scripts/index-sequence-fasta.mjs`; README
-    "Sequence downloads"). Check range requests on the live host after the push.
+    "Sequence downloads"). Still to check on the live site: the download reads only the needed parts of the large
+    sequence files (HTTP range requests, `src/lib/sequence-download.ts`). If the host ignores them, the download
+    still works but fetches each whole file, so it is slow. Check in the browser's Network tab that the sequence
+    files answer with status 206 (part of the file) rather than 200 (the whole file).
   - **Literature sequences on the species pages (long run; user, 2026-10-24).** All sequences of the literature
     comparison (not only the 18 of the trees), each on its species page with the study's citation, the family
     the study gave, our matching family and the MMseqs2 search metrics (best hit, bits, identity, coverage,
     E-value; `05_literature_comparison` of the archive). Keep them apart from our counts (391,856 stays as
     published). Species with literature sequences only (e.g. Petromyzon marinus) would need their own pages.
-    **Committed 2026-12-13 (not pushed):** "Literature" section of the species pages and literature-only genome pages
+    **Committed and pushed 2026-12-13 (`b0750bf`):** "Literature" section of the species pages and literature-only genome pages
     (`src/components/species/Literature.tsx`), data `public/species/literature/` (1,463 genomes, 49,663 rows; 862
     of ours, 601 literature-only) from `scripts/build_literature_species.py --archive <release/ or the archive zip>
     --species-dir public/species --out public/species/literature` (now also runs from the unpacked archive).
@@ -62,7 +67,7 @@ items follow.
       IDs), Colponemidia sp split into Colp-10 and Colp-15 (two EukProt datasets), Acanthoecidae, Apusomonadida,
       Bicosoecida at the family/order. Garcia's misspellings Choanoeca perplea / flea merged into C. perplexa /
       C. flexa (`MANUAL_NAMES`; rows marked "reported as"). cf./afn. strains and "sp" protists stay at genus.
-- [ ] **Phyletic distribution, filtering steps: built 2026-10-23, not committed.** Source Data now offers the five
+- [ ] **Phyletic distribution, filtering steps: built 2026-10-23, committed and pushed 2026-10-24 (`3bee107`).** Source Data now offers the five
   steps (found, seven-helix core, structural fit, overlaps resolved, final; final opens first), explained in its
   info hint. Tables `public/phyletic-distribution/tax_counts_per_family_{clade,core,topology,overlap}.tsv` from
   `release/.../04_overlap_assignment/website/build_step_count_tables.py` (overlap and final checked equal to the
@@ -78,7 +83,7 @@ items follow.
   and the sequences in view as FASTA. A right-click menu was considered and set aside (too much to ask of users).
   Depends on: our own sequences (UniProt 2025_02, as searched) saved and served by the site, per genome or per
   family, which is not done yet; no fetching from UniProt.
-  **Count table built 2026-10-23, not committed, under review:** `src/components/phyletic-distribution/CountTable.tsx`
+  **Count table built 2026-10-23, committed and pushed 2026-10-24 (`3bee107`), under review:** `src/components/phyletic-distribution/CountTable.tsx`
   under the plot. Columns: the selected lineage ranks, species (always, linked to its species page), then the
   selected families in plot order; counts from the Source Data step selected; rows = genomes in view (follows
   lineage clicks and filters); sortable headers and TSV download as on the species page (`SortTh`, `downloadTsv`
@@ -134,16 +139,6 @@ items follow.
   the page data (Class A about 14 MB more).
 - [ ] **Data Availability links:** the manuscript links `/transparency/family-assignment` (Methods and the
   Figure 1 legend) and `/taxonomic-distribution`; check every linked page is live once pushed.
-- [ ] **Renamed 2026-10-24, not committed:** Phyletic distribution -> "Family Taxonomic Distribution", route
-  `src/app/taxonomic-distribution/` (old `/phyletic-distribution` redirects there, `next.config.ts`); data folder
-  `public/phyletic-distribution/` and component names unchanged. Tools menu now in one column with three Beta
-  entries (Superfamily Logo Comparison, Family Taxonomic Distribution, Superfamily Trees).
-
-### Before the next push
-
-- [x] 2026-10-24: `src/app/api/curation-masks/route.ts` declared `OUTPUT_PATH`, `GET` and `POST` twice, so `tsc`
-  (and a `next build`) failed on it; the duplicate block was removed.
-
 ### Deferred
 
 - [ ] **Transparency for every study (idea, user, 2026-10-24).** Provide transparency pages and files for every study
@@ -163,6 +158,14 @@ items follow.
     view "Circular (Simplified)" (`ba18569`, `8498e4e`), indexed by search engines (`eea8980`, 2026-12-08).
     Data from `release/.../09_superfamily_phylogeny/website/build_superfamily_trees_data.py --out
     <public/superfamily-trees>`.
+
+- 2026-10-24 (committed and pushed in `3bee107`)
+  - Renamed Phyletic distribution -> "Family Taxonomic Distribution", route `src/app/taxonomic-distribution/`
+    (old `/phyletic-distribution` redirects there, `next.config.ts`); data folder `public/phyletic-distribution/`
+    and component names unchanged. Tools menu in one column with three Beta entries (Superfamily Logo
+    Comparison, Family Taxonomic Distribution, Superfamily Trees).
+  - `src/app/api/curation-masks/route.ts` declared `OUTPUT_PATH`, `GET` and `POST` twice, so `tsc` (and a
+    `next build`) failed on it; the duplicate block was removed (the committed file has one of each).
 
 - 2026-10-22 (committed and pushed with the earlier superfamily-logo updates)
   - `transparency/family-assignment` page: `src/app/transparency/family-assignment/`,
