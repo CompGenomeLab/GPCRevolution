@@ -23,6 +23,8 @@ export const RELEASES: Release[] = [
       { text: 'Six proteins that are not GPCRs removed from the receptor list (GPR107, GPR108, GPR137A/B/C, TPRA1)' },
       { text: 'Home page statistics for the superfamily data and a card for every tool', href: '/' },
       { text: 'Family Taxonomic Distribution count table: a Taxonomy column with the ranks of your choice', href: '/taxonomic-distribution' },
+      { text: 'Latest updates on the home page, and all updates on the new Updates page', href: '/updates' },
+      { text: 'Beta tools marked in the Tools menu' },
     ],
   },
   {

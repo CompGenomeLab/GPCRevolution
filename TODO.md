@@ -16,54 +16,6 @@ items follow.
   FAQ answer (`src/lib/transparency.ts`) should refer to the paper, as the preprint until it is published and
   then the published version, so readers can find the full methods. Waiting (user, 2026-10-24): the manuscript
   is not public yet; possible once a preprint is posted.
-- [ ] **Per-species page** (new). For each searched species: every potential GPCR (all sequences after clade
-  extraction) with its search E-value and whether and at which step it was removed (single 7TM core, topology
-  score, overlap assignment, Dikarya reassignment); UniProt IDs and counts per family, per lineage
-  (Glutamate-, cAMP-, Rhodopsin-related; STE2 apart) and in total; G protein IDs and counts; optionally the
-  control counts (TBP, RBP1). All inputs are in the paper's Zenodo archive (stages 01-04 and 10).
-  **First version built 2026-10-23, committed and pushed 2026-10-24 (`3bee107`), indexed by search engines since
-  2026-12-08 (`eea8980`); reached through the site search, not the Tools menu:** `/species?taxid=<taxID>`
-  (`src/app/species/page.tsx`, `src/components/species/SpeciesViewer.tsx`, `src/types/species.ts`), data
-  `public/species/` (index.json + one JSON per genome, 64 MB) from
-  `release/.../04_overlap_assignment/website/build_species_data.py --out <public/species>`. Totals equal the
-  final counts (391,856). Reviewed and approved by the user 2026-12-14.
-  - Site search with a scope switch (Receptors default, Species), `src/components/SiteSearch.tsx`, used on the
-    home page and in the header; species names from `public/species/search.json` (with NCBI common names).
-    Built 2026-10-23; 2026-10-24: dropdown restyled as part of the box, "Species" marked Beta, the home heading
-    follows it ("Find your receptor" / "Find your species").
-  - Done 2026-12-13 (`fa67775`): the database version is shown on the page ("UniProtKB Release 2025_02" at the
-    top right of the title; receptor pages show 2021_03), with an FAQ question on the release of each part.
-  - **FASTA download built 2026-10-24:** "Download FASTA" above the sequence table gives exactly the rows shown
-    (kept, removed and control sequences, after the filters and search), one FASTA per family in a ZIP;
-    `public/sequences/` (final, `removed/`, `controls/`; indexes by `scripts/index-sequence-fasta.mjs`; README
-    "Sequence downloads"). Checked on the live site 2026-12-14 (user): the download works.
-  - **Literature sequences on the species pages (long run; user, 2026-10-24).** All sequences of the literature
-    comparison (not only the 18 of the trees), each on its species page with the study's citation, the family
-    the study gave, our matching family and the MMseqs2 search metrics (best hit, bits, identity, coverage,
-    E-value; `05_literature_comparison` of the archive). Keep them apart from our counts (391,856 stays as
-    published). Species with literature sequences only (e.g. Petromyzon marinus) would need their own pages.
-    **Committed and pushed 2026-12-13 (`b0750bf`):** "Literature" section of the species pages and literature-only genome pages
-    (`src/components/species/Literature.tsx`), data `public/species/literature/` (1,463 genomes, 49,663 rows; 862
-    of ours, 601 literature-only) from `scripts/build_literature_species.py --archive <release/ or the archive zip>
-    --species-dir public/species --out public/species/literature` (now also runs from the unpacked archive).
-    - 2026-12-13: study list links each study's full reference to its DOI (`CITATIONS` in the builder, from the
-      superfamily manuscript's reference list); the study filter is only the menu above the table.
-    - 2026-12-13, taxonomy of the literature-only genomes: all 601 now have a lineage (582 species, 16 genus,
-      3 higher; before, 10 had none and 23 only a genus). Checked in order: closeness to our species (archive
-      taxdump, sequence hits), the studies' own tables (Liu et al. Table S1/S3 MycoCosm portals; Garcia De Las
-      Bayonas & King Supplementary Table 1 and EukProt dataset IDs), then the current NCBI Taxonomy. **The study
-      is the reference** (user): a page keeps the study's name and its own page; NCBI only gives the lineage, with
-      a note on the page on how NCBI records it (`TAXON_OVERRIDES`, each with its source; `placement` field).
-      Fixed this way: Mortierella globulifera AD054 (NCBI Dissophora globulifera), Rhodosporidium glutinis ATCC
-      204091 (Rhodotorula glutinis; NCBI files the strain under R. toruloides), Absidia padenii NRRL 2977
-      (Chlamydoabsidia padenii), Pinnaticoemansia coranantispora and Phyllosticta citrichinaensis x2 (NCBI
-      spellings coronantispora, citrichinensis), Saccharomycetaceae sp Ashbya aceri ([Ashbya] aceris), Exophiala
-      limosa JF 03-4F (E. viscosa: its genome paper, Carr et al. 2023 G3 jkad110, names JF 03-4F / CBS 148802 an
-      additional strain of E. viscosa; "limosa" is not in the paper), Pycnoporus and Melanogaster at the fungal
-      genus (both names are also animal genera), MAST-03A/04A/04C (strains MAST-3A/4A/4C-sp1 from the EukProt
-      IDs), Colponemidia sp split into Colp-10 and Colp-15 (two EukProt datasets), Acanthoecidae, Apusomonadida,
-      Bicosoecida at the family/order. Garcia's misspellings Choanoeca perplea / flea merged into C. perplexa /
-      C. flexa (`MANUAL_NAMES`; rows marked "reported as"). cf./afn. strains and "sp" protists stay at genus.
 - [ ] **Phyletic distribution, filtering steps: built 2026-10-23, committed and pushed 2026-10-24 (`3bee107`).** Source Data now offers the five
   steps (found, seven-helix core, structural fit, overlaps resolved, final; final opens first), explained in its
   info hint. Tables `public/phyletic-distribution/tax_counts_per_family_{clade,core,topology,overlap}.tsv` from
@@ -73,14 +25,15 @@ items follow.
   Built with it (2026-10-23): a click on a family count cell opens that genome's species page filtered to the
   family (`/species?taxid=..&family=..`), the hover names the genome, and at 25 genomes or fewer in view the
   plot lists links to their species pages.
-- [ ] **Topology filter and long ICL3 (found 2026-10-23, user to decide).** `trimal -gt 0.1` drops the TM6/TM7
-  columns of sequences with a long ICL3 (human CHRM1-5, HRH1), so they score 0 there and fail. Scoring over the
-  helices present (at least 5) would recover 9,429 of 16,853 topology removals (Class A 7,712). Changes the
-  paper's counts; not applied.
+- [ ] **Recover the GPCRs the filters removed wrongly, e.g. long ICL3 (found 2026-10-23; one item since
+  2026-12-14, user: the same thing).** `trimal -gt 0.1` drops the TM6/TM7 columns of sequences with a long ICL3
+  (human CHRM1-5, HRH1), so they score 0 there and fail the topology filter. Scoring over the helices present (at
+  least 5) would recover 9,429 of 16,853 topology removals (Class A 7,712). Changes the paper's counts; not applied.
   Decided (user, 2026-12-13): fix later, and name it as a limitation in the paper's Discussion. The literature
   comparison on the species pages shows it directly: known receptors removed by the topology filter, e.g. human
   and mouse muscarinic M1-M5, HRH1, GnRHR, CysLT2, GPR75 and ADGRL4, and many zebrafish muscarinic receptors
-  (Filter column "Topology").
+  (Filter column "Topology"). For the database, without changing the paper's counts: bring them back, e.g. as a
+  separate, flagged set (no general approach yet, user 2026-10-24).
 - [ ] **Liu et al. 2026 class C6 (RGS-domain 7TM, "GprK-like") is Class C (user, 2026-12-13): future work.**
   None of the 774 C6 sequences is in any of our clades, but 226 (174 direct matches, 52 loose) were taken into
   the Class C search tree, and by no other search (the "Class C?" red labels on the species pages). They come
@@ -89,26 +42,9 @@ items follow.
   decide how to bring them into Class C. Related, same check: Liu C16 (112) and Garcia De Las Bayonas & King
   Glutamate (25) red "Class C?" proteins, and the early-diverging fungi with red "Class A?" but no Class A of
   ours (Rhizophagus irregularis, Rozella allomycis, Glomus cerebriforme, Thamnocephalis sphaerospora).
-- [ ] **Recover sequences filtered out wrongly (idea, user, 2026-10-24; no solid approach yet).** Some true
-  GPCRs are removed by the filters (e.g. the long-ICL3 case above). Find a general way to recover them for the
-  database without changing the paper's counts, e.g. as a separate, flagged set.
-- [ ] **GPCR check and annotation tool (idea, user, 2026-12-13).** A tool that says whether a sequence is a GPCR
-  and what the evidence is, using the paper's molecular definition: align the candidate structurally to the
-  structural alignment of the 19 families, run the motif check, report its similarity to each family, and show
-  which motifs and domains it has. Two uses: people check their own sequences, and match a receptor of interest
-  to a family to see its motifs and domains (an annotation tool). Could also be the general way to recover the
-  sequences filtered out wrongly (item above). Test cases from the literature comparison (species pages):
-  - likely GPCRs we miss: Liu C6 (Class C searches only), Liu C16 and Garcia Glutamate red "Class C?",
-    Garcia GPRch1 (GP143 search; e.g. A9UZG3 Monosiga brevicollis, F2TZB4 Salpingoeca rosetta), Krishnan 2012
-    fungal "Nutrient receptor" removed by topology from the Class C clade (e.g. E9DY03, A0A0L0S2M4, I1BSI9),
-    Liu C14 / Pth11-like removed by topology from the Class A clade (e.g. V5IR26 Neurospora crassa), and Class A
-    receptors with long ICL3 (muscarinic M1-5, HRH1).
-  - likely not GPCRs, as negative controls: Liu C4 (PQ-loop), C8 (HlyIII), C9 (bacteriorhodopsin), C11 (GPR89),
-    C13 (Ost-alpha / TMEM184); Garcia TMEM87, GPR107/108, GPR137, GPR180, TMEM145.
-  - unknown: Liu C10, C12, C14 bulk; Garcia GPCR_TKL/K (174, acanthoecid choanoflagellates only; their 7TM
-    parts, 142-371 aa, have no hit in our proteomes, best E = 0.68).
 - [ ] **Fig. 2, lineage distribution and origins** (new). Port `06_family_origins/lineage_origin_figure.html`
-  of the archive.
+  of the archive, as the third card of the Family Taxonomic Distribution page, after the plot and the count
+  table (user, 2026-12-14).
 - [ ] **Family-assignment page:** mark more named reference sequences (known annotations that guided the
   extraction) besides the human ones, so the separation of the clades is easier to see. The builder takes
   them as guide accessions (`GUIDE_MARKERS` in `build_family_assignment_data.py`).
@@ -142,7 +78,7 @@ items follow.
     clade boundary.
   - MRGPRG (Q86SM5, E = 110): no domain above the inclusion threshold, so no HMM-matched region for the tree.
   - ACKR1 (Q16570): hit by no search; check whether it is in the 2025_02 human reference proteome.
-  Test cases for the "recover sequences filtered out wrongly" and GPCR check tool items. Also some unreviewed
+  Test cases for the "recover the GPCRs the filters removed wrongly" item and the GPCR check tool. Also some unreviewed
   olfactory entries (e.g. A0A126GWB0, A0A2R8YEG4) may not be in the 2025_02 reference proteome.
 
 - [ ] **Pages for the families without human receptor pages (idea, user, 2026-12-14).** The receptor pages are
@@ -167,6 +103,21 @@ items follow.
 
 ### Deferred
 
+- [ ] **GPCR check and annotation tool (idea, user, 2026-12-13; long-term, not a short-term goal, user 2026-12-14).** A tool that says whether a sequence is a GPCR
+  and what the evidence is, using the paper's molecular definition: align the candidate structurally to the
+  structural alignment of the 19 families, run the motif check, report its similarity to each family, and show
+  which motifs and domains it has. Two uses: people check their own sequences, and match a receptor of interest
+  to a family to see its motifs and domains (an annotation tool). Could also be the general way to recover the
+  GPCRs the filters removed wrongly (open item). Test cases from the literature comparison (species pages):
+  - likely GPCRs we miss: Liu C6 (Class C searches only), Liu C16 and Garcia Glutamate red "Class C?",
+    Garcia GPRch1 (GP143 search; e.g. A9UZG3 Monosiga brevicollis, F2TZB4 Salpingoeca rosetta), Krishnan 2012
+    fungal "Nutrient receptor" removed by topology from the Class C clade (e.g. E9DY03, A0A0L0S2M4, I1BSI9),
+    Liu C14 / Pth11-like removed by topology from the Class A clade (e.g. V5IR26 Neurospora crassa), and Class A
+    receptors with long ICL3 (muscarinic M1-5, HRH1).
+  - likely not GPCRs, as negative controls: Liu C4 (PQ-loop), C8 (HlyIII), C9 (bacteriorhodopsin), C11 (GPR89),
+    C13 (Ost-alpha / TMEM184); Garcia TMEM87, GPR107/108, GPR137, GPR180, TMEM145.
+  - unknown: Liu C10, C12, C14 bulk; Garcia GPCR_TKL/K (174, acanthoecid choanoflagellates only; their 7TM
+    parts, 142-371 aa, have no hit in our proteomes, best E = 0.68).
 - [ ] **Lineage on the receptor pages (user, 2026-12-14): wait until the superfamily paper is accepted.** Add a
   "Lineage" line next to "Family" on each receptor page, with the paper's lineages (e.g. "Lineage: Rhodopsin-related"
   for Class A, Olfactory, Taste-2; Glutamate-related, cAMP-related). Not "Class A (Rhodopsin-like)": in the paper
@@ -185,6 +136,55 @@ items follow.
 ## Done
 
 - 2026-12-14
+  - Per-species page (`/species`), with site search, FASTA downloads and the literature sequences; approved by the user
+    2026-12-14. Original item: For each searched species: every potential GPCR (all sequences after clade
+    extraction) with its search E-value and whether and at which step it was removed (single 7TM core, topology
+    score, overlap assignment, Dikarya reassignment); UniProt IDs and counts per family, per lineage
+    (Glutamate-, cAMP-, Rhodopsin-related; STE2 apart) and in total; G protein IDs and counts; optionally the
+    control counts (TBP, RBP1). All inputs are in the paper's Zenodo archive (stages 01-04 and 10).
+    **First version built 2026-10-23, committed and pushed 2026-10-24 (`3bee107`), indexed by search engines since
+    2026-12-08 (`eea8980`); reached through the site search, not the Tools menu:** `/species?taxid=<taxID>`
+    (`src/app/species/page.tsx`, `src/components/species/SpeciesViewer.tsx`, `src/types/species.ts`), data
+    `public/species/` (index.json + one JSON per genome, 64 MB) from
+    `release/.../04_overlap_assignment/website/build_species_data.py --out <public/species>`. Totals equal the
+    final counts (391,856). Reviewed and approved by the user 2026-12-14.
+    - Site search with a scope switch (Receptors default, Species), `src/components/SiteSearch.tsx`, used on the
+      home page and in the header; species names from `public/species/search.json` (with NCBI common names).
+      Built 2026-10-23; 2026-10-24: dropdown restyled as part of the box, "Species" marked Beta, the home heading
+      follows it ("Find your receptor" / "Find your species").
+    - Done 2026-12-13 (`fa67775`): the database version is shown on the page ("UniProtKB Release 2025_02" at the
+      top right of the title; receptor pages show 2021_03), with an FAQ question on the release of each part.
+    - **FASTA download built 2026-10-24:** "Download FASTA" above the sequence table gives exactly the rows shown
+      (kept, removed and control sequences, after the filters and search), one FASTA per family in a ZIP;
+      `public/sequences/` (final, `removed/`, `controls/`; indexes by `scripts/index-sequence-fasta.mjs`; README
+      "Sequence downloads"). Checked on the live site 2026-12-14 (user): the download works.
+    - **Literature sequences on the species pages (long run; user, 2026-10-24).** All sequences of the literature
+      comparison (not only the 18 of the trees), each on its species page with the study's citation, the family
+      the study gave, our matching family and the MMseqs2 search metrics (best hit, bits, identity, coverage,
+      E-value; `05_literature_comparison` of the archive). Keep them apart from our counts (391,856 stays as
+      published). Species with literature sequences only (e.g. Petromyzon marinus) would need their own pages.
+      **Committed and pushed 2026-12-13 (`b0750bf`):** "Literature" section of the species pages and literature-only genome pages
+      (`src/components/species/Literature.tsx`), data `public/species/literature/` (1,463 genomes, 49,663 rows; 862
+      of ours, 601 literature-only) from `scripts/build_literature_species.py --archive <release/ or the archive zip>
+      --species-dir public/species --out public/species/literature` (now also runs from the unpacked archive).
+      - 2026-12-13: study list links each study's full reference to its DOI (`CITATIONS` in the builder, from the
+        superfamily manuscript's reference list); the study filter is only the menu above the table.
+      - 2026-12-13, taxonomy of the literature-only genomes: all 601 now have a lineage (582 species, 16 genus,
+        3 higher; before, 10 had none and 23 only a genus). Checked in order: closeness to our species (archive
+        taxdump, sequence hits), the studies' own tables (Liu et al. Table S1/S3 MycoCosm portals; Garcia De Las
+        Bayonas & King Supplementary Table 1 and EukProt dataset IDs), then the current NCBI Taxonomy. **The study
+        is the reference** (user): a page keeps the study's name and its own page; NCBI only gives the lineage, with
+        a note on the page on how NCBI records it (`TAXON_OVERRIDES`, each with its source; `placement` field).
+        Fixed this way: Mortierella globulifera AD054 (NCBI Dissophora globulifera), Rhodosporidium glutinis ATCC
+        204091 (Rhodotorula glutinis; NCBI files the strain under R. toruloides), Absidia padenii NRRL 2977
+        (Chlamydoabsidia padenii), Pinnaticoemansia coranantispora and Phyllosticta citrichinaensis x2 (NCBI
+        spellings coronantispora, citrichinensis), Saccharomycetaceae sp Ashbya aceri ([Ashbya] aceris), Exophiala
+        limosa JF 03-4F (E. viscosa: its genome paper, Carr et al. 2023 G3 jkad110, names JF 03-4F / CBS 148802 an
+        additional strain of E. viscosa; "limosa" is not in the paper), Pycnoporus and Melanogaster at the fungal
+        genus (both names are also animal genera), MAST-03A/04A/04C (strains MAST-3A/4A/4C-sp1 from the EukProt
+        IDs), Colponemidia sp split into Colp-10 and Colp-15 (two EukProt datasets), Acanthoecidae, Apusomonadida,
+        Bicosoecida at the family/order. Garcia's misspellings Choanoeca perplea / flea merged into C. perplexa /
+        C. flexa (`MANUAL_NAMES`; rows marked "reported as"). cf./afn. strains and "sp" protists stay at genus.
   - Taxonomic distribution count table (`src/components/phyletic-distribution/CountTable.tsx`, built 2026-10-23,
     pushed 2026-10-24 in `3bee107`): genomes in view with the selected lineage ranks, species (linked to its
     species page) and the selected families at the Source Data step selected; sortable; "Download counts" (TSV)
