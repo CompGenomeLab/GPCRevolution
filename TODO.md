@@ -138,18 +138,36 @@ items follow.
   Figure 1 legend) and `/taxonomic-distribution`; check every linked page is live once pushed.
 ### Human receptor data (ortholog set)
 
-- [ ] **Complete the ortholog set for the human GPCRs it is missing (user, 2026-12-14).** The receptor pages cover
-  845 human GPCRs (`public/receptors.json`, UniProt 2021_03). The superfamily analysis finds 839 candidate GPCRs in
+- [ ] **Complete the ortholog set for the human GPCRs it is missing (user, 2026-12-14).** The receptor pages covered
+  845 human GPCRs (`public/receptors.json`, UniProt 2021_03); 839 since the six "Unclassified" non-GPCRs were
+  removed on 2026-12-14 (GPR107, GPR108, GPR137A/B/C, TPRA1; user: not GPCRs). The superfamily analysis finds 839 candidate GPCRs in
   the human 2025_02 proteome (817 final, 22 removed by the filters). Matched by UniProt accession and entry name
   (several entries were renamed since 2021, e.g. GPR158 is now MGLYR, GPR1 is CMKLR2, GPR68/OGR1 and GPR65/PSYR),
   11 of them have no receptor page:
   - final members (8): OR9H1 (Q6UXT6); VN1R1, VN1R2, VN1R3, VN1R4; TAS2R2, TAS2R33, TAS2R36;
   - removed by the filters (3): VN1R5 (topology), TMEM116 (seven-helix core), FKSG35 / Q9BZC5 (seven-helix core).
   Build orthologs, alignments, trees and conservation for them as for the other receptors.
-  Related check, the other way round: receptor-set GPCRs the superfamily analysis does not find in human: Class A
-  ACKR1, GPR149, GPR160, GPR26, GPR78, MRGPRG; the "Unclassified" GPR107, GPR108, GPR137A/B/C, TPRA1 (likely not
-  GPCRs; GPR107/108 and GPR137 are among the negative controls of the GPCR check tool item above); and some unreviewed
-  olfactory entries (e.g. A0A126GWB0, A0A2R8YEG4) that may not be in the 2025_02 reference proteome.
+  Related check, the other way round: receptor-set Class A GPCRs the superfamily analysis does not find in human
+  (compared by accession, from the human sequence of each ortholog alignment):
+  - GPR26 (Q8NDV2, E = 1.5e-32), GPR78 (Q96P69, 9.4e-27), GPR149 (Q86SP6, 0.0059), GPR160 (Q9UJ42, 62): hits of
+    the Class A search, in the Class A tree through their 80% cluster representatives (A0A8J6AHL6, A0A2K5UEN4,
+    A0A667GVA1, A0A384BDR2), but outside the extracted Class A clades. GPR26 and GPR78 are strong hits: check the
+    clade boundary.
+  - MRGPRG (Q86SM5, E = 110): no domain above the inclusion threshold, so no HMM-matched region for the tree.
+  - ACKR1 (Q16570): hit by no search; check whether it is in the 2025_02 human reference proteome.
+  Test cases for the "recover sequences filtered out wrongly" and GPCR check tool items. Also some unreviewed
+  olfactory entries (e.g. A0A126GWB0, A0A2R8YEG4) may not be in the 2025_02 reference proteome.
+
+- [ ] **Pages for the families without human receptor pages (idea, user, 2026-12-14).** The receptor pages are
+  built per human receptor, so the families of the 19-family organization that have no human member, or a single
+  one, are missing or reduced to one page. Give each a page from the superfamily data (final members, Table S1
+  counts): alignment, conservation, tree, logo, taxonomic distribution and a link to the species pages.
+  - No human member (9): STE2 (658), STE3 (2,345), TM116 (497; human TMEM116 removed by the seven-helix core
+    filter), FSL (1,035), GPR1 (2,755 with the 136 Dikarya Class A sequences), cAMP (1,861), Mth (2,302),
+    Nematode (3,488), Vomeronasal 2 (6,814).
+  - One human member, page exists from the 2021 ortholog set (2): GP143 (732), GP157 (755). Add the new superfamily
+    data to these pages (family-wide alignment and distribution), or give them family pages as above.
+  Since 2026-12-14 the receptor list gives GP143 and GP157 their family as class (was "Unclassified").
 
 ### Deferred
 
