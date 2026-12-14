@@ -169,6 +169,15 @@ items follow.
     data to these pages (family-wide alignment and distribution), or give them family pages as above.
   Since 2026-12-14 the receptor list gives GP143 and GP157 their family as class (was "Unclassified").
 
+### Repository
+
+- [ ] **Rewrite README.md (user, 2026-12-14).** The repository is public and its README does not look good: it
+  starts with the create-next-app boilerplate ("Getting Started", "Learn More", "Deploy on Vercel"; the site is
+  deployed with GitHub Pages), then developer notes (analytics, taxonomy tree, sequence downloads). It says nothing
+  about what the GPCR Evolution Database is. Start with the database (what it offers, link to the site, how to
+  cite it, how to request a feature: GitHub issues or the contact page), then a short section for developers (run
+  locally with `npx next dev`, data layout, the build scripts), keeping the existing notes there.
+
 ### Deferred
 
 - [ ] **Lineage on the receptor pages (user, 2026-12-14): wait until the superfamily paper is accepted.** Add a
