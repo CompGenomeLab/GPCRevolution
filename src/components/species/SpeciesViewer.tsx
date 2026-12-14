@@ -205,7 +205,8 @@ function Summary({ index, data, family, outcome, onPick }: {
   return (
     <Section title="GPCR content" hint={<>
       The GPCR families are grouped into the three main GPCR lineages, the Glutamate-, cAMP- and Rhodopsin-related
-      receptors. STE2 (Class D) is shown apart.</>}>
+      receptors. STE2 (Class D) is shown apart. The counts are from this genome&apos;s UniProtKB 2025_02 reference
+      proteome, as searched for the GPCR superfamily study.</>}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard label="Potential GPCRs" value={data.candidates} note="found by the GPCR family searches"
                   active={family === 'all' && outcome === 'all'} onClick={() => onPick('all', 'all')}
@@ -425,10 +426,13 @@ export function SpeciesViewer() {
 
       {data && index && (
         <>
-          <h1 className="flex items-center gap-3 text-3xl font-bold">
-            <i>{data.name}</i>
-            <PageBadge kind="beta" />
-          </h1>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="flex items-center gap-3 text-3xl font-bold">
+              <i>{data.name}</i>
+              <PageBadge kind="beta" />
+            </h1>
+            <p className="shrink-0 pt-1 text-sm text-muted-foreground">UniProtKB Release 2025_02</p>
+          </div>
 
           <Taxonomy taxonomy={data.taxonomy} taxID={data.taxID} />
 

@@ -120,18 +120,6 @@ items follow.
     parts, 142-371 aa, have no hit in our proteomes, best E = 0.68).
 - [ ] **Fig. 2, lineage distribution and origins** (new). Port `06_family_origins/lineage_origin_figure.html`
   of the archive.
-- [ ] **ML trees page: live (pushed), not in the menu.** `/superfamily-trees`. 2026-11-13: third view
-  "Circular (Simplified)" = the Figure 3 drawing (cladogram, flipped leaf order, lineage ring + grey family ring
-  with names; the GPR1 clade is named GPR1 with the final assignment and "GPR1 / Class A" as labelled in the trees,
-  as in the manuscript figure); a run's ring
-  blocks and name fade only when all its sequences are unstable; its SVG export adds the Figure 3 legends
-  (Lineage top left, Branch support top right). The release README describes Figure 3 by this page's settings.
-  (`src/app/superfamily-trees/page.tsx`, `src/components/superfamily-trees/SuperfamilyTreeViewer.tsx`,
-  `src/lib/superfamily-trees/draw.ts`, `src/types/superfamily-trees.ts`, data `public/superfamily-trees/` from
-  `release/.../09_superfamily_phylogeny/website/build_superfamily_trees_data.py --out <public/superfamily-trees>`).
-  8 trees; Simplified/Circular views; family labels final (21 Dikarya Class A -> GPR1) or as in the trees; lineage
-  and family checkboxes; fade unstable (STE2 cutoff); info hints (ControlHint); full screen; SVG export; page is
-  noindex. Left to do: commit, add to the menu (user plans Tools or a visualizations group), drop noindex then.
 - [ ] **Family-assignment page:** mark more named reference sequences (known annotations that guided the
   extraction) besides the human ones, so the separation of the clades is easier to see. The builder takes
   them as guide accessions (`GUIDE_MARKERS` in `build_family_assignment_data.py`).
@@ -169,6 +157,12 @@ items follow.
   structural-overlap tool. The viewer itself needs further improvement first (user, 2026-10-22).
 
 ## Done
+
+- 2026-12-13 (checked; the work itself was committed and pushed earlier)
+  - ML trees page `/superfamily-trees`: live, in the Tools menu as a Beta entry (`3bee107`, 2026-10-24), Figure 3
+    view "Circular (Simplified)" (`ba18569`, `8498e4e`), indexed by search engines (`eea8980`, 2026-12-08).
+    Data from `release/.../09_superfamily_phylogeny/website/build_superfamily_trees_data.py --out
+    <public/superfamily-trees>`.
 
 - 2026-10-22 (committed and pushed with the earlier superfamily-logo updates)
   - `transparency/family-assignment` page: `src/app/transparency/family-assignment/`,

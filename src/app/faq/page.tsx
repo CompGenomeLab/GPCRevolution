@@ -24,6 +24,27 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
     ),
   },
   {
+    question: 'Which UniProt release is each part of the database based on?',
+    answer: (
+      <>
+        Each part keeps the UniProt release of the study it comes from. The receptor pages (orthologs,
+        conservation, alignments and trees) and the receptor comparison tools are based on UniProtKB as retrieved
+        on 14 July 2021 (release 2021_03), from{' '}
+        <Link
+          href="https://doi.org/10.1111/bph.70538"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-foreground"
+        >
+          Selçuk et al. 2026, British Journal of Pharmacology
+        </Link>
+        . The species pages, Family Taxonomic Distribution, Superfamily Trees, Superfamily Logo Comparison and the
+        transparency pages are based on the UniProtKB 2025_02 eukaryotic reference proteomes, from the GPCR
+        superfamily study.
+      </>
+    ),
+  },
+  {
     question: 'How were conservation scores calculated?',
     answer:
       'We calculate conservation percentage by removing gaps and applying a similarity measure. For each position, we first calculate the gap percentage. If the gaps are the most frequent, we assign 0% conservation to the corresponding position. If not we count the most frequent amino acid and add other amino acid(s) that give a BLOSUM80 score greater than 1. The count of similar amino acids are divided by the number of non-gap sequences.',

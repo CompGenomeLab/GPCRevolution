@@ -183,11 +183,12 @@ function ReceptorContent() {
     <>
       <RootContainer>
         {/* header --------------------------------------------------------- */}
-        <div className="flex flex-col items-start">
+        <div className="flex items-start justify-between gap-4">
           <Link href="/" className="flex items-center gap-0.5 text-foreground hover:text-foreground/80">
             <ChevronLeft className="h-8 w-8" />
             <h1 className="text-3xl font-bold">{`${receptor.geneName} - ${receptor.name}`}</h1>
           </Link>
+          <p className="shrink-0 pt-1 text-sm text-muted-foreground">UniProtKB Release 2021_03</p>
         </div>
 
         {/* basic info card ----------------------------------------------- */}
