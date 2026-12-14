@@ -205,7 +205,7 @@
     "conservationFile": "conservation_files/A0A286YEU6_conservation.txt",
     "snakePlot": "snakeplots/A0A286YEU6_snakeplot.html",
     "svgTree": "receptor_trees/A0A286YEU6_orthologs_tree_ordered.svg",
-	"name": "Olfactory receptor family 1 subfamily R member 1 pseudogene"
+    "name": "Olfactory receptor family 1 subfamily R member 1 pseudogene"
   },
   {
     "geneName": "A0A2R8Y4L6",
@@ -1846,45 +1846,6 @@
     "name": "Frizzled-9"
   },
   {
-    "geneName": "G137A",
-    "class": "Unclassified",
-    "numOrthologs": 123,
-    "lca": "Gnathostomata",
-    "tree": "receptor_trees/G137A_orthologs_tree.nwk",
-    "alignment": "alignments/G137A_orthologs_MSA.fasta",
-    "gpcrdbId": "g137a_human",
-    "conservationFile": "conservation_files/G137A_conservation.txt",
-    "snakePlot": "snakeplots/G137A_snakeplot.html",
-    "svgTree": "receptor_trees/G137A_orthologs_tree_ordered.svg",
-    "name": "Integral membrane protein GPR137"
-  },
-  {
-    "geneName": "G137B",
-    "class": "Unclassified",
-    "numOrthologs": 287,
-    "lca": "Gnathostomata",
-    "tree": "receptor_trees/G137B_orthologs_tree.nwk",
-    "alignment": "alignments/G137B_orthologs_MSA.fasta",
-    "gpcrdbId": "g137b_human",
-    "conservationFile": "conservation_files/G137B_conservation.txt",
-    "snakePlot": "snakeplots/G137B_snakeplot.html",
-    "svgTree": "receptor_trees/G137B_orthologs_tree_ordered.svg",
-    "name": "Integral membrane protein GPR137B"
-  },
-  {
-    "geneName": "G137C",
-    "class": "Unclassified",
-    "numOrthologs": 245,
-    "lca": "Bilateria",
-    "tree": "receptor_trees/G137C_orthologs_tree.nwk",
-    "alignment": "alignments/G137C_orthologs_MSA.fasta",
-    "gpcrdbId": "g137c_human",
-    "conservationFile": "conservation_files/G137C_conservation.txt",
-    "snakePlot": "snakeplots/G137C_snakeplot.html",
-    "svgTree": "receptor_trees/G137C_orthologs_tree_ordered.svg",
-    "name": "Integral membrane protein GPR137C"
-  },
-  {
     "geneName": "G32P1",
     "class": "A",
     "numOrthologs": 3,
@@ -2106,32 +2067,6 @@
     "name": "Probable G-protein coupled receptor 101"
   },
   {
-    "geneName": "GP107",
-    "class": "Unclassified",
-    "numOrthologs": 172,
-    "lca": "Bilateria",
-    "tree": "receptor_trees/GP107_orthologs_tree.nwk",
-    "alignment": "alignments/GP107_orthologs_MSA.fasta",
-    "gpcrdbId": "gp107_human",
-    "conservationFile": "conservation_files/GP107_conservation.txt",
-    "snakePlot": "snakeplots/GP107_snakeplot.html",
-    "svgTree": "receptor_trees/GP107_orthologs_tree_ordered.svg",
-    "name": "Protein GPR107"
-  },
-  {
-    "geneName": "GP108",
-    "class": "Unclassified",
-    "numOrthologs": 187,
-    "lca": "Gnathostomata",
-    "tree": "receptor_trees/GP108_orthologs_tree.nwk",
-    "alignment": "alignments/GP108_orthologs_MSA.fasta",
-    "gpcrdbId": "gp108_human",
-    "conservationFile": "conservation_files/GP108_conservation.txt",
-    "snakePlot": "snakeplots/GP108_snakeplot.html",
-    "svgTree": "receptor_trees/GP108_orthologs_tree_ordered.svg",
-    "name": "Protein GPR108"
-  },
-  {
     "geneName": "GP119",
     "class": "A",
     "numOrthologs": 235,
@@ -2211,7 +2146,7 @@
   },
   {
     "geneName": "GP143",
-    "class": "Unclassified",
+    "class": "GP143",
     "numOrthologs": 192,
     "lca": "Eukaryota",
     "tree": "receptor_trees/GP143_orthologs_tree.nwk",
@@ -2328,7 +2263,7 @@
   },
   {
     "geneName": "GP157",
-    "class": "Unclassified",
+    "class": "GP157",
     "numOrthologs": 268,
     "lca": "Eukaryota",
     "tree": "receptor_trees/GP157_orthologs_tree.nwk",
@@ -10814,19 +10749,6 @@
     "snakePlot": "snakeplots/TAAR9_snakeplot.html",
     "svgTree": "receptor_trees/TAAR9_orthologs_tree_ordered.svg",
     "name": "Trace amine-associated receptor 9"
-  },
-  {
-    "geneName": "TPRA1",
-    "class": "Unclassified",
-    "numOrthologs": 254,
-    "lca": "Eukaryota",
-    "tree": "receptor_trees/TPRA1_orthologs_tree.nwk",
-    "alignment": "alignments/TPRA1_orthologs_MSA.fasta",
-    "gpcrdbId": "tpra1_human",
-    "conservationFile": "conservation_files/TPRA1_conservation.txt",
-    "snakePlot": "snakeplots/TPRA1_snakeplot.html",
-    "svgTree": "receptor_trees/TPRA1_orthologs_tree_ordered.svg",
-    "name": "Transmembrane protein adipocyte-associated 1"
   },
   {
     "geneName": "TRFR",
