@@ -1,20 +1,83 @@
 'use client';
 
-import { useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import receptors from '../../public/receptors.json';
-import { useRouter } from 'next/navigation';
 import RootContainer from '@/components/RootContainer';
 import { SiteSearch, type SearchScope } from '@/components/SiteSearch';
-import { BarChart3, Table, Combine } from 'lucide-react';
+import { BarChart3, Table, Combine, Type, Globe, Network, type LucideIcon } from 'lucide-react';
+import { BetaBadge } from '@/components/BetaBadge';
+import { navigationItems } from '@/components/TheHeader';
+
+/** Genomes with a species page and their final GPCRs (public/species/index.json; Table S1 total), written out
+ * here so the home page does not load that 0.7 MB index. The literature-only genomes are not counted. */
+const SPECIES_COUNT = 2760;
+const GPCR_COUNT = 391856;
+/** G alpha, G beta and G gamma sequences summed over the species pages (controls of index.json: 24,107 + 6,243 +
+ * 9,579; found in 2,609 of the species). */
+const G_PROTEIN_COUNT = 39929;
+/** The entries of the Tools menu. */
+const TOOLS = navigationItems.find(i => i.title === 'Tools')?.items ?? [];
+const TOOL_COUNT = TOOLS.length;
+/** Icon and home-page description of each tool of the Tools menu; a tool missing here gets the menu's description. */
+const TOOL_CARDS: Record<string, { icon: LucideIcon; description?: string }> = {
+  '/tools/receptor-comparison': {
+    icon: BarChart3, description: 'Pinpoint positions that contribute to common and receptor-specific functions',
+  },
+  '/tools/multi-receptor-comparison': {
+    icon: Table, description: 'Generate conservation tables to compare multiple receptors side-by-side',
+  },
+  '/tools/combine-orthologs': {
+    icon: Combine, description: 'Merge ortholog alignments to reveal divergence across paralogous lineages',
+  },
+  '/superfamily-logo': { icon: Type },
+  '/taxonomic-distribution': { icon: Globe },
+  '/superfamily-trees': { icon: Network },
+};
+/** The GPCR families of the superfamily analysis. */
+const FAMILY_COUNT = 19;
+
+const TILE = 'flex-1 bg-white/10 backdrop-blur-sm rounded-lg py-3 sm:py-6 border border-white/20 flex flex-col items-center justify-center text-center';
+const VALUE = 'text-2xl sm:text-3xl font-bold text-white';
+const LABEL = 'text-xs sm:text-sm text-white/80';
+
+/** The key part of a tile title: bolder than the rest. */
+const Key = ({ children }: { children: ReactNode }) => <span className="font-bold">{children}</span>;
+
+/** One or more numbers, each with an optional label, side by side in a box with a title above it, divided by a
+ * faint line. `narrow`: less space at the box's left and right, for a box with several numbers. */
+function StatTile({ stats, title, narrow }: {
+  stats: { value: string; label?: string }[];
+  title: ReactNode;
+  narrow?: boolean;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col">
+      <div className="mb-2.5 sm:mb-3 text-center text-[11px] sm:text-sm font-medium uppercase leading-tight tracking-[0.12em] text-white">
+        {title}
+      </div>
+      <div className={`${TILE} ${narrow ? 'px-1.5 sm:px-3' : 'px-3 sm:px-6'}`}>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-5">
+          {stats.map((s, i) => (
+            <Fragment key={s.value}>
+              {i > 0 && <div aria-hidden className="h-px w-3/4 sm:h-auto sm:w-px sm:self-stretch bg-white/15" />}
+              <div>
+                <div className={VALUE}>{s.value}</div>
+                {s.label && <div className={LABEL}>{s.label}</div>}
+              </div>
+            </Fragment>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const fmt = (n: number) => n.toLocaleString('en-US');
 
 export default function Home() {
-  const router = useRouter();
   const [scope, setScope] = useState<SearchScope>('receptors');
-
-  const handleToolNavigation = (tool: string) => {
-    router.push(`/tools/${tool}`);
-  };
 
   const totalOrthologs = receptors.reduce((sum, receptor) => sum + receptor.numOrthologs, 0);
 
@@ -34,19 +97,13 @@ export default function Home() {
             </div>
 
             {/* Key Statistics */}
-            <div className="grid grid-cols-3 gap-4 sm:gap-8">
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 sm:p-6 border border-white/20 flex flex-col items-center justify-center text-center">
-                <div className="text-2xl sm:text-3xl font-bold text-white">800+</div>
-                <div className="text-xs sm:text-sm text-white/80">Human GPCRs</div>
-              </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 sm:p-6 border border-white/20 flex flex-col items-center justify-center text-center">
-                <div className="text-2xl sm:text-3xl font-bold text-white">{totalOrthologs.toLocaleString()}</div>
-                <div className="text-xs sm:text-sm text-white/80">Ortholog Sequences</div>
-              </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 sm:p-6 border border-white/20 flex flex-col items-center justify-center text-center">
-                <div className="text-2xl sm:text-3xl font-bold text-white">3</div>
-                <div className="text-xs sm:text-sm text-white/80">Integrated Tools</div>
-              </div>
+            <div className="grid grid-cols-3 sm:grid-cols-[1fr_1.6fr_1fr] gap-4 sm:gap-8">
+              <StatTile title={<><Key>{fmt(receptors.length)}</Key> Human GPCRs</>}
+                        stats={[{ value: fmt(totalOrthologs), label: 'Orthologs' }]} />
+              <StatTile title={<><Key>{fmt(SPECIES_COUNT)}</Key> Eukaryotes</>} narrow
+                        stats={[{ value: fmt(GPCR_COUNT), label: 'GPCRs' },
+                                { value: fmt(G_PROTEIN_COUNT), label: 'G proteins' }]} />
+              <StatTile title="Integrated Tools" stats={[{ value: String(TOOL_COUNT) }]} />
             </div>
           </div>
         </RootContainer>
@@ -60,11 +117,12 @@ export default function Home() {
               GPCR Evolution Database
             </h1>
             <p className="text-lg sm:text-xl mb-6 sm:mb-8 text-muted-foreground">
-              Evolutionary insights for human G-protein-coupled receptors
+              Evolutionary insights into G protein-coupled receptors, from human receptors to the GPCR superfamily
+              across eukaryotes
             </p>
             <p className="text-sm sm:text-lg mb-8 sm:mb-12 text-muted-foreground max-w-3xl mx-auto hidden sm:block">
-              Residue-level evolutionary information for every human GPCR, 
-              built from high-quality multiple-sequence alignments and phylogenetic trees.
+              Explore how each human GPCR is conserved across its orthologs, and follow all {FAMILY_COUNT} GPCR families
+              through {fmt(SPECIES_COUNT)} eukaryotic species.
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-foreground">Accelerating GPCR Research Through Evolution</h2>
             <p className="text-base sm:text-lg text-muted-foreground mb-6 sm:mb-8 hidden sm:block">
@@ -81,9 +139,9 @@ export default function Home() {
               <div className="space-y-3 sm:space-y-4">
                 <h3 className="text-lg sm:text-xl font-semibold text-foreground">Why GPCRs Matter</h3>
                 <ul className="space-y-1 sm:space-y-2 text-sm sm:text-base text-muted-foreground">
-                  <li>• Largest protein family in human genome</li>
-                  <li>• Primary targets for pharmaceutical drugs</li>
-                  <li className="hidden sm:block">• Complex signaling mechanisms</li>
+                  <li>• Largest family of membrane receptors in humans</li>
+                  <li>• Targets of about a third of approved drugs</li>
+                  <li className="hidden sm:block">• Present across eukaryotes</li>
                   <li className="hidden sm:block">• Frequently implicated in diseases</li>
                 </ul>
               </div>
@@ -106,58 +164,32 @@ export default function Home() {
           <div className="text-center mb-8 sm:mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold mb-3 sm:mb-4 text-foreground">Integrated Analysis Tools</h2>
             <p className="text-base sm:text-lg text-muted-foreground hidden sm:block">
-              Three powerful tools designed for evolution-guided hypothesis generation
+              Tools for evolution-guided analysis, from single receptors to the whole superfamily
             </p>
             <p className="text-sm text-muted-foreground sm:hidden">
-              Three tools for evolution-guided analysis
+              Tools for evolution-guided analysis
             </p>
           </div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
-            <Card 
-              className="cursor-pointer hover:shadow-lg transition-all duration-300 border-2 hover:border-[#424874]/20 dark:hover:border-[#E6E6FA]/20 group" 
-              onClick={() => handleToolNavigation('receptor-comparison')}
-            >
-              <CardHeader className="pb-3 sm:pb-6">
-                <div className="flex items-center space-x-2">
-                  <BarChart3 className="h-5 w-5 sm:h-6 sm:w-6 group-hover:scale-110 transition-transform text-[#424874] dark:text-[#E6E6FA]" />
-                  <CardTitle className="text-foreground text-base sm:text-lg">Differential Conservation</CardTitle>
-                </div>
-                <CardDescription className="text-sm">
-                  Pinpoint positions that contribute to common and receptor-specific functions
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card 
-              className="cursor-pointer hover:shadow-lg transition-all duration-300 border-2 hover:border-[#424874]/20 dark:hover:border-[#E6E6FA]/20 group" 
-              onClick={() => handleToolNavigation('multi-receptor-comparison')}
-            >
-              <CardHeader className="pb-3 sm:pb-6">
-                <div className="flex items-center space-x-2">
-                  <Table className="h-5 w-5 sm:h-6 sm:w-6 group-hover:scale-110 transition-transform text-[#424874] dark:text-[#E6E6FA]" />
-                  <CardTitle className="text-foreground text-base sm:text-lg">Multi-Receptor Comparison</CardTitle>
-                </div>
-                <CardDescription className="text-sm">
-                  Generate conservation tables to compare multiple receptors side-by-side
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card 
-              className="cursor-pointer hover:shadow-lg transition-all duration-300 border-2 hover:border-[#424874]/20 dark:hover:border-[#E6E6FA]/20 group" 
-              onClick={() => handleToolNavigation('combine-orthologs')}
-            >
-              <CardHeader className="pb-3 sm:pb-6">
-                <div className="flex items-center space-x-2">
-                  <Combine className="h-5 w-5 sm:h-6 sm:w-6 group-hover:scale-110 transition-transform text-[#424874] dark:text-[#E6E6FA]" />
-                  <CardTitle className="text-foreground text-base sm:text-lg">Combine Orthologs</CardTitle>
-                </div>
-                <CardDescription className="text-sm">
-                  Merge ortholog alignments to reveal divergence across paralogous lineages
-                </CardDescription>
-              </CardHeader>
-            </Card>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {TOOLS.map(tool => {
+              const card = TOOL_CARDS[tool.href];
+              const Icon = card?.icon ?? BarChart3;
+              return (
+                <Link key={tool.href} href={tool.href} className="group block rounded-xl">
+                  <Card className="h-full hover:shadow-lg transition-all duration-300 border-2 hover:border-[#424874]/20 dark:hover:border-[#E6E6FA]/20">
+                    <CardHeader className="pb-3 sm:pb-6">
+                      <div className="flex items-center gap-2">
+                        <Icon className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 group-hover:scale-110 transition-transform text-[#424874] dark:text-[#E6E6FA]" />
+                        <CardTitle className="text-foreground text-base sm:text-lg">{tool.title}</CardTitle>
+                        {tool.beta && <BetaBadge />}
+                      </div>
+                      <CardDescription className="text-sm">{card?.description ?? tool.description}</CardDescription>
+                    </CardHeader>
+                  </Card>
+                </Link>
+              );
+            })}
           </div>
         </RootContainer>
       </section>
