@@ -523,9 +523,9 @@ export default function ReceptorComparisonPage() {
         throw new Error('One or both receptors not found in the database');
       }
 
-      // Require same class
+      // Require the same family (one human alignment per family)
       if (rec1.class !== rec2.class) {
-        throw new Error('Receptors must belong to the same class');
+        throw new Error('Receptors must belong to the same family');
       }
 
       // Load aligned sequences
@@ -600,7 +600,7 @@ export default function ReceptorComparisonPage() {
       <div className="max-w-3xl mx-auto space-y-4">
         <h1 className="text-3xl font-bold text-left">Differential Residue Conservation</h1>
         <p className="text-base text-muted-foreground text-left">
-          Enter two GPCR gene names from the same class and set a conservation threshold (0–100%).
+          Enter two GPCR gene names from the same family and set a conservation threshold (0–100%).
           This tool will identify residues that are commonly and specifically conserved in each
           receptor, and provide comprehensive visualizations including: (1) an interactive results table,
           (2) a dual sequence logo, and (3) snake plot visualizations with category-based coloring.

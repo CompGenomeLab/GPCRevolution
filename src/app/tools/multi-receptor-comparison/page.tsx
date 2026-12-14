@@ -43,6 +43,7 @@ import React from 'react';
 import { toast } from 'sonner';
 import { Download } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import { receptorFamily } from '@/lib/receptor-family';
 
 const MultiReceptorLogoChart = dynamic(
   () => import('@/components/MultiReceptorLogoChart'),
@@ -391,7 +392,7 @@ export default function ReceptorTablePage() {
       );
 
       if (!allSameClass) {
-        throw new Error('All receptors must be in the same class as the reference receptor');
+        throw new Error('All receptors must be in the same family as the reference receptor');
       }
 
       const fastaFilePath = `/alignments/class${receptorClass}_humans_MSA.fasta`;
@@ -516,7 +517,7 @@ export default function ReceptorTablePage() {
       <div className="max-w-3xl mx-auto space-y-4">
         <h1 className="text-3xl font-bold text-left">Multi-Receptor Comparison</h1>
         <p className="text-base text-muted-foreground text-left">
-          Compare multiple receptors side-by-side with detailed residue-level analysis. Enter a reference receptor and one or more target receptors from the same class to generate a comprehensive comparison table. Optionally specify specific residue numbers to focus your analysis. The results include conservation data, amino acid sequences, receptor regions, GPCRdb numbering, and interactive sequence logos for each receptor.
+          Compare multiple receptors side-by-side with detailed residue-level analysis. Enter a reference receptor and one or more target receptors from the same family to generate a comprehensive comparison table. Optionally specify specific residue numbers to focus your analysis. The results include conservation data, amino acid sequences, receptor regions, GPCRdb numbering, and interactive sequence logos for each receptor.
         </p>
 
         {error && (
@@ -581,7 +582,7 @@ export default function ReceptorTablePage() {
                                     <div className="flex flex-col">
                                       <span className="font-medium">{`${receptor.geneName} - ${receptor.name}`}</span>
                                       <span className="text-sm text-muted-foreground">
-                                        Class: {receptor.class} | Orthologs: {receptor.numOrthologs}{' '}
+                                        Family: {receptorFamily(receptor.class)} | Orthologs: {receptor.numOrthologs}{' '}
                                         | LCA: {receptor.lca}
                                       </span>
                                     </div>
@@ -643,7 +644,7 @@ export default function ReceptorTablePage() {
                               >
                                 <div className="font-medium">{`${receptor.geneName} - ${receptor.name}`}</div>
                                 <div className="text-muted-foreground text-xs">
-                                  Class: {receptor.class} | Orthologs: {receptor.numOrthologs}
+                                  Family: {receptorFamily(receptor.class)} | Orthologs: {receptor.numOrthologs}
                                 </div>
                               </div>
                             ))}

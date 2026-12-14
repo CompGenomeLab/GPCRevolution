@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/command';
 import { Loader2 } from 'lucide-react';
 import receptors from '../../public/receptors.json';
+import { receptorFamily } from '@/lib/receptor-family';
 
 const formSchema = z.object({
   receptor1: z.string().min(1, 'Required'),
@@ -159,7 +160,7 @@ export default function ReceptorSelectionForm({
                                 <div className="flex flex-col">
                                   <span className="font-medium">{`${receptor.geneName} - ${receptor.name}`}</span>
                                   <span className="text-sm text-muted-foreground">
-                                    Class: {receptor.class} | Orthologs: {receptor.numOrthologs} |
+                                    Family: {receptorFamily(receptor.class)} | Orthologs: {receptor.numOrthologs} |
                                     LCA: {receptor.lca}
                                   </span>
                                 </div>
@@ -216,7 +217,7 @@ export default function ReceptorSelectionForm({
                                 <div className="flex flex-col">
                                   <span className="font-medium">{`${receptor.geneName} - ${receptor.name}`}</span>
                                   <span className="text-sm text-muted-foreground">
-                                    Class: {receptor.class} | Orthologs: {receptor.numOrthologs} |
+                                    Family: {receptorFamily(receptor.class)} | Orthologs: {receptor.numOrthologs} |
                                     LCA: {receptor.lca}
                                   </span>
                                 </div>

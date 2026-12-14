@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import RootContainer from '@/components/RootContainer';
 
 import receptors from '../../../public/receptors.json';
+import { receptorFamily } from '@/lib/receptor-family';
 
 const ConservationChart = lazy(() => import('@/components/ConservationChart'));
 const SnakePlot   = lazy(() => import('@/components/SnakePlot'));
@@ -196,7 +197,7 @@ function ReceptorContent() {
           <div className="space-y-4 rounded-lg bg-card p-6 text-card-foreground shadow-md">
             <h2 className="text-xl font-semibold">Receptor Information</h2>
             <div className="grid grid-cols-2 gap-4">
-              <InfoItem label="Class"                 value={receptor.class} />
+              <InfoItem label="Family"                value={receptorFamily(receptor.class)} />
               <InfoItem label="Number of Orthologs"  value={receptor.numOrthologs} />
               <InfoItem label="Last Common Ancestor" value={receptor.lca} />
               <InfoItem label="UniProt ID"           value={receptor.gpcrdbId} />

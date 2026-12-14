@@ -897,7 +897,7 @@
     },
     {
       "geneName": "AGRA1",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A2K5CR08|A0A2K5CR08_AOTNA|37293",
@@ -938,7 +938,7 @@
     },
     {
       "geneName": "AGRA2",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A1A6GRF2|A0A1A6GRF2_NEOLE|56216",
@@ -970,7 +970,7 @@
     },
     {
       "geneName": "AGRA3",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A2K6A2M3|A0A2K6A2M3_MANLE|9568",
@@ -1003,7 +1003,7 @@
     },
     {
       "geneName": "AGRB1",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|H2PRB0|H2PRB0_PONAB|9601",
@@ -1044,7 +1044,7 @@
     },
     {
       "geneName": "AGRB2",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|W5NS19|W5NS19_SHEEP|9940",
@@ -1064,7 +1064,7 @@
     },
     {
       "geneName": "AGRB3",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A2K5Y144|A0A2K5Y144_MANLE|9568",
@@ -1081,7 +1081,7 @@
     },
     {
       "geneName": "AGRD1",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A2K6G646|A0A2K6G646_PROCO|379532",
@@ -1156,7 +1156,7 @@
     },
     {
       "geneName": "AGRD2",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A7F8RU43|A0A7F8RU43_LEPWE|9713",
@@ -1210,7 +1210,7 @@
     },
     {
       "geneName": "AGRE1",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A6J3FRC2|A0A6J3FRC2_SAPAP|9515",
@@ -1234,7 +1234,7 @@
     },
     {
       "geneName": "AGRE2",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A5E4A999|A0A5E4A999_MARMO|9995",
@@ -1246,7 +1246,7 @@
     },
     {
       "geneName": "AGRE3",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A1S3GLT4|A0A1S3GLT4_DIPOR|10020",
@@ -1262,7 +1262,7 @@
     },
     {
       "geneName": "AGRE4",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|G5AJT0|G5AJT0_HETGA|10181",
@@ -1277,7 +1277,7 @@
     },
     {
       "geneName": "AGRE5",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A0A0MVL0|A0A0A0MVL0_PAPAN|9555",
@@ -1296,7 +1296,7 @@
     },
     {
       "geneName": "AGRF1",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A212D4I3|A0A212D4I3_CEREH|46360",
@@ -1314,7 +1314,7 @@
     },
     {
       "geneName": "AGRF2",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [],
       "curationNote": null,
@@ -1322,7 +1322,7 @@
     },
     {
       "geneName": "AGRF3",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A643CJA4|A0A643CJA4_BALPH|9770",
@@ -1339,7 +1339,7 @@
     },
     {
       "geneName": "AGRF4",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|M3VYJ2|M3VYJ2_FELCA|9685",
@@ -1355,7 +1355,7 @@
     },
     {
       "geneName": "AGRF5",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A6F9C3G6|A0A6F9C3G6_9TELE|861768",
@@ -1374,7 +1374,7 @@
     },
     {
       "geneName": "AGRG1",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|G1QS90|G1QS90_NOMLE|61853",
@@ -1397,7 +1397,7 @@
     },
     {
       "geneName": "AGRG2",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A212C145|A0A212C145_CEREH|46360",
@@ -1414,7 +1414,7 @@
     },
     {
       "geneName": "AGRG3",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A096NIU2|A0A096NIU2_PAPAN|9555",
@@ -1431,7 +1431,7 @@
     },
     {
       "geneName": "AGRG4",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A1A6GRH5|A0A1A6GRH5_NEOLE|56216",
@@ -1455,7 +1455,7 @@
     },
     {
       "geneName": "AGRG5",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|G3TD36|G3TD36_LOXAF|9785",
@@ -1479,7 +1479,7 @@
     },
     {
       "geneName": "AGRG6",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A2K6EMK6|A0A2K6EMK6_PROCO|379532",
@@ -1501,7 +1501,7 @@
     },
     {
       "geneName": "AGRG7",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|H0VG19|H0VG19_CAVPO|10141",
@@ -1543,7 +1543,7 @@
     },
     {
       "geneName": "AGRL1",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A643CCS0|A0A643CCS0_BALPH|9770",
@@ -1556,7 +1556,7 @@
     },
     {
       "geneName": "AGRL2",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A556U5K3|A0A556U5K3_BAGYA|175774",
@@ -1571,7 +1571,7 @@
     },
     {
       "geneName": "AGRL3",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A1U7UKW4|A0A1U7UKW4_CARSF|1868482",
@@ -1599,7 +1599,7 @@
     },
     {
       "geneName": "AGRL4",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|L9L3V6|L9L3V6_TUPCH|246437",
@@ -1638,7 +1638,7 @@
     },
     {
       "geneName": "AGRV1",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A1A6GIH0|A0A1A6GIH0_NEOLE|56216",
@@ -1858,7 +1858,7 @@
     },
     {
       "geneName": "CALCR",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A2K5W662|A0A2K5W662_MACFA|9541",
@@ -1895,7 +1895,7 @@
     },
     {
       "geneName": "CALRL",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|L9KUL8|L9KUL8_TUPCH|246437",
@@ -2112,7 +2112,7 @@
     },
     {
       "geneName": "CELR1",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A485MNE4|A0A485MNE4_LYNPA|191816",
@@ -2143,7 +2143,7 @@
     },
     {
       "geneName": "CELR2",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A2U3YGN6|A0A2U3YGN6_LEPWE|9713",
@@ -2165,7 +2165,7 @@
     },
     {
       "geneName": "CELR3",
-      "class": "B",
+      "class": "B2",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|G1R4J1|G1R4J1_NOMLE|61853",
@@ -2271,7 +2271,7 @@
     },
     {
       "geneName": "CRFR1",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A212D7F1|A0A212D7F1_CEREH|46360",
@@ -2308,7 +2308,7 @@
     },
     {
       "geneName": "CRFR2",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A1S3AI78|A0A1S3AI78_ERIEU|9365",
@@ -3229,7 +3229,7 @@
     },
     {
       "geneName": "GHRHR",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A6P6IBM8|A0A6P6IBM8_PUMCO|9696",
@@ -3290,7 +3290,7 @@
     },
     {
       "geneName": "GIPR",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A2K5EE36|A0A2K5EE36_AOTNA|37293",
@@ -3312,7 +3312,7 @@
     },
     {
       "geneName": "GLP1R",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A1A6G1F0|A0A1A6G1F0_NEOLE|56216",
@@ -3331,7 +3331,7 @@
     },
     {
       "geneName": "GLP2R",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A1S2ZRY2|A0A1S2ZRY2_ERIEU|9365",
@@ -3354,7 +3354,7 @@
     },
     {
       "geneName": "GLR",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|H9KVX4|H9KVX4_CALJA|9483",
@@ -12121,7 +12121,7 @@
     },
     {
       "geneName": "PACR",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A2I3GJ39|A0A2I3GJ39_NOMLE|61853",
@@ -12564,7 +12564,7 @@
     },
     {
       "geneName": "PTH1R",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A1A6G1L4|A0A1A6G1L4_NEOLE|56216",
@@ -12621,7 +12621,7 @@
     },
     {
       "geneName": "PTH2R",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A2K5IF00|A0A2K5IF00_COLAP|336983",
@@ -12928,7 +12928,7 @@
     },
     {
       "geneName": "SCTR",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A2K6E6E3|A0A2K6E6E3_MACNE|9545",
@@ -13727,7 +13727,7 @@
     },
     {
       "geneName": "VIPR1",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|G3H989|G3H989_CRIGR|10029",
@@ -13764,7 +13764,7 @@
     },
     {
       "geneName": "VIPR2",
-      "class": "B",
+      "class": "B1",
       "curated": true,
       "maskedSequenceHeaders": [
         "tr|A0A287CX60|A0A287CX60_ICTTR|43179",

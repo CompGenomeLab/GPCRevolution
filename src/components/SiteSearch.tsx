@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { PageBadge } from '@/components/species/parts';
 import { BetaBadge } from '@/components/BetaBadge';
 import receptors from '../../public/receptors.json';
+import { receptorFamily } from '@/lib/receptor-family';
 
 interface Receptor {
   geneName: string;
@@ -177,7 +178,7 @@ export function SiteSearch({ variant = 'compact', className, scope: scopeProp, o
                     <div className="flex w-full flex-col items-start">
                       <span className="font-medium">{`${r.geneName} - ${r.name}`}</span>
                       <span className="text-sm text-muted-foreground">
-                        Class: {r.class} | Orthologs: {r.numOrthologs} | LCA: {r.lca}
+                        Family: {receptorFamily(r.class)} | Orthologs: {r.numOrthologs} | LCA: {r.lca}
                       </span>
                     </div>
                   </CommandItem>

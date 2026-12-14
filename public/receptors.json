@@ -599,7 +599,7 @@
   },
   {
     "geneName": "AGRA1",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 225,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRA1_orthologs_tree.nwk",
@@ -612,7 +612,7 @@
   },
   {
     "geneName": "AGRA2",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 213,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRA2_orthologs_tree.nwk",
@@ -625,7 +625,7 @@
   },
   {
     "geneName": "AGRA3",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 265,
     "lca": "Bilateria",
     "tree": "receptor_trees/AGRA3_orthologs_tree.nwk",
@@ -638,7 +638,7 @@
   },
   {
     "geneName": "AGRB1",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 185,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRB1_orthologs_tree.nwk",
@@ -651,7 +651,7 @@
   },
   {
     "geneName": "AGRB2",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 170,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRB2_orthologs_tree.nwk",
@@ -664,7 +664,7 @@
   },
   {
     "geneName": "AGRB3",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 134,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRB3_orthologs_tree.nwk",
@@ -677,7 +677,7 @@
   },
   {
     "geneName": "AGRD1",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 216,
     "lca": "Eumetazoa",
     "tree": "receptor_trees/AGRD1_orthologs_tree.nwk",
@@ -690,7 +690,7 @@
   },
   {
     "geneName": "AGRD2",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 191,
     "lca": "Eumetazoa",
     "tree": "receptor_trees/AGRD2_orthologs_tree.nwk",
@@ -703,7 +703,7 @@
   },
   {
     "geneName": "AGRE1",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 99,
     "lca": "Tetrapoda",
     "tree": "receptor_trees/AGRE1_orthologs_tree.nwk",
@@ -716,7 +716,7 @@
   },
   {
     "geneName": "AGRE2",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 21,
     "lca": "Euarchontoglires",
     "tree": "receptor_trees/AGRE2_orthologs_tree.nwk",
@@ -729,7 +729,7 @@
   },
   {
     "geneName": "AGRE3",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 73,
     "lca": "Eutheria",
     "tree": "receptor_trees/AGRE3_orthologs_tree.nwk",
@@ -742,7 +742,7 @@
   },
   {
     "geneName": "AGRE4",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 80,
     "lca": "Tetrapoda",
     "tree": "receptor_trees/AGRE4_orthologs_tree.nwk",
@@ -755,7 +755,7 @@
   },
   {
     "geneName": "AGRE5",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 88,
     "lca": "Eutheria",
     "tree": "receptor_trees/AGRE5_orthologs_tree.nwk",
@@ -768,7 +768,7 @@
   },
   {
     "geneName": "AGRF1",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 96,
     "lca": "Tetrapoda",
     "tree": "receptor_trees/AGRF1_orthologs_tree.nwk",
@@ -781,7 +781,7 @@
   },
   {
     "geneName": "AGRF2",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 72,
     "lca": "Mammalia",
     "tree": "receptor_trees/AGRF2_orthologs_tree.nwk",
@@ -794,7 +794,7 @@
   },
   {
     "geneName": "AGRF3",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 107,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRF3_orthologs_tree.nwk",
@@ -807,7 +807,7 @@
   },
   {
     "geneName": "AGRF4",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 86,
     "lca": "Mammalia",
     "tree": "receptor_trees/AGRF4_orthologs_tree.nwk",
@@ -820,7 +820,7 @@
   },
   {
     "geneName": "AGRF5",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 214,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRF5_orthologs_tree.nwk",
@@ -833,7 +833,7 @@
   },
   {
     "geneName": "AGRG1",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 165,
     "lca": "Tetrapoda",
     "tree": "receptor_trees/AGRG1_orthologs_tree.nwk",
@@ -846,7 +846,7 @@
   },
   {
     "geneName": "AGRG2",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 248,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRG2_orthologs_tree.nwk",
@@ -859,7 +859,7 @@
   },
   {
     "geneName": "AGRG3",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 172,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRG3_orthologs_tree.nwk",
@@ -872,7 +872,7 @@
   },
   {
     "geneName": "AGRG4",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 153,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRG4_orthologs_tree.nwk",
@@ -885,7 +885,7 @@
   },
   {
     "geneName": "AGRG5",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 113,
     "lca": "Amniota",
     "tree": "receptor_trees/AGRG5_orthologs_tree.nwk",
@@ -898,7 +898,7 @@
   },
   {
     "geneName": "AGRG6",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 231,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRG6_orthologs_tree.nwk",
@@ -911,7 +911,7 @@
   },
   {
     "geneName": "AGRG7",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 193,
     "lca": "Bilateria",
     "tree": "receptor_trees/AGRG7_orthologs_tree.nwk",
@@ -924,7 +924,7 @@
   },
   {
     "geneName": "AGRL1",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 172,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRL1_orthologs_tree.nwk",
@@ -937,7 +937,7 @@
   },
   {
     "geneName": "AGRL2",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 226,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRL2_orthologs_tree.nwk",
@@ -950,7 +950,7 @@
   },
   {
     "geneName": "AGRL3",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 231,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRL3_orthologs_tree.nwk",
@@ -963,7 +963,7 @@
   },
   {
     "geneName": "AGRL4",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 246,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/AGRL4_orthologs_tree.nwk",
@@ -976,7 +976,7 @@
   },
   {
     "geneName": "AGRV1",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 115,
     "lca": "Opisthokonta",
     "tree": "receptor_trees/AGRV1_orthologs_tree.nwk",
@@ -1106,7 +1106,7 @@
   },
   {
     "geneName": "CALCR",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 245,
     "lca": "Vertebrata",
     "tree": "receptor_trees/CALCR_orthologs_tree.nwk",
@@ -1119,7 +1119,7 @@
   },
   {
     "geneName": "CALRL",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 242,
     "lca": "Vertebrata",
     "tree": "receptor_trees/CALRL_orthologs_tree.nwk",
@@ -1301,7 +1301,7 @@
   },
   {
     "geneName": "CELR1",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 170,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/CELR1_orthologs_tree.nwk",
@@ -1314,7 +1314,7 @@
   },
   {
     "geneName": "CELR2",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 171,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/CELR2_orthologs_tree.nwk",
@@ -1327,7 +1327,7 @@
   },
   {
     "geneName": "CELR3",
-    "class": "B",
+    "class": "B2",
     "numOrthologs": 185,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/CELR3_orthologs_tree.nwk",
@@ -1405,7 +1405,7 @@
   },
   {
     "geneName": "CRFR1",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 206,
     "lca": "Vertebrata",
     "tree": "receptor_trees/CRFR1_orthologs_tree.nwk",
@@ -1418,7 +1418,7 @@
   },
   {
     "geneName": "CRFR2",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 169,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/CRFR2_orthologs_tree.nwk",
@@ -1951,7 +1951,7 @@
   },
   {
     "geneName": "GHRHR",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 203,
     "lca": "Euteleostomi",
     "tree": "receptor_trees/GHRHR_orthologs_tree.nwk",
@@ -1977,7 +1977,7 @@
   },
   {
     "geneName": "GIPR",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 140,
     "lca": "Euteleostomi",
     "tree": "receptor_trees/GIPR_orthologs_tree.nwk",
@@ -1990,7 +1990,7 @@
   },
   {
     "geneName": "GLP1R",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 153,
     "lca": "Tetrapoda",
     "tree": "receptor_trees/GLP1R_orthologs_tree.nwk",
@@ -2003,7 +2003,7 @@
   },
   {
     "geneName": "GLP2R",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 204,
     "lca": "Vertebrata",
     "tree": "receptor_trees/GLP2R_orthologs_tree.nwk",
@@ -2016,7 +2016,7 @@
   },
   {
     "geneName": "GLR",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 204,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/GLR_orthologs_tree.nwk",
@@ -9803,7 +9803,7 @@
   },
   {
     "geneName": "PACR",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 249,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/PACR_orthologs_tree.nwk",
@@ -10037,7 +10037,7 @@
   },
   {
     "geneName": "PTH1R",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 250,
     "lca": "Vertebrata",
     "tree": "receptor_trees/PTH1R_orthologs_tree.nwk",
@@ -10050,7 +10050,7 @@
   },
   {
     "geneName": "PTH2R",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 202,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/PTH2R_orthologs_tree.nwk",
@@ -10219,7 +10219,7 @@
   },
   {
     "geneName": "SCTR",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 158,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/SCTR_orthologs_tree.nwk",
@@ -10869,7 +10869,7 @@
   },
   {
     "geneName": "VIPR1",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 196,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/VIPR1_orthologs_tree.nwk",
@@ -10882,7 +10882,7 @@
   },
   {
     "geneName": "VIPR2",
-    "class": "B",
+    "class": "B1",
     "numOrthologs": 200,
     "lca": "Gnathostomata",
     "tree": "receptor_trees/VIPR2_orthologs_tree.nwk",

@@ -27,6 +27,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Download } from 'lucide-react';
 import MSAVisualization from '@/components/MSAVisualization_CO';
 import { toast } from 'sonner';
+import { receptorFamily } from '@/lib/receptor-family';
 
 const formSchema = z.object({
   receptorNames: z.array(z.string()).min(1, 'At least one receptor is required'),
@@ -190,7 +191,7 @@ export default function CombineOrthologsPage() {
       const receptorClass = selectedReceptorData[0]?.class;
       const allSameClass = selectedReceptorData.every(r => r?.class === receptorClass);
       if (!allSameClass) {
-        throw new Error('All receptors must belong to the same class.');
+        throw new Error('All receptors must belong to the same family.');
       }
 
       const fastaFilePath = `/alignments/class${receptorClass}_humans_MSA.fasta`;
@@ -316,7 +317,7 @@ export default function CombineOrthologsPage() {
         )}
       </div>
       <p className="text-base text-muted-foreground text-left max-w-3xl mx-auto">
-        Select one or more receptor gene names from the same class to fetch and merge their
+        Select one or more receptor gene names from the same family to fetch and merge their
         orthologous alignments. Columns that human sequences contain gaps are not included. You can
         preview the combined alignment and download as a FASTA file.
       </p>
@@ -362,7 +363,7 @@ export default function CombineOrthologsPage() {
                                   <div className="flex flex-col">
                                     <span className="font-medium">{`${receptor.geneName} - ${receptor.name}`}</span>
                                     <span className="text-sm text-muted-foreground">
-                                      Class: {receptor.class} | Orthologs: {receptor.numOrthologs} |
+                                      Family: {receptorFamily(receptor.class)} | Orthologs: {receptor.numOrthologs} |
                                       LCA: {receptor.lca}
                                     </span>
                                   </div>
