@@ -171,6 +171,11 @@ items follow.
 
 ### Deferred
 
+- [ ] **Lineage on the receptor pages (user, 2026-12-14): wait until the superfamily paper is accepted.** Add a
+  "Lineage" line next to "Family" on each receptor page, with the paper's lineages (e.g. "Lineage: Rhodopsin-related"
+  for Class A, Olfactory, Taste-2; Glutamate-related, cAMP-related). Not "Class A (Rhodopsin-like)": in the paper
+  "Rhodopsin-related" is a lineage of several families. Families shown since 2026-12-14 (`src/lib/receptor-family.ts`).
+
 - [ ] **Transparency for every study (idea, user, 2026-10-24).** Provide transparency pages and files for every study
   associated with the database, not only the superfamily paper. Possible shape: an overview page `/transparency`
   listing each study's pages in its Methods order, a "Transparency" item in the top menu (separate from Tools),
