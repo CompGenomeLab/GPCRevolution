@@ -26,7 +26,7 @@ items follow.
   (`src/app/species/page.tsx`, `src/components/species/SpeciesViewer.tsx`, `src/types/species.ts`), data
   `public/species/` (index.json + one JSON per genome, 64 MB) from
   `release/.../04_overlap_assignment/website/build_species_data.py --out <public/species>`. Totals equal the
-  final counts (391,856). Under review by the user.
+  final counts (391,856). Reviewed and approved by the user 2026-12-14.
   - Site search with a scope switch (Receptors default, Species), `src/components/SiteSearch.tsx`, used on the
     home page and in the header; species names from `public/species/search.json` (with NCBI common names).
     Built 2026-10-23; 2026-10-24: dropdown restyled as part of the box, "Species" marked Beta, the home heading
