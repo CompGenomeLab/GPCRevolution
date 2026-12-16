@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import * as d3 from 'd3';
 import type { NumberValue } from 'd3';
 import { Download } from 'lucide-react';
+import { newerVersionLine } from '@/lib/uniprot-version';
 
 export interface ConservationDatum {
   residue: number;
@@ -12,6 +13,8 @@ export interface ConservationDatum {
   humanAA: string;
   region: string;
   gpcrdb: string;
+  /** residue in UniProt 2025_02, in the files of receptors whose human sequence changed */
+  newer?: string;
 }
 
 type RegionGroup = { region: string; startResidue: number; endResidue: number };
@@ -58,7 +61,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
       .then(text => {
         const lines = text.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('residue'));
         const parsed: ConservationDatum[] = lines.map(line => {
-          const [resStr, consStr, conservedAA, humanAA, region, gpcrdb] = line.trim().split(/\s+/);
+          const [resStr, consStr, conservedAA, humanAA, region, gpcrdb, newer] = line.trim().split(/\s+/);
           return {
             residue: +resStr,
             conservation: +consStr,
@@ -66,6 +69,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
             humanAA,
             region,
             gpcrdb,
+            newer,
           };
         });
         setConservationData(parsed);
@@ -216,13 +220,15 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
       .attr('width', x.bandwidth())
       .attr('height', d => y(0) - y(d.conservation))
       .on('mouseover', (event, d) => {
+        const newer = newerVersionLine(d.residue, d.humanAA, d.newer);
         showTooltip(event as unknown as PointerEvent,
           `<strong>Residue #:</strong> ${d.residue}<br/>` +
             `<strong>Conservation %:</strong> ${d.conservation}%<br/>` +
             `<strong>Conserved AA:</strong> ${d.conservedAA}<br/>` +
             `<strong>Human AA:</strong> ${d.humanAA}<br/>` +
             `<strong>Region:</strong> ${d.region}<br/>` +
-            `<strong>GPCRdb #:</strong> ${d.gpcrdb}`
+            `<strong>GPCRdb #:</strong> ${d.gpcrdb}` +
+            (newer && `<br/>${newer}`)
         );
       })
       .on('mousemove', event => updateTooltipPosition(event as unknown as PointerEvent))

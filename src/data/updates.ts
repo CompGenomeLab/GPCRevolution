@@ -21,7 +21,9 @@ export const RELEASES: Release[] = [
     items: [
       { text: 'Seven new receptor pages: OR9H1, TA2R2 and VN1R1 to VN1R5, the first Vomeronasal 1 receptors', href: '/receptor?gene=VN1R1' },
       { text: 'Vomeronasal 1 receptors in the comparison tools, with a temporary family alignment', href: '/tools/receptor-comparison' },
-      { text: 'Snake plots no longer cut off at the edges' },
+      { text: 'Corrected residue and GPCRdb numbers for 13 receptors, including OPSB and LPAR2, whose conservation values were shown next to the wrong residues', href: '/receptor?gene=OPSB' },
+      { text: 'Human sequences of 25 receptors now all from UniProt 2021_03; the plots show where UniProt 2025_02 differs', href: '/receptor?gene=T2R42' },
+      { text: 'Snake plots no longer cut off at the edges, and corrected colors for a few loop residues in 57 receptors' },
       { text: 'Multi-Receptor Comparison: shorter sequence logos by default', href: '/tools/multi-receptor-comparison' },
     ],
   },

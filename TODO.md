@@ -75,8 +75,6 @@ items follow.
 - [ ] **Publish the ortholog pipeline of the receptors added on 2026-12-16 (user, 2026-12-16).** Put the code and the
   intermediate files (MMseqs2 hits, alignments, trees) in a public place and link them from the FAQ. They are in the
   git-ignored `ortholog_pipeline/` for now.
-- [ ] **T2R42: two versions of the human sequence (found 2026-12-16).** Residues 255, 265, 292 and 311 differ between its
-  ortholog alignment and its conservation file. Find out which one is right and correct the other.
 - [ ] **New human family alignments for Vomeronasal 1, Class T and Olfactory (user, 2026-12-16; not part of the missing pages).** The
   comparison tools read `public/alignments/class<key>_humans_MSA.fasta`. Make them as for the other families: align
   the human receptors together with the representatives of their family, then remove the representatives.
@@ -142,6 +140,15 @@ items follow.
     - GPCRdb does not cover OR9H1 and TA2R2: their numbers and snake plots were transferred or assigned, as their curation
       notes say.
   - Comparison tools: warning for temporary family alignments, and a clear message for receptors not in them.
+  - Receptors whose page mixed two UniProt versions of the human sequence (25; found through T2R42): the alignments and
+    conservation values are from 2021_03, the residues, GPCRdb numbers and snake plots were from a newer version. All
+    now use 2021_03 (`scripts/use_alignment_sequence.py`), with curation notes and tooltips that show the residue in
+    2025_02. In 13 the values were next to the wrong residues: LPAR2, OPSB, OR4KH, O52E8, OR5H2, O52H1, OR1B1, OR1N2,
+    OR4KF, O14L1, O4C45, OR4Q2, O12D1. In 12 only 1 to 6 residues differed: 5HT2C, CALCR, CALRL, DRD3, O10J4, GPR42,
+    OR6J1, OR1P1, OPSR, T2R42, O52L1, O10G2. The conservation of 68 residues at the C-terminus of 10 of them was missing
+    and is calculated from the same alignments. User: O4C45 stays, with a note that the gene is a pseudogene in some people.
+  - Snake plots: 123 loop residues in 57 plots had a coordinate as id, so they got the conservation color of another
+    residue or none. Corrected.
   - Snake plots no longer cut off at the edges; default logo height of Multi-Receptor Comparison halved.
 - 2026-12-14
   - README.md rewritten (what the database is, the data in `public/`, downloading it, running the site locally,

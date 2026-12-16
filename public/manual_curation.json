@@ -174,7 +174,7 @@
         "tr|M7BPK2|M7BPK2_CHEMY|8469",
         "tr|G1NSW6|G1NSW6_MYOLU|59463"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (458 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: C23 → S23. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-07T21:21:10.065Z"
     },
     {
@@ -1890,7 +1890,7 @@
         "tr|A0A6G1AI16|A0A6G1AI16_CROCR|9678",
         "tr|L8YF80|L8YF80_TUPCH|246437"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (474 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: P447 → L447. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-09T02:58:07.205Z"
     },
     {
@@ -1923,7 +1923,7 @@
         "tr|A0A099ZGY2|A0A099ZGY2_TINGU|94827",
         "tr|A0A2K6EVZ4|A0A2K6EVZ4_PROCO|379532"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (461 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: N8 → Y8. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-09T02:59:46.359Z"
     },
     {
@@ -2524,7 +2524,7 @@
         "tr|A0A5J5CJ93|A0A5J5CJ93_9PERO|54343",
         "tr|A0A553QLD6|A0A553QLD6_9TELE|623744"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (400 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: S9 → G9. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-09T18:41:08.231Z"
     },
     {
@@ -4706,7 +4706,7 @@
         "tr|A0A087R7P1|A0A087R7P1_APTFO|9233",
         "tr|A0A643CHH5|A0A643CHH5_BALPH|9770"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (346 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: W174 → R174. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-11T01:40:25.037Z"
     },
     {
@@ -5469,7 +5469,7 @@
         "tr|G1T382|G1T382_RABIT|9986",
         "tr|A0A2I3HNY2|A0A2I3HNY2_NOMLE|61853"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (351 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb do not have the first 3 residues, so their residue numbers are 3 lower. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-11T03:17:56.240Z"
     },
     {
@@ -6628,7 +6628,7 @@
         "tr|G3S526|G3S526_GORGO|9595",
         "tr|A0A673TK66|A0A673TK66_SURSU|37032"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (310 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: R85 → L85, H136 → R136, R187 → P187, R209 → G209, H228 → N228, A236 → T236. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-12T01:32:23.894Z"
     },
     {
@@ -6764,7 +6764,7 @@
         "tr|S9XBB0|S9XBB0_CAMFR|419612",
         "tr|A0A5F4VXN8|A0A5F4VXN8_CALJA|9483"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (311 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: I198 → F198. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-12T01:35:27.828Z"
     },
     {
@@ -7046,7 +7046,7 @@
       "maskedSequenceHeaders": [
         "tr|A0A2K6JWQ9|A0A2K6JWQ9_RHIBE|61621"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (309 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb have another version (320 residues), so some residues and residue numbers differ. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-12T01:44:21.265Z"
     },
     {
@@ -7292,7 +7292,7 @@
       "maskedSequenceHeaders": [
         "tr|L9KI93|L9KI93_TUPCH|246437"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (308 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb have another version (325 residues), so some residues and residue numbers differ. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-12T01:52:00.799Z"
     },
     {
@@ -7529,7 +7529,7 @@
         "tr|A0A4W2BVP0|A0A4W2BVP0_BOBOX|30522",
         "tr|A0A2K5D9D8|A0A2K5D9D8_AOTNA|37293"
       ],
-      "curationNote": null,
+      "curationNote": "The human gene is a pseudogene in some people, because of a stop codon at Tyr-60 (UniProt, https://www.uniprot.org/uniprotkb/A6NMZ5). Its sequence differs between UniProt 2021_03 (311 residues, used here) and 2025_02 (306 residues, also used by GPCRdb), and the tooltips show the differences. Residues 103-108 (YYYYYY) are only in the 2021_03 sequence and in no ortholog, so they have no GPCRdb number and are not in the snake plot. The conservation values come from 88 sequences and are little affected.",
       "updatedAt": "2026-03-12T01:57:50.275Z"
     },
     {
@@ -8084,7 +8084,7 @@
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (317 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb do not have the first 4 residues, so their residue numbers are 4 lower. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-12T19:28:52.426Z"
     },
     {
@@ -8104,7 +8104,7 @@
         "tr|A0A287D2G3|A0A287D2G3_ICTTR|43179",
         "tr|A0A384DLI1|A0A384DLI1_URSMA|29073"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (320 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb do not have the first 6 residues, so their residue numbers are 6 lower. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-12T19:29:32.135Z"
     },
     {
@@ -8179,7 +8179,7 @@
         "tr|A0A2K6DW71|A0A2K6DW71_MACNE|9545",
         "tr|A0A1D5QC22|A0A1D5QC22_MACMU|9544"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (329 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: C140 → R140, C161 → R161, K183 → T183, W297 → R297. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-12T19:31:57.158Z"
     },
     {
@@ -9047,7 +9047,7 @@
         "tr|A0A4W6DHJ4|A0A4W6DHJ4_LATCA|8187",
         "tr|G5BH97|G5BH97_HETGA|10181"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (348 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb do not have the first 3 residues, so their residue numbers are 3 lower. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-13T14:58:59.844Z"
     },
     {
@@ -9112,7 +9112,7 @@
       "class": "A",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (364 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: L153 → M153, S180 → A180. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-13T15:01:34.846Z"
     },
     {
@@ -9185,7 +9185,7 @@
         "tr|A0A091CQ68|A0A091CQ68_FUKDA|885580",
         "tr|L9JHH3|L9JHH3_TUPCH|246437"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (318 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb do not have the first residue, so their residue numbers are 1 lower. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-13T15:05:00.717Z"
     },
     {
@@ -9441,7 +9441,7 @@
         "tr|A0A485NKD9|A0A485NKD9_LYNPA|191816",
         "tr|A0A673TSZ8|A0A673TSZ8_SURSU|37032"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (330 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb do not have the first 14 residues, so their residue numbers are 14 lower. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-13T15:12:23.618Z"
     },
     {
@@ -9454,7 +9454,7 @@
         "tr|L5JYV8|L5JYV8_PTEAL|9402",
         "tr|A0A384CGE4|A0A384CGE4_URSMA|29073"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (330 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: A185 → K185. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-13T15:13:04.566Z"
     },
     {
@@ -10409,7 +10409,7 @@
         "tr|A0A2K6JSI1|A0A2K6JSI1_RHIBE|61621",
         "tr|A0A2K6R4N9|A0A2K6R4N9_RHIRO|61622"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (348 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb do not have the first 24 residues, so their residue numbers are 24 lower. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-13T18:23:32.717Z"
     },
     {
@@ -10420,7 +10420,7 @@
         "tr|F1S7L3|F1S7L3_PIG|9823",
         "tr|A0A2Y9G2G4|A0A2Y9G2G4_TRIMA|127582"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (315 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb do not have the first 3 residues, so their residue numbers are 3 lower. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-13T18:23:47.167Z"
     },
     {
@@ -10515,7 +10515,7 @@
         "tr|M3WLA2|M3WLA2_FELCA|9685",
         "tr|S9XWT8|S9XWT8_CAMFR|419612"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (307 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb have another version (314 residues), so some residues and residue numbers differ. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-13T18:27:07.582Z"
     },
     {
@@ -10762,7 +10762,7 @@
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (314 residues). The GPCRdb numbers and the snake plot were adapted to this version. UniProt 2025_02 and GPCRdb do not have the first 5 residues, so their residue numbers are 5 lower. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-13T20:56:58.540Z"
     },
     {
@@ -11131,7 +11131,7 @@
       "maskedSequenceHeaders": [
         "tr|F6T243|F6T243_MONDO|13616"
       ],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (347 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: P250 → S250. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-13T21:15:45.230Z"
     },
     {
@@ -13229,7 +13229,7 @@
       "class": "T",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
+      "curationNote": "This page uses the human sequence of UniProt release 2021_03 (314 residues). The GPCRdb numbers and the snake plot were adapted to this version. Differences in UniProt 2025_02 and GPCRdb: G255 → W255, Y265 → C265, R292 → Q292, A311 → P311. The tooltips of the plots show these differences (2021_03 → 2025_02).",
       "updatedAt": "2026-03-14T19:59:52.250Z"
     },
     {

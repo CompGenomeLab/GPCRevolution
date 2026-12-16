@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
+import { newerVersionLine } from '@/lib/uniprot-version';
 
 export function useSnakePlotTooltip() {
   const [fillColor, setFillColor] = useState('#B7B7EB');
@@ -108,6 +109,8 @@ export function useSnakePlotTooltip() {
         humanAA: string;
         region: string;
         gpcrdb: string;
+        /** tooltip line on the residue in UniProt 2025_02, if it changed */
+        newer: string;
       }
 
       const conservationMap: Record<string, ConservationData> = {};
@@ -129,6 +132,7 @@ export function useSnakePlotTooltip() {
               humanAA,
               region,
               gpcrdb,
+              newer: newerVersionLine(residue, humanAA, parts[6]),
             };
           }
         }
@@ -249,7 +253,7 @@ export function useSnakePlotTooltip() {
           <strong>Conserved AA:</strong> ${consData.conservedAA}<br/>
           <strong>Human AA:</strong> ${consData.humanAA}<br/>
           <strong>Region:</strong> ${consData.region}<br/>
-          <strong>GPCRdb #:</strong> ${consData.gpcrdb}
+          <strong>GPCRdb #:</strong> ${consData.gpcrdb}${consData.newer && `<br/>${consData.newer}`}
         `;
 
         circle.removeAttribute('original_title');
@@ -280,6 +284,7 @@ export function useSnakePlotTooltip() {
             <div><strong>Human AA:</strong> ${consData.humanAA}</div>
             <div><strong>Region:</strong> ${consData.region}</div>
             <div><strong>GPCRdb #:</strong> ${consData.gpcrdb}</div>
+            ${consData.newer && `<div>${consData.newer}</div>`}
           </div>
         `;
 

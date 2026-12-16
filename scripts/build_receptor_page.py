@@ -129,9 +129,9 @@ def snake_plot(gene, sequence, template, offset):
     return ELEMENT.sub(relabel, text).replace(f'{template} Snake Plot', f'{gene} Snake Plot')
 
 
-def check_plot(plot, sequence, regions):
+def check_plot(plot, sequence, regions, left_out=()):
     """Stop unless the plot shows every residue of the receptor, with its letter and region, and no others."""
-    expected = {i + 1: (aa, region) for i, (aa, region) in enumerate(zip(sequence, regions))}
+    expected = {i + 1: (aa, region) for i, (aa, region) in enumerate(zip(sequence, regions)) if i not in left_out}
     circles = {int(m[2]): (m[3], m[1].split()[0]) for m in
                re.finditer(r'<circle class="([^"]+)"[^>]*?\bid="(\d+)"[^>]*?\btitle="([A-Z])', plot)}
     letters = {int(m[1]): m[2] for m in re.finditer(r'<text[^>]*?\bid="(\d+)t"[^>]*> ([A-Z]) </text>', plot)}

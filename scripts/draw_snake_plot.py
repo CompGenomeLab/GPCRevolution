@@ -48,6 +48,18 @@ def display_numbers(family):
     return {number: names.most_common(1)[0][0] for number, names in counts.items()}
 
 
+def draw(code, rows, gene, family_key, family=''):
+    """The plot page of the residues in rows (residue_number, aa, region and gpcrdb)"""
+    display = display_numbers(family_key)
+    residues = [SimpleNamespace(
+        protein_segment=SimpleNamespace(slug=row['region']), sequence_number=int(row['residue_number']),
+        amino_acid=row['aa'],
+        generic_number=SimpleNamespace(label=row['gpcrdb']) if 'x' in row['gpcrdb'] else None,
+        display_generic_number=SimpleNamespace(label=display[row['gpcrdb']]) if 'x' in row['gpcrdb'] else None,
+    ) for row in rows]
+    return plot_page(gene, str(load_drawing_code(code)(residues, family, gene, nobuttons=True)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--gpcrdb-code', required=True, help='folder with diagrams.py and diagrams_gpcr.py')
@@ -58,17 +70,10 @@ def main():
     parser.add_argument('--out', required=True)
     args = parser.parse_args()
 
-    display = display_numbers(args.family_key)
     with open(args.numbers, encoding='utf-8') as handle:
         rows = list(csv.DictReader(handle, delimiter='\t'))
-    residues = [SimpleNamespace(
-        protein_segment=SimpleNamespace(slug=row['region']), sequence_number=int(row['residue_number']),
-        amino_acid=row['aa'],
-        generic_number=SimpleNamespace(label=row['gpcrdb']) if 'x' in row['gpcrdb'] else None,
-        display_generic_number=SimpleNamespace(label=display[row['gpcrdb']]) if 'x' in row['gpcrdb'] else None,
-    ) for row in rows]
-    drawing = str(load_drawing_code(args.gpcrdb_code)(residues, args.family, args.gene, nobuttons=True))
-    Path(args.out).write_text(plot_page(args.gene, drawing), encoding='utf-8', newline='\n')
+    plot = draw(args.gpcrdb_code, rows, args.gene, args.family_key, args.family)
+    Path(args.out).write_text(plot, encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':

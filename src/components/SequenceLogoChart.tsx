@@ -4,6 +4,7 @@ import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import * as d3 from 'd3';
 import useCleanedSequences from '@/hooks/useCleanedSequence';
+import { newerVersionLine } from '@/lib/uniprot-version';
 // Removed Button usage in favor of unified styled buttons
 
 interface Sequence {
@@ -18,6 +19,8 @@ interface PositionLogoData {
   informationContent: number;
   letterHeights: Record<string, number>;
   humanAA: string;
+  /** residue in UniProt 2025_02, for receptors whose human sequence changed */
+  newer?: string;
   gpcrdb: string;
   region: string;
 }
@@ -416,7 +419,7 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
         .then(res => res.text())
         .then(text => {
           const lines = text.split(/\r?\n/).filter(d => d.trim() && !d.startsWith('residue'));
-          const conservationMap: Record<number, {gpcrdb: string, region: string}> = {};
+          const conservationMap: Record<number, {gpcrdb: string, region: string, newer?: string}> = {};
           
           lines.forEach(line => {
             const parts = line.trim().split(/\s+/);
@@ -424,7 +427,8 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
               const residueNum = parseInt(parts[0]);
               conservationMap[residueNum] = {
                 gpcrdb: parts[5],
-                region: parts[4]
+                region: parts[4],
+                newer: parts[6]
               };
             }
           });
@@ -434,6 +438,7 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
             if (conservationMap[item.position]) {
               item.gpcrdb = conservationMap[item.position].gpcrdb;
               item.region = conservationMap[item.position].region;
+              item.newer = conservationMap[item.position].newer;
             }
           });
           
@@ -621,6 +626,7 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
                 nestedSvg
                   .on('mouseover', (event) => {
                     const frequency = d.residueCounts[residue] / d.totalSequences;
+                    const newer = newerVersionLine(d.position, d.humanAA, d.newer);
                     showTooltip(event,
                       `<strong>Position:</strong> ${d.position}<br/>` +
                         `<strong>Residue:</strong> ${residue}<br/>` +
@@ -628,7 +634,8 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
                         `<strong>Information:</strong> ${height.toFixed(2)} bits<br/>` +
                         `<strong>Human AA:</strong> ${d.humanAA}<br/>` +
                         `<strong>GPCRdb #:</strong> ${d.gpcrdb}<br/>` +
-                        `<strong>Region:</strong> ${d.region}`
+                        `<strong>Region:</strong> ${d.region}` +
+                        (newer && `<br/>${newer}`)
                     );
                   })
                   .on('mousemove', (event) => {
