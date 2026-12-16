@@ -38,7 +38,9 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
         >
           Selçuk et al. 2026, British Journal of Pharmacology
         </Link>
-        . The species pages, Family Taxonomic Distribution, Superfamily Trees, Superfamily Logo Comparison and the
+        . OR9H1, TA2R2 and VN1R1 to VN1R5 were added later, with orthologs from release 2025_02; each receptor page
+        shows its release at the
+        top. The species pages, Family Taxonomic Distribution, Superfamily Trees, Superfamily Logo Comparison and the
         transparency pages are based on the UniProtKB 2025_02 eukaryotic reference proteomes, from the GPCR
         superfamily study.
       </>

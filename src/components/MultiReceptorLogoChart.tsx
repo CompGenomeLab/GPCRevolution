@@ -61,7 +61,7 @@ const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({
   resultData, 
   receptorNames, 
   referenceReceptor,
-  logoHeight = 150,
+  logoHeight = 75,
   onLogoHeightChange
 }) => {
   const yAxisContainerRef = useRef<HTMLDivElement>(null);

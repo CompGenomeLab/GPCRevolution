@@ -9529,6 +9529,19 @@
     "name": "Olfactory receptor 9G9"
   },
   {
+    "geneName": "OR9H1",
+    "class": "Olfactory",
+    "numOrthologs": 55,
+    "lca": "Amniota",
+    "tree": "receptor_trees/OR9H1_orthologs_tree.nwk",
+    "alignment": "alignments/OR9H1_orthologs_MSA.fasta",
+    "gpcrdbId": "or9h1_human",
+    "conservationFile": "conservation_files/OR9H1_conservation.txt",
+    "snakePlot": "snakeplots/OR9H1_snakeplot.html",
+    "name": "Olfactory receptor 9H1",
+    "release": "2025_02"
+  },
+  {
     "geneName": "OR9I1",
     "class": "Olfactory",
     "numOrthologs": 81,
@@ -10569,6 +10582,19 @@
     "name": "Taste receptor type 2 member 1"
   },
   {
+    "geneName": "TA2R2",
+    "class": "T",
+    "numOrthologs": 63,
+    "lca": "Theria",
+    "tree": "receptor_trees/TA2R2_orthologs_tree.nwk",
+    "alignment": "alignments/TA2R2_orthologs_MSA.fasta",
+    "gpcrdbId": "ta2r2_human",
+    "conservationFile": "conservation_files/TA2R2_conservation.txt",
+    "snakePlot": "snakeplots/TA2R2_snakeplot.html",
+    "name": "Taste receptor type 2 member 2",
+    "release": "2025_02"
+  },
+  {
     "geneName": "TA2R3",
     "class": "T",
     "numOrthologs": 72,
@@ -10892,6 +10918,71 @@
     "snakePlot": "snakeplots/VIPR2_snakeplot.html",
     "svgTree": "receptor_trees/VIPR2_orthologs_tree_ordered.svg",
     "name": "Vasoactive intestinal polypeptide receptor 2"
+  },
+  {
+    "geneName": "VN1R1",
+    "class": "Vomeronasal1",
+    "numOrthologs": 20,
+    "lca": "Eutheria",
+    "tree": "receptor_trees/VN1R1_orthologs_tree.nwk",
+    "alignment": "alignments/VN1R1_orthologs_MSA.fasta",
+    "gpcrdbId": "vn1r1_human",
+    "conservationFile": "conservation_files/VN1R1_conservation.txt",
+    "snakePlot": "snakeplots/VN1R1_snakeplot.html",
+    "name": "Vomeronasal type-1 receptor 1",
+    "release": "2025_02"
+  },
+  {
+    "geneName": "VN1R2",
+    "class": "Vomeronasal1",
+    "numOrthologs": 30,
+    "lca": "Boreoeutheria",
+    "tree": "receptor_trees/VN1R2_orthologs_tree.nwk",
+    "alignment": "alignments/VN1R2_orthologs_MSA.fasta",
+    "gpcrdbId": "vn1r2_human",
+    "conservationFile": "conservation_files/VN1R2_conservation.txt",
+    "snakePlot": "snakeplots/VN1R2_snakeplot.html",
+    "name": "Vomeronasal type-1 receptor 2",
+    "release": "2025_02"
+  },
+  {
+    "geneName": "VN1R3",
+    "class": "Vomeronasal1",
+    "numOrthologs": 16,
+    "lca": "Boreoeutheria",
+    "tree": "receptor_trees/VN1R3_orthologs_tree.nwk",
+    "alignment": "alignments/VN1R3_orthologs_MSA.fasta",
+    "gpcrdbId": "vn1r3_human",
+    "conservationFile": "conservation_files/VN1R3_conservation.txt",
+    "snakePlot": "snakeplots/VN1R3_snakeplot.html",
+    "name": "Vomeronasal type-1 receptor 3",
+    "release": "2025_02"
+  },
+  {
+    "geneName": "VN1R4",
+    "class": "Vomeronasal1",
+    "numOrthologs": 14,
+    "lca": "Boreoeutheria",
+    "tree": "receptor_trees/VN1R4_orthologs_tree.nwk",
+    "alignment": "alignments/VN1R4_orthologs_MSA.fasta",
+    "gpcrdbId": "vn1r4_human",
+    "conservationFile": "conservation_files/VN1R4_conservation.txt",
+    "snakePlot": "snakeplots/VN1R4_snakeplot.html",
+    "name": "Vomeronasal type-1 receptor 4",
+    "release": "2025_02"
+  },
+  {
+    "geneName": "VN1R5",
+    "class": "Vomeronasal1",
+    "numOrthologs": 8,
+    "lca": "Boreoeutheria",
+    "tree": "receptor_trees/VN1R5_orthologs_tree.nwk",
+    "alignment": "alignments/VN1R5_orthologs_MSA.fasta",
+    "gpcrdbId": "vn1r5_human",
+    "conservationFile": "conservation_files/VN1R5_conservation.txt",
+    "snakePlot": "snakeplots/VN1R5_snakeplot.html",
+    "name": "Vomeronasal type-1 receptor 5",
+    "release": "2025_02"
   },
   {
     "geneName": "XCR1",

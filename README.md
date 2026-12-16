@@ -3,7 +3,7 @@
 The GPCR Evolution Database ([gpcrevolution.org](https://gpcrevolution.org)) brings together evolutionary data on
 G protein-coupled receptors (GPCRs):
 
-- **Human receptors:** ortholog alignments, trees, residue conservation and snake plots for 839 human GPCRs, with
+- **Human receptors:** ortholog alignments, trees, residue conservation and snake plots for 846 human GPCRs, with
   tools to compare receptors.
 - **The GPCR superfamily:** the members of 19 GPCR families in 2,760 eukaryotic reference proteomes (UniProt 2025_02),
   with species pages, the families' taxonomic distribution, superfamily trees and sequence logos.

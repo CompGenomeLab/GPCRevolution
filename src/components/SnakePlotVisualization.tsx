@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { fitSnakePlotCanvas } from '@/lib/snake-plot';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -250,6 +251,7 @@ export default function SnakePlotVisualization({
           svgElement.removeAttribute('style');
           
           // Add responsive attributes for better mobile scaling
+          fitSnakePlotCanvas(svgElement);
           const widthAttr = svgElement.getAttribute('width');
           const heightAttr = svgElement.getAttribute('height');
           

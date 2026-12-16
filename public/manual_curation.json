@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-04-07T19:12:48.873Z",
-  "totalReceptors": 839,
+  "totalReceptors": 846,
   "curatedCount": 838,
   "receptors": [
     {
@@ -11731,6 +11731,14 @@
       "updatedAt": "2026-03-14T02:56:00.074Z"
     },
     {
+      "geneName": "OR9H1",
+      "class": "Olfactory",
+      "curated": false,
+      "maskedSequenceHeaders": [],
+      "curationNote": "GPCRdb did not cover OR9H1 as of 16 December 2026. Its GPCRdb numbers and snake plot were transferred on that date from its closest human receptor with GPCRdb numbers, O5AP2 (55% identity), and compared with O5AR1 (53% identity).",
+      "updatedAt": "2026-12-16T14:10:51.000Z"
+    },
+    {
       "geneName": "OR9I1",
       "class": "Olfactory",
       "curated": true,
@@ -13283,6 +13291,14 @@
       "updatedAt": "2026-03-14T20:01:11.503Z"
     },
     {
+      "geneName": "TA2R2",
+      "class": "T",
+      "curated": false,
+      "maskedSequenceHeaders": [],
+      "curationNote": "TA2R2 was long considered a pseudogene, because many people carry a frameshift in it. An intact variant exists in some human populations, and it responds to bitter compounds (Lang et al., 2023, https://doi.org/10.1002/mnfr.202200775). This page shows the intact receptor. GPCRdb did not cover TA2R2 as of 16 December 2026. Its GPCRdb numbers were assigned on that date from its alignment with the 25 human taste 2 receptors that have them, using the number that most of these receptors share at each position. Where they did not clearly agree, the numbering was continued from the neighboring residues of the same helix. The numbers are least certain at the end of TM4 (residues 148-155) and the start of TM7 (residues 261-264). The snake plot was drawn from these numbers with GPCRdb's drawing code.",
+      "updatedAt": "2026-12-16T18:46:16.000Z"
+    },
+    {
       "geneName": "TA2R3",
       "class": "T",
       "curated": true,
@@ -13802,6 +13818,46 @@
       ],
       "curationNote": null,
       "updatedAt": "2026-03-14T21:05:57.207Z"
+    },
+    {
+      "geneName": "VN1R1",
+      "class": "Vomeronasal1",
+      "curated": false,
+      "maskedSequenceHeaders": [],
+      "curationNote": null,
+      "updatedAt": "2026-12-16T14:11:04.000Z"
+    },
+    {
+      "geneName": "VN1R2",
+      "class": "Vomeronasal1",
+      "curated": false,
+      "maskedSequenceHeaders": [],
+      "curationNote": null,
+      "updatedAt": "2026-12-16T14:11:14.000Z"
+    },
+    {
+      "geneName": "VN1R3",
+      "class": "Vomeronasal1",
+      "curated": false,
+      "maskedSequenceHeaders": [],
+      "curationNote": null,
+      "updatedAt": "2026-12-16T14:11:22.000Z"
+    },
+    {
+      "geneName": "VN1R4",
+      "class": "Vomeronasal1",
+      "curated": false,
+      "maskedSequenceHeaders": [],
+      "curationNote": null,
+      "updatedAt": "2026-12-16T14:11:31.000Z"
+    },
+    {
+      "geneName": "VN1R5",
+      "class": "Vomeronasal1",
+      "curated": false,
+      "maskedSequenceHeaders": [],
+      "curationNote": null,
+      "updatedAt": "2026-12-16T14:11:40.000Z"
     },
     {
       "geneName": "XCR1",

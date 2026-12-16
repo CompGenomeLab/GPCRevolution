@@ -44,6 +44,8 @@ import { toast } from 'sonner';
 import { Download } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { receptorFamily } from '@/lib/receptor-family';
+import AlignmentWarning from '@/components/AlignmentWarning';
+import { notInAlignment } from '@/lib/family-alignment';
 
 const MultiReceptorLogoChart = dynamic(
   () => import('@/components/MultiReceptorLogoChart'),
@@ -95,7 +97,7 @@ export default function ReceptorTablePage() {
   const [processedReferenceReceptor, setProcessedReferenceReceptor] = useState<string>('');
   const resultRef = useRef<HTMLDivElement>(null);
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [logoHeight, setLogoHeight] = useState(150);
+  const [logoHeight, setLogoHeight] = useState(75);
 
   const [targetInputValue, setTargetInputValue] = useState('');
   const [targetSuggestions, setTargetSuggestions] = useState<Receptor[]>([]);
@@ -399,16 +401,14 @@ export default function ReceptorTablePage() {
       const sequences = await readFastaFile(fastaFilePath);
 
       const allReceptors = [referenceReceptor, ...(targetReceptors as Receptor[])];
-      const receptorSequences = allReceptors.map(r => {
-        const seq = sequences[r.geneName];
-        if (!seq) {
-          throw new Error(`Sequence not found in FASTA file for ${r.geneName}.`);
-        }
-        return {
-          geneName: r.geneName,
-          sequence: seq,
-        };
-      });
+      const missing = allReceptors.filter(r => !sequences[r.geneName]).map(r => r.geneName);
+      if (missing.length > 0) {
+        throw new Error(notInAlignment(missing));
+      }
+      const receptorSequences = allReceptors.map(r => ({
+        geneName: r.geneName,
+        sequence: sequences[r.geneName],
+      }));
 
       const conservationDataMap: { [key: string]: { [key: string]: ConservationData } } = {};
       if (includeConservation) {
@@ -690,6 +690,10 @@ export default function ReceptorTablePage() {
       {resultData.length > 0 && (
         <div ref={resultRef} className="mt-8 space-y-4">
           <h2 className="text-2xl font-bold">Comparison Results</h2>
+          <AlignmentWarning
+            family={receptors.find(r => r.geneName.toLowerCase() === processedReferenceReceptor.toLowerCase())?.class}
+            genes={processedReceptorNames}
+          />
 
           <div className="flex flex-col sm:flex-row sm:justify-between gap-2">
             <div>

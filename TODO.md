@@ -61,17 +61,8 @@ items follow.
   Figure 1 legend) and `/taxonomic-distribution`; check every linked page is live once pushed.
 ### Human receptor data (ortholog set)
 
-- [ ] **Complete the ortholog set for the human GPCRs it is missing (user, 2026-12-14).** The receptor pages covered
-  845 human GPCRs (`public/receptors.json`, UniProt 2021_03); 839 since the six "Unclassified" non-GPCRs were
-  removed on 2026-12-14 (GPR107, GPR108, GPR137A/B/C, TPRA1; user: not GPCRs). The superfamily analysis finds 839 candidate GPCRs in
-  the human 2025_02 proteome (817 final, 22 removed by the filters). Matched by UniProt accession and entry name
-  (several entries were renamed since 2021, e.g. GPR158 is now MGLYR, GPR1 is CMKLR2, GPR68/OGR1 and GPR65/PSYR),
-  11 of them have no receptor page:
-  - final members (8): OR9H1 (Q6UXT6); VN1R1, VN1R2, VN1R3, VN1R4; TAS2R2, TAS2R33, TAS2R36;
-  - removed by the filters (3): VN1R5 (topology), TMEM116 (seven-helix core), FKSG35 / Q9BZC5 (seven-helix core).
-  Build orthologs, alignments, trees and conservation for them as for the other receptors.
-  Related check, the other way round: receptor-set Class A GPCRs the superfamily analysis does not find in human
-  (compared by accession, from the human sequence of each ortholog alignment):
+- [ ] **Class A GPCRs of the receptor pages that the superfamily analysis does not find in human (found 2026-12-14).**
+  Compared by accession, from the human sequence of each ortholog alignment:
   - GPR26 (Q8NDV2, E = 1.5e-32), GPR78 (Q96P69, 9.4e-27), GPR149 (Q86SP6, 0.0059), GPR160 (Q9UJ42, 62): hits of
     the Class A search, in the Class A tree through their 80% cluster representatives (A0A8J6AHL6, A0A2K5UEN4,
     A0A667GVA1, A0A384BDR2), but outside the extracted Class A clades. GPR26 and GPR78 are strong hits: check the
@@ -80,6 +71,21 @@ items follow.
   - ACKR1 (Q16570): hit by no search; check whether it is in the 2025_02 human reference proteome.
   Test cases for the "recover the GPCRs the filters removed wrongly" item and the GPCR check tool. Also some unreviewed
   olfactory entries (e.g. A0A126GWB0, A0A2R8YEG4) may not be in the 2025_02 reference proteome.
+
+- [ ] **Publish the ortholog pipeline of the receptors added on 2026-12-16 (user, 2026-12-16).** Put the code and the
+  intermediate files (MMseqs2 hits, alignments, trees) in a public place and link them from the FAQ. They are in the
+  git-ignored `ortholog_pipeline/` for now.
+- [ ] **T2R42: two versions of the human sequence (found 2026-12-16).** Residues 255, 265, 292 and 311 differ between its
+  ortholog alignment and its conservation file. Find out which one is right and correct the other.
+- [ ] **New human family alignments for Vomeronasal 1, Class T and Olfactory (user, 2026-12-16; not part of the missing pages).** The
+  comparison tools read `public/alignments/class<key>_humans_MSA.fasta`. Make them as for the other families: align
+  the human receptors together with the representatives of their family, then remove the representatives.
+  - Vomeronasal 1: temporary file since 2026-12-16, taken from the superfamily alignment
+    (`Vomeronasal1_genes_filtered_db_FAMSA.ref_trimmed.fasta`) with the trimmed residues put back. VN1R5 is not in it: its TM5
+    does not align with the others.
+  - Class T: TA2R2 was added to the existing alignment as a row (2026-12-16), not aligned with the others.
+  - Olfactory: OR9H1 was added the same way (2026-12-16).
+  The tools show a warning for these (`src/lib/family-alignment.ts`); remove its entry when an alignment is replaced.
 
 - [ ] **Pages for the families without human receptor pages (idea, user, 2026-12-14).** The receptor pages are
   built per human receptor, so the families of the 19-family organization that have no human member, or a single
@@ -126,6 +132,17 @@ items follow.
 
 ## Done
 
+- 2026-12-16
+  - Missing human receptor pages (user, 2026-12-14): the superfamily analysis found 11 human candidates without a page.
+    Seven pages added, with orthologs from UniProt 2025_02 (846 receptors now): OR9H1, TA2R2 (TAS2R2), VN1R1 to VN1R5.
+    Built with `scripts/build_receptor_page.py`, `scripts/vote_gpcrdb_numbers.py` and `scripts/draw_snake_plot.py`.
+    - Left out: TAS2R33 (no orthologs: dubious gene prediction in UniProt, not in GRCh38; the chimpanzee TAS2R64 next to
+      it in the first tree is the ortholog of the human pseudogene TAS2R64P, 98.4% identical); TAS2R36 (no orthologs
+      found); TMEM116 (user: 6 TM domains); FKSG35 / Q9BZC5 (98-residue fragment of an olfactory receptor).
+    - GPCRdb does not cover OR9H1 and TA2R2: their numbers and snake plots were transferred or assigned, as their curation
+      notes say.
+  - Comparison tools: warning for temporary family alignments, and a clear message for receptors not in them.
+  - Snake plots no longer cut off at the edges; default logo height of Multi-Receptor Comparison halved.
 - 2026-12-14
   - README.md rewritten (what the database is, the data in `public/`, downloading it, running the site locally,
     updating the data, feature requests, license, citation), and licenses added: code MIT (`LICENSE`), data in

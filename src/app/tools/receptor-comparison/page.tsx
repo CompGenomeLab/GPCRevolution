@@ -26,6 +26,8 @@ import {
 import DualSequenceLogoChart from '@/components/DualSequenceLogoChart';
 import ReceptorSelectionForm from '@/components/ReceptorSelectionForm';
 import SnakePlotVisualization from '@/components/SnakePlotVisualization';
+import AlignmentWarning from '@/components/AlignmentWarning';
+import { notInAlignment } from '@/lib/family-alignment';
 import { 
   readFastaFile, 
   readConservationData, 
@@ -535,7 +537,7 @@ export default function ReceptorComparisonPage() {
       const seq2 = sequences[rec2.geneName];
 
       if (!seq1 || !seq2) {
-        throw new Error('Could not find sequences for one or both receptors');
+        throw new Error(notInAlignment([rec1, rec2].filter(r => !sequences[r.geneName]).map(r => r.geneName)));
       }
 
       // Load conservation data
@@ -621,6 +623,10 @@ export default function ReceptorComparisonPage() {
       
       {initialResult && (
         <div className="space-y-6">
+          <AlignmentWarning
+            family={initialResult.receptor1.class}
+            genes={[initialResult.receptor1.geneName, initialResult.receptor2.geneName]}
+          />
           <ResultsTable fetchData={fetchData} initialResult={initialResult} />
           
           <div className="bg-card text-card-foreground rounded-lg shadow-md">

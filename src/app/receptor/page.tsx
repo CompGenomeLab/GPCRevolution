@@ -42,8 +42,9 @@ interface Receptor {
   alignment: string;
   conservationFile: string;
   snakePlot: string;
-  svgTree: string;
   name: string;
+  /** UniProt release of the orthologs, when it is not 2021_03 */
+  release?: string;
 }
 
 type ManualCurationPayload = {
@@ -103,6 +104,19 @@ const AUTO_IDENTICAL_SEQUENCE_NOTE_MARKER = '[[AUTO_IDENTICAL_SEQUENCE_NOTE]]';
 
 function sanitizeCurationNote(note: string): string {
   return note.replaceAll(AUTO_IDENTICAL_SEQUENCE_NOTE_MARKER, '').trim();
+}
+
+/** The note with its web addresses as links. */
+function withLinks(note: string) {
+  return note.split(/(https?:\/\/[^\s),]+)/).map((part, i) =>
+    i % 2 ? (
+      <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="underline break-all">
+        {part}
+      </a>
+    ) : (
+      part
+    )
+  );
 }
 
 function ReceptorContent() {
@@ -189,7 +203,7 @@ function ReceptorContent() {
             <ChevronLeft className="h-8 w-8" />
             <h1 className="text-3xl font-bold">{`${receptor.geneName} - ${receptor.name}`}</h1>
           </Link>
-          <p className="shrink-0 pt-1 text-sm text-muted-foreground">UniProtKB Release 2021_03</p>
+          <p className="shrink-0 pt-1 text-sm text-muted-foreground">UniProtKB Release {receptor.release ?? '2021_03'}</p>
         </div>
 
         {/* basic info card ----------------------------------------------- */}
@@ -212,7 +226,7 @@ function ReceptorContent() {
                     </span>
                     <span>
                       <span className="font-medium text-foreground">Curation Note: </span>
-                      <span className="whitespace-pre-line">{curationNote}</span>
+                      <span className="whitespace-pre-line">{withLinks(curationNote)}</span>
                     </span>
                   </p>
                 </div>

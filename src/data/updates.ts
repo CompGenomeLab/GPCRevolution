@@ -17,6 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-16',
+    items: [
+      { text: 'Seven new receptor pages: OR9H1, TA2R2 and VN1R1 to VN1R5, the first Vomeronasal 1 receptors', href: '/receptor?gene=VN1R1' },
+      { text: 'Vomeronasal 1 receptors in the comparison tools, with a temporary family alignment', href: '/tools/receptor-comparison' },
+      { text: 'Snake plots no longer cut off at the edges' },
+      { text: 'Multi-Receptor Comparison: shorter sequence logos by default', href: '/tools/multi-receptor-comparison' },
+    ],
+  },
+  {
     date: '2026-12-14',
     items: [
       { text: 'Receptors grouped into the 19 GPCR families of the superfamily analysis; Class B split into B1 and B2' },
@@ -67,6 +76,5 @@ export const RELEASES: Release[] = [
 
 export const PLANNED: string[] = [
   'A page for every GPCR family, including the fungal and protist families without a human member',
-  'Ortholog data for the human GPCRs still missing a receptor page',
   'A taxon browser for the taxonomic distribution, with downloads per lineage',
 ];

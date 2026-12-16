@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { useSnakePlotTooltip } from '../hooks/useSnakePlotTooltip';
 // Removed Button usage in favor of unified styled buttons
 import { toast } from 'sonner';
+import { fitSnakePlotCanvas } from '@/lib/snake-plot';
 
 interface SnakePlotProps {
   svgPath: string | null;
@@ -100,6 +101,7 @@ export default function SnakePlot({ svgPath, conservationFile, onLoaded }: Snake
 
           const svgInContainer = container.querySelector('svg');
           if (svgInContainer) {
+            fitSnakePlotCanvas(svgInContainer);
             const widthAttr = svgInContainer.getAttribute('width');
             const heightAttr = svgInContainer.getAttribute('height');
             if (!svgInContainer.hasAttribute('viewBox') && widthAttr && heightAttr) {
@@ -120,6 +122,7 @@ export default function SnakePlot({ svgPath, conservationFile, onLoaded }: Snake
         } else {
           const svgElement = doc.querySelector('svg');
           if (svgElement) {
+            fitSnakePlotCanvas(svgElement);
             const widthAttr2 = svgElement.getAttribute('width');
             const heightAttr2 = svgElement.getAttribute('height');
             if (!svgElement.hasAttribute('viewBox') && widthAttr2 && heightAttr2) {

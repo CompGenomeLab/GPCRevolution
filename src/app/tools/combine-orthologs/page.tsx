@@ -28,6 +28,8 @@ import { Download } from 'lucide-react';
 import MSAVisualization from '@/components/MSAVisualization_CO';
 import { toast } from 'sonner';
 import { receptorFamily } from '@/lib/receptor-family';
+import AlignmentWarning from '@/components/AlignmentWarning';
+import { notInAlignment } from '@/lib/family-alignment';
 
 const formSchema = z.object({
   receptorNames: z.array(z.string()).min(1, 'At least one receptor is required'),
@@ -76,6 +78,7 @@ export default function CombineOrthologsPage() {
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadFilename, setDownloadFilename] = useState<string | null>(null);
   const [visualizationSequences, setVisualizationSequences] = useState<VisualizationSequence[]>([]);
+  const [result, setResult] = useState<{ family?: string; genes: string[] }>();
   const [isLoading, setIsLoading] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [suggestions, setSuggestions] = useState<ReceptorOption[]>([]);
@@ -200,6 +203,10 @@ export default function CombineOrthologsPage() {
       const fastaData = await response.text();
 
       const sequences = filterFastaByGenes(fastaData, values.receptorNames) as FastaSequences;
+      const missing = values.receptorNames.filter(name => !sequences[name]);
+      if (missing.length > 0) {
+        throw new Error(notInAlignment(missing));
+      }
 
       const receptorSequences = Object.entries(sequences).map(([geneName, data]) => ({
         id: geneName,
@@ -255,6 +262,7 @@ export default function CombineOrthologsPage() {
         sequence: seq.sequence,
       }));
       setVisualizationSequences(visualizationData);
+      setResult({ family: receptorClass, genes: values.receptorNames });
 
       const fastaString = generateFastaString(combinedSequences);
       const filename = `${values.receptorNames.join('-')}_orthologs_combined.fasta`;
@@ -403,6 +411,7 @@ export default function CombineOrthologsPage() {
 
       {visualizationSequences.length > 0 && (
         <div className="space-y-4">
+          <AlignmentWarning family={result?.family} genes={result?.genes ?? []} />
           <div className="border rounded-lg p-4">
             <p className="text-sm text-muted-foreground mb-2">
               Showing {visualizationSequences.length} sequences

@@ -57,3 +57,7 @@ next-env.d.ts
 /src/modules/structure-viewer/
 /src/app/structure-viewer-test/
 /public/structure-viewer-test/
+
+
+# ortholog pipeline for adding receptors (local and cluster only)
+/ortholog_pipeline/
