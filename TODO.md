@@ -7,6 +7,35 @@ is finished.
 
 ## Open
 
+### Next to implement (user, 2026-12-16)
+
+- [ ] **DeepTMHMM topology on the receptor pages and comparison tools.** Show which residues are inside, outside or in a
+  helix, and the direction of each helix (inside to outside, outside to inside).
+  - Keep the UniProt 2021_03 sequences of our pages; no data update for now (user).
+  - The full-length DeepTMHMM results of the superfamily analysis match our sequence for 807 of the 846 human receptors.
+    Run DeepTMHMM on our own sequence for the other 39: 28 with a different sequence and 11 without a result (user).
+- [ ] **Structure viewer on the receptor pages and most tools.** AlphaFold model by default; possibly also a PDB entry or
+  the user's own file.
+  - Fetch structures when requested, do not store them (user). AlphaFold DB and RCSB PDB both allow requests from other
+    websites (checked 2026-12-16). Get the file address from the AlphaFold API, since it contains the model version. Read
+    the user's own file in the browser, without uploading it.
+  - AlphaFold uses the current UniProt sequence (e.g. 345 residues for OPSB, 348 on our page): map the 25 changed
+    receptors with the `uniprot_2025_02` column. Map PDB entries and user files by aligning their sequence to ours.
+  - Use Mol* instead of a viewer of our own (user, 2026-12-16); the old unpublished viewer was removed. Used later for
+    "Structure viewer of the shared motifs" (*Postponed*).
+- [ ] **Conservation and entropy plots in Multi-Receptor Comparison,** as in the GPCR divergence manuscript.
+  - An entropy-conservation plot to explore the data, and a heatmap coloring by entropy with a conservation threshold, as
+    in the supplementary figure of the manuscript. Later, the same colors on the structure (item above).
+  - Likely starting points, in `GPCR_classes_manuscript/`: `family_wide_conservation_entropy_calculate.py`,
+    `entropy_conservat_comparison_classes.py`, `sum_ent_cons_plot.py` (found by name, not read yet).
+  - Two ways to call a residue conserved, for the user to choose from (user): a fixed threshold, and the occupancy-based
+    threshold that matches the paper (the C/NC labels in the pipeline's `AAconservation.txt` files, which
+    `family_wide_conservation_entropy_calculate.py` reads). The entropy is the same with both.
+  - Calculate over the receptors the user selected. Buttons switch to whole families, from pre-calculated data (user).
+  - Class C button: the 15 receptors of the paper by default, with a short explanation on the page (user).
+  - Neutral default for the family-wide conservation threshold. No entropy thresholds, since the heatmap colors show the
+    entropy; possibly let the user move the midpoint of the colors (user).
+
 ### Superfamily paper (GPCR superfamily manuscript)
 
 **Priority (user, 2026-10-22):** 1. ML trees (superfamily tree visualizations), 2. per-species page. The other
@@ -59,6 +88,11 @@ items follow.
   the page data (Class A about 14 MB more).
 - [ ] **Data Availability links:** the manuscript links `/transparency/family-assignment` (Methods and the
   Figure 1 legend) and `/taxonomic-distribution`; check every linked page is live once pushed.
+- [ ] **Lineage on the receptor pages (user, 2026-12-14): wait until the superfamily paper is accepted.** Add a
+  "Lineage" line next to "Family" on each receptor page, with the paper's lineages (e.g. "Lineage: Rhodopsin-related"
+  for Class A, Olfactory, Taste-2; Glutamate-related, cAMP-related). Not "Class A (Rhodopsin-like)": in the paper
+  "Rhodopsin-related" is a lineage of several families. Families shown since 2026-12-14 (`src/lib/receptor-family.ts`).
+
 ### Human receptor data (ortholog set)
 
 - [ ] **Class A GPCRs of the receptor pages that the superfamily analysis does not find in human (found 2026-12-14).**
@@ -96,7 +130,9 @@ items follow.
     data to these pages (family-wide alignment and distribution), or give them family pages as above.
   Since 2026-12-14 the receptor list gives GP143 and GP157 their family as class (was "Unclassified").
 
-### Deferred
+### Postponed
+
+Planned for later, after the work they depend on.
 
 - [ ] **GPCR check and annotation tool (idea, user, 2026-12-13; long-term, not a short-term goal, user 2026-12-14).** A tool that says whether a sequence is a GPCR
   and what the evidence is, using the paper's molecular definition: align the candidate structurally to the
@@ -113,20 +149,16 @@ items follow.
     C13 (Ost-alpha / TMEM184); Garcia TMEM87, GPR107/108, GPR137, GPR180, TMEM145.
   - unknown: Liu C10, C12, C14 bulk; Garcia GPCR_TKL/K (174, acanthoecid choanoflagellates only; their 7TM
     parts, 142-371 aa, have no hit in our proteomes, best E = 0.68).
-- [ ] **Lineage on the receptor pages (user, 2026-12-14): wait until the superfamily paper is accepted.** Add a
-  "Lineage" line next to "Family" on each receptor page, with the paper's lineages (e.g. "Lineage: Rhodopsin-related"
-  for Class A, Olfactory, Taste-2; Glutamate-related, cAMP-related). Not "Class A (Rhodopsin-like)": in the paper
-  "Rhodopsin-related" is a lineage of several families. Families shown since 2026-12-14 (`src/lib/receptor-family.ts`).
-
+  - Build it on the structure viewer of the shared motifs (below): align a new candidate to the same structures and
+    annotate its motifs (user, 2026-12-16).
 - [ ] **Transparency for every study (idea, user, 2026-10-24).** Provide transparency pages and files for every study
   associated with the database, not only the superfamily paper. Possible shape: an overview page `/transparency`
   listing each study's pages in its Methods order, a "Transparency" item in the top menu (separate from Tools),
   and links from the tools to the matching step. For now the transparency pages stay reachable only through the
   FAQ, not linked from the menu or the tools.
 
-- [ ] **Structure viewer of the shared motifs** (Fig. 5, 3Dmol). Not needed for the manuscript. Options: a
-  transparency page, a panel on the superfamily-logo page showing where the logo positions lie, or a
-  structural-overlap tool. The viewer itself needs further improvement first (user, 2026-10-22).
+- [ ] **Structure viewer of the shared motifs** (Fig. 5). Goes on the superfamily motifs page (Superfamily Logo Comparison)
+  once the Mol* structure viewer (*Next to implement*) is there, and uses the same viewer (user, 2026-12-16).
 
 ## Done
 

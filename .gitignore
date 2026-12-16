@@ -53,11 +53,8 @@ next-env.d.ts
 /public/superfamily_logo_source_files/sup_reps_*ginsi*.fasta
 /public/superfamily_logo_source_files/trimmed_kpicgappy_and_fullSTE23-classCV2R_reps_combined_linsi.fasta
 
-# local-only structure viewer module (not pushed yet)
-/src/modules/structure-viewer/
-/src/app/structure-viewer-test/
-/public/structure-viewer-test/
-
-
 # ortholog pipeline for adding receptors (local and cluster only)
 /ortholog_pipeline/
+
+# implementation plans (local notes)
+/plans/
