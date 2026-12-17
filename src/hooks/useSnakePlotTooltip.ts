@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { newerVersionLine } from '@/lib/uniprot-version';
+import { parseConservation, residueTooltip, type ConservationRow } from '@/lib/conservation';
 
 export function useSnakePlotTooltip() {
   const [fillColor, setFillColor] = useState('#B7B7EB');
@@ -95,53 +95,18 @@ export function useSnakePlotTooltip() {
     try {
       const response = await fetch(conservationFilePath);
       const text = await response.text();
-      const lines = text
-        .split(/\r?\n/)
-        .filter(line => line.trim() !== '' && !line.toLowerCase().startsWith('residue'));
       const conservationFileName = conservationFilePath.split('/').pop()?.toLowerCase() ?? '';
       const isCrfr1DisplayRemap = conservationFileName === 'crfr1_conservation.txt';
       const insertionStartResidue = 145;
       const insertionShift = 29;
 
-      interface ConservationData {
-        conservation: number;
-        conservedAA: string;
-        humanAA: string;
-        region: string;
-        gpcrdb: string;
-        /** tooltip line on the residue in UniProt 2025_02, if it changed */
-        newer: string;
-      }
-
-      const conservationMap: Record<string, ConservationData> = {};
-
-      lines.forEach(line => {
-        const parts = line.trim().split(/\t/);
-        if (parts.length >= 6) {
-          const residue = parts[0];
-          const consValue = parseFloat(parts[1]);
-          const conservedAA = parts[2] || '';
-          const humanAA = parts[3] || '';
-          const region = parts[4] || '';
-          const gpcrdb = parts[5] || '';
-
-          if (!isNaN(consValue)) {
-            conservationMap[residue] = {
-              conservation: consValue,
-              conservedAA,
-              humanAA,
-              region,
-              gpcrdb,
-              newer: newerVersionLine(residue, humanAA, parts[6]),
-            };
-          }
-        }
-      });
+      const conservationMap: Record<string, ConservationRow> = {};
+      for (const row of parseConservation(text)) conservationMap[String(row.residue)] = row;
 
       // CRFR1 has an inserted 29-aa block in the conservation table that is absent
       // from the snakeplot template. For display only, remap snakeplot residue ids
       // >=145 to conservation rows shifted by +29.
-      const getConservationForSnakeResidue = (snakeResidue: string): ConservationData | undefined => {
+      const getConservationForSnakeResidue = (snakeResidue: string): ConservationRow | undefined => {
         if (!isCrfr1DisplayRemap) return conservationMap[snakeResidue];
         const n = Number(snakeResidue);
         if (!Number.isFinite(n)) return conservationMap[snakeResidue];
@@ -247,14 +212,7 @@ export function useSnakePlotTooltip() {
         circle.setAttribute('fill', 'url(#' + gradId + ')');
         circle.setAttribute('data-conservation', String(consValue));
 
-        const tooltipHTML = `
-          <strong>Residue #:</strong> ${residueNumber}<br/>
-          <strong>Conservation %:</strong> ${consValue}%<br/>
-          <strong>Conserved AA:</strong> ${consData.conservedAA}<br/>
-          <strong>Human AA:</strong> ${consData.humanAA}<br/>
-          <strong>Region:</strong> ${consData.region}<br/>
-          <strong>GPCRdb #:</strong> ${consData.gpcrdb}${consData.newer && `<br/>${consData.newer}`}
-        `;
+        const tooltipHTML = residueTooltip(residueNumber, consData);
 
         circle.removeAttribute('original_title');
         circle.removeAttribute('data-original-title');
@@ -276,17 +234,7 @@ export function useSnakePlotTooltip() {
         if (!consData) return;
 
         const consValue = consData.conservation;
-        const tooltipHTML = `
-          <div class="tooltip-content">
-            <div><strong>Residue #:</strong> ${residueId}</div>
-            <div><strong>Conservation %:</strong> ${consValue}%</div>
-            <div><strong>Conserved AA:</strong> ${consData.conservedAA}</div>
-            <div><strong>Human AA:</strong> ${consData.humanAA}</div>
-            <div><strong>Region:</strong> ${consData.region}</div>
-            <div><strong>GPCRdb #:</strong> ${consData.gpcrdb}</div>
-            ${consData.newer && `<div>${consData.newer}</div>`}
-          </div>
-        `;
+        const tooltipHTML = residueTooltip(residueId, consData);
 
         txt.setAttribute('data-snake-tooltip', tooltipHTML);
         txt.setAttribute('data-conservation', String(consValue));

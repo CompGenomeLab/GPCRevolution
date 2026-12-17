@@ -1,0 +1,445 @@
+/* Made by scripts/build_molstar_dark.mjs from the dark theme of Mol* (MIT license). Do not edit. */
+.dark .msp-plugin .msp-layout-standard {border:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-outside .msp-layout-top {border-left:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%);border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-outside .msp-layout-bottom {border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-outside .msp-layout-right {border-left:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%);border-top:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-outside .msp-layout-left {border-top:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-landscape .msp-layout-top {border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-landscape .msp-layout-bottom {border-top:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-landscape .msp-layout-right {border-left:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-landscape .msp-layout-left {border-right:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-portrait .msp-layout-top {border-left:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%);border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-portrait .msp-layout-bottom {border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-portrait .msp-layout-right {border-left:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%);border-top:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-layout-standard-portrait .msp-layout-left {border-top:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+@media (orientation:landscape),(min-width:1000px) {
+.dark .msp-plugin .msp-layout-standard-reactive .msp-layout-top {border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:landscape),(min-width:1000px) {
+.dark .msp-plugin .msp-layout-standard-reactive .msp-layout-bottom {border-top:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:landscape),(min-width:1000px) {
+.dark .msp-plugin .msp-layout-standard-reactive .msp-layout-right {border-left:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:landscape),(min-width:1000px) {
+.dark .msp-plugin .msp-layout-standard-reactive .msp-layout-left {border-right:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:portrait)and (max-width:1000px) {
+.dark .msp-plugin .msp-layout-standard-reactive .msp-layout-top {border-left:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%);border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:portrait)and (max-width:1000px) {
+.dark .msp-plugin .msp-layout-standard-reactive .msp-layout-bottom {border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:portrait)and (max-width:1000px) {
+.dark .msp-plugin .msp-layout-standard-reactive .msp-layout-right {border-left:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%);border-top:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:portrait)and (max-width:1000px) {
+.dark .msp-plugin .msp-layout-standard-reactive .msp-layout-left {border-top:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:landscape) {
+.dark .msp-plugin .msp-layout-expanded .msp-layout-top {border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:landscape) {
+.dark .msp-plugin .msp-layout-expanded .msp-layout-bottom {border-top:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:landscape) {
+.dark .msp-plugin .msp-layout-expanded .msp-layout-right {border-left:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:landscape) {
+.dark .msp-plugin .msp-layout-expanded .msp-layout-left {border-right:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:portrait) {
+.dark .msp-plugin .msp-layout-expanded .msp-layout-top {border-left:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%);border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:portrait) {
+.dark .msp-plugin .msp-layout-expanded .msp-layout-bottom {border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:portrait) {
+.dark .msp-plugin .msp-layout-expanded .msp-layout-right {border-left:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%);border-top:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+@media (orientation:portrait) {
+.dark .msp-plugin .msp-layout-expanded .msp-layout-left {border-top:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+}
+.dark .msp-plugin ::-webkit-scrollbar-track {background-color:#16191f
+}
+.dark .msp-plugin ::-webkit-scrollbar-thumb {background-color:#41485b
+}
+.dark .msp-plugin .msp-form-control, .dark .msp-plugin .msp-control-row select, .dark .msp-plugin .msp-control-row button, .dark .msp-plugin .msp-control-row input[type=text], .dark .msp-plugin .msp-btn {background:#0c0d11
+}
+.dark .msp-plugin .msp-form-control::-moz-placeholder, .dark .msp-plugin .msp-control-row select::-moz-placeholder, .dark .msp-plugin .msp-control-row button::-moz-placeholder, .dark .msp-plugin .msp-control-row input[type=text]::-moz-placeholder, .dark .msp-plugin .msp-btn::-moz-placeholder {color:#637ca0
+}
+.dark .msp-plugin .msp-form-control:-ms-input-placeholder, .dark .msp-plugin .msp-control-row select:-ms-input-placeholder, .dark .msp-plugin .msp-control-row button:-ms-input-placeholder, .dark .msp-plugin .msp-control-row input[type=text]:-ms-input-placeholder, .dark .msp-plugin .msp-btn:-ms-input-placeholder {color:#637ca0
+}
+.dark .msp-plugin .msp-form-control::-webkit-input-placeholder, .dark .msp-plugin .msp-control-row select::-webkit-input-placeholder, .dark .msp-plugin .msp-control-row button::-webkit-input-placeholder, .dark .msp-plugin .msp-control-row input[type=text]::-webkit-input-placeholder, .dark .msp-plugin .msp-btn::-webkit-input-placeholder {color:#637ca0
+}
+.dark .msp-plugin .msp-form-control:hover, .dark .msp-plugin .msp-control-row select:hover, .dark .msp-plugin .msp-control-row button:hover, .dark .msp-plugin .msp-control-row input[type=text]:hover, .dark .msp-plugin .msp-btn:hover {color:#51a2fb;background-color:#16191f;outline:1px solid rgb(21.1788617886%,23.6704925873%,29.8995695839%)!important
+}
+.dark .msp-plugin .msp-form-control:active, .dark .msp-plugin .msp-control-row select:active, .dark .msp-plugin .msp-control-row button:active, .dark .msp-plugin .msp-control-row input[type=text]:active, .dark .msp-plugin .msp-btn:active, .dark .msp-plugin .msp-form-control:focus, .dark .msp-plugin .msp-control-row select:focus, .dark .msp-plugin .msp-control-row button:focus, .dark .msp-plugin .msp-control-row input[type=text]:focus, .dark .msp-plugin .msp-btn:focus {color:#ccd4e0;background-color:#0c0d11
+}
+.dark .msp-plugin .msp-form-control[disabled], .dark .msp-plugin .msp-control-row select[disabled], .dark .msp-plugin .msp-control-row button[disabled], .dark .msp-plugin .msp-control-row input[disabled][type=text], .dark .msp-plugin [disabled].msp-btn, .dark .msp-plugin .msp-form-control[readonly], .dark .msp-plugin .msp-control-row select[readonly], .dark .msp-plugin .msp-control-row button[readonly], .dark .msp-plugin .msp-control-row input[readonly][type=text], .dark .msp-plugin [readonly].msp-btn, .dark fieldset[disabled] .msp-plugin .msp-form-control, .dark fieldset[disabled] .msp-plugin .msp-control-row select, .dark fieldset[disabled] .msp-plugin .msp-control-row button, .dark fieldset[disabled] .msp-plugin .msp-control-row input[type=text], .dark fieldset[disabled] .msp-plugin .msp-btn {background:#111318
+}
+.dark .msp-plugin .msp-btn[disabled], .dark .msp-plugin .msp-control-row button[disabled] {background:#111318
+}
+.dark .msp-plugin .msp-btn-icon:hover {color:#51a2fb;background-color:#16191f;outline:1px solid rgb(21.1788617886%,23.6704925873%,29.8995695839%)!important
+}
+.dark .msp-plugin .msp-btn-icon[disabled], .dark .msp-plugin .msp-btn-icon[disabled]:hover, .dark .msp-plugin .msp-btn-icon[disabled]:active {color:#637ca0
+}
+.dark .msp-plugin .msp-btn-icon-small:hover {color:#51a2fb;background-color:#16191f;outline:1px solid rgb(21.1788617886%,23.6704925873%,29.8995695839%)!important
+}
+.dark .msp-plugin .msp-btn-icon-small[disabled], .dark .msp-plugin .msp-btn-icon-small[disabled]:hover, .dark .msp-plugin .msp-btn-icon-small[disabled]:active {color:#637ca0
+}
+.dark .msp-plugin .msp-btn-link, .dark .msp-plugin .msp-btn-link:active, .dark .msp-plugin .msp-btn-link:focus {color:#ccd4e0
+}
+.dark .msp-plugin .msp-btn-link:hover {color:#51a2fb
+}
+.dark .msp-plugin .msp-btn-link-toggle-on {color:#ccd4e0
+}
+.dark .msp-plugin .msp-btn-link-toggle-off, .dark .msp-plugin .msp-btn-link-toggle-off:active, .dark .msp-plugin .msp-btn-link-toggle-off:focus {color:#637ca0!important
+}
+.dark .msp-plugin .msp-btn-link-toggle-on:hover {color:#51a2fb!important
+}
+.dark .msp-plugin .msp-btn-link-toggle-off:hover {color:#2363a9!important
+}
+.dark .msp-plugin .msp-btn-action, .dark .msp-plugin .msp-btn-action:active, .dark .msp-plugin .msp-btn-action:focus {color:#ccd4e0;background:#0c0d11
+}
+.dark .msp-plugin .msp-btn-action:hover {color:#51a2fb;background:#060709
+}
+.dark .msp-plugin .msp-btn-action[disabled], .dark .msp-plugin .msp-btn-action[disabled]:hover, .dark .msp-plugin .msp-btn-action[disabled]:active, .dark .msp-plugin .msp-btn-action[disabled]:focus {color:#c9d1de
+}
+.dark .msp-plugin .msp-btn-commit-on, .dark .msp-plugin .msp-btn-commit-on:active, .dark .msp-plugin .msp-btn-commit-on:focus {color:#68befd;background:#0d0e12
+}
+.dark .msp-plugin .msp-btn-commit-on:hover {color:#51a2fb;background:#07080b
+}
+.dark .msp-plugin .msp-btn-commit-on[disabled], .dark .msp-plugin .msp-btn-commit-on[disabled]:hover, .dark .msp-plugin .msp-btn-commit-on[disabled]:active, .dark .msp-plugin .msp-btn-commit-on[disabled]:focus {color:#63bcfd
+}
+.dark .msp-plugin .msp-btn-commit-off, .dark .msp-plugin .msp-btn-commit-off:active, .dark .msp-plugin .msp-btn-commit-off:focus {color:#ccd4e0;background:#090a0c
+}
+.dark .msp-plugin .msp-btn-commit-off:hover {color:#51a2fb;background:#030405
+}
+.dark .msp-plugin .msp-btn-commit-off[disabled], .dark .msp-plugin .msp-btn-commit-off[disabled]:hover, .dark .msp-plugin .msp-btn-commit-off[disabled]:active, .dark .msp-plugin .msp-btn-commit-off[disabled]:focus {color:#c9d1de
+}
+.dark .msp-plugin .msp-btn-commit-on:hover {color:#0393fc
+}
+.dark .msp-plugin .msp-select-toggle:after {border-top:7px solid #51A2FB
+}
+.dark .msp-plugin select.msp-form-control, .dark .msp-plugin .msp-control-row select, .dark .msp-plugin select.msp-btn {background-color:#0c0d11
+}
+.dark .msp-plugin select.msp-form-control:-moz-focusring, .dark .msp-plugin .msp-control-row select:-moz-focusring, .dark .msp-plugin select.msp-btn:-moz-focusring {text-shadow:0 0 0 #ccd4e0
+}
+.dark .msp-plugin .msp-default-bg {background:#111318
+}
+.dark .msp-plugin .msp-no-hover-outline:hover {color:#51a2fb
+}
+.dark .msp-plugin .msp-control-row {background:#111318
+}
+.dark .msp-plugin .msp-control-row>span.msp-control-row-label, .dark .msp-plugin .msp-control-row>button.msp-control-button-label {color:#9cacc3
+}
+.dark .msp-plugin .msp-control-row>button.msp-control-button-label {background:#111318
+}
+.dark .msp-plugin .msp-control-row .msp-control-current {background:#111318
+}
+.dark .msp-plugin .msp-control-row>div {background:#0c0d11
+}
+.dark .msp-plugin .msp-control-row>.msp-flex-row, .dark .msp-plugin .msp-control-row>.msp-state-image-row {background:#111318
+}
+.dark .msp-plugin .msp-toggle-button>div>button:hover {border-color:#16191f!important;outline:1px solid rgb(21.1788617886%,23.6704925873%,29.8995695839%)!important
+}
+.dark .msp-plugin .msp-toggle-color-picker button {border:10px solid rgb(4.593495935%,5.1339072214%,6.4849354376%)!important
+}
+.dark .msp-plugin .msp-toggle-color-picker button:hover {border-color:#16191f!important;outline:1px solid rgb(21.1788617886%,23.6704925873%,29.8995695839%)!important
+}
+.dark .msp-plugin .msp-toggle-color-picker .msp-color-picker {background:#111318;border-top:1px solid #111318
+}
+.dark .msp-plugin .msp-accent-offset {border-left:2px solid rgb(84.0243902439%,44.4835007174%,9.5050215208%)
+}
+.dark .msp-plugin .msp-control-group-header {background:#111318
+}
+.dark .msp-plugin .msp-control-group-header>button, .dark .msp-plugin .msp-control-group-header div {background:#111318!important;color:#9cacc3
+}
+.dark .msp-plugin .msp-control-group-header>span {background:#111318;color:#9cacc3
+}
+.dark .msp-plugin .msp-control-current {background:#111318
+}
+.dark .msp-plugin .msp-control-group-footer {background:#1c1f27
+}
+.dark .msp-plugin .msp-row-text {background:#111318
+}
+.dark .msp-plugin .msp-row-text>div {color:#9cacc3
+}
+.dark .msp-plugin .msp-help:hover span {background:linear-gradient(#111318,#111318cc)
+}
+.dark .msp-plugin .msp-help-text {background:#111318
+}
+.dark .msp-plugin .msp-help-text>div {color:#9cacc3
+}
+.dark .msp-plugin .msp-help-text>p {color:#9cacc3
+}
+.dark .msp-plugin .msp-image-preview {background:#111318
+}
+.dark .msp-plugin .msp-copy-image-wrapper div {background:#0c0d11
+}
+.dark .msp-plugin .msp-control-text-area-wrapper textarea, .dark .msp-plugin .msp-text-area-wrapper textarea {background:#0c0d11
+}
+.dark .msp-plugin .msp-help-row {background:#111318
+}
+.dark .msp-plugin .msp-help-row>span {color:#9cacc3
+}
+.dark .msp-plugin .msp-help-row>div {background:#0c0d11
+}
+.dark .msp-plugin .msp-log {background:#1f222b
+}
+.dark .msp-plugin .msp-log {color:#bcc7d6
+}
+.dark .msp-plugin .msp-log li {background:#111318
+}
+.dark .msp-plugin .msp-log li:not(:last-child) {border-bottom:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-log .msp-log-entry {background:#14171c
+}
+.dark .msp-plugin .msp-log .msp-log-timestamp {color:#8d9fb9
+}
+.dark .msp-plugin .msp-slider-base-rail {background-color:#1f222b
+}
+.dark .msp-plugin .msp-slider-base-track {background-color:tint(#ccd4e0,60%)
+}
+.dark .msp-plugin .msp-slider-base-handle {background-color:#ccd4e0;border:4px solid rgb(12.0569105691%,13.4753706361%,17.0215208034%)
+}
+.dark .msp-plugin .msp-slider-base-handle:hover {background-color:#51a2fb
+}
+.dark .msp-plugin .msp-slider-base-dot-active {border-color:tint(#ccd4e0,50%)
+}
+.dark .msp-plugin .msp-slider-base-disabled {background:#111318
+}
+.dark .msp-plugin .msp-markdown table {border:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-markdown th, .dark .msp-plugin .msp-markdown td {border:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-description {background:#111318
+}
+.dark .msp-plugin .msp-description:not(:first-child) {border-top:1px solid rgb(12.0569105691%,13.4753706361%,17.0215208034%)
+}
+.dark .msp-plugin .msp-no-webgl {background:#111318
+}
+.dark .msp-plugin .msp-combined-color-button {border:4px solid rgb(4.593495935%,5.1339072214%,6.4849354376%)!important
+}
+.dark .msp-plugin .msp-combined-color-button:hover {border-color:#16191f!important;outline:1px solid rgb(21.1788617886%,23.6704925873%,29.8995695839%)!important
+}
+.dark .msp-plugin .msp-combined-color-swatch .msp-btn:hover, .dark .msp-plugin .msp-combined-color-swatch .msp-control-row button:hover, .dark .msp-plugin .msp-control-row .msp-combined-color-swatch button:hover {outline:1px solid rgb(21.1788617886%,23.6704925873%,29.8995695839%)!important
+}
+.dark .msp-plugin .msp-action-select option:first-child {color:#9cacc3
+}
+.dark .msp-plugin .msp-simple-help-section {background:#111318;color:#ccd4e0
+}
+.dark .msp-plugin .msp-left-panel-controls-buttons {background:#111318
+}
+.dark .msp-plugin .msp-left-panel-controls-button-data-dirty {background:#d67118
+}
+.dark .msp-plugin .msp-shape-filled {fill:#ccd4e0;stroke:#ccd4e0
+}
+.dark .msp-plugin .msp-shape-empty {stroke:#ccd4e0
+}
+.dark .msp-plugin .msp-25-lower-contrast-text {color:#7d91b0
+}
+.dark .msp-plugin .msp-section-header {background:#111318
+}
+.dark .msp-plugin .msp-current-header {background:#111318
+}
+.dark .msp-plugin .msp-flex-row, .dark .msp-plugin .msp-state-image-row {background:#111318
+}
+.dark .msp-plugin .msp-flex-row>button.msp-control-button-label, .dark .msp-plugin .msp-state-image-row>button.msp-control-button-label {background:#111318
+}
+.dark .msp-plugin .msp-state-list>li>button:first-child {border-left:10px solid rgb(16.6178861789%,18.5729316117%,23.4605451937%)!important
+}
+.dark .msp-plugin .msp-tree-row .msp-btn-tree-label>small {color:#8d9fb9
+}
+.dark .msp-plugin .msp-viewport-top-left-controls .msp-traj-controls {background-color:#0c0d11
+}
+.dark .msp-plugin .msp-viewport-top-left-controls .msp-traj-controls>span {color:#ccd4e0
+}
+.dark .msp-plugin .msp-viewport-top-left-controls .msp-state-snapshot-viewport-controls>button {background-color:#0c0d11
+}
+.dark .msp-plugin .msp-viewport-top-left-controls .msp-animation-viewport-controls .msp-animation-viewport-controls-select {background:#1f222b
+}
+.dark .msp-plugin .msp-selection-viewport-controls-actions {background:#1f222b
+}
+.dark .msp-plugin .msp-selection-viewport-controls select.msp-form-control, .dark .msp-plugin .msp-selection-viewport-controls select.msp-btn, .dark .msp-plugin .msp-selection-viewport-controls .msp-control-row select, .dark .msp-plugin .msp-control-row .msp-selection-viewport-controls select {background:#0c0d11
+}
+.dark .msp-plugin .msp-type-class-Root {border-left-color:#111318
+}
+.dark .msp-plugin .msp-type-class-Group {border-left-color:#d67118
+}
+.dark .msp-plugin .msp-type-class-Data {border-left-color:#6d8082
+}
+.dark .msp-plugin .msp-type-class-Object {border-left-color:#25a25a
+}
+.dark .msp-plugin .msp-type-class-Representation3D {border-left-color:#258cd1
+}
+.dark .msp-plugin .msp-type-class-Behavior {border-left-color:#804399
+}
+.dark .msp-plugin .msp-accent-color-cyan {color:#6d8082
+}
+.dark .msp-plugin .msp-accent-bg-cyan {background:#6d8082
+}
+.dark .msp-plugin .msp-transform-header-brand-cyan {border-bottom:1px solid rgb(42.6877828054%,50.3619909502%,50.8416289593%)
+}
+.dark .msp-plugin .msp-transform-header-brand-cyan:active, .dark .msp-plugin .msp-transform-header-brand-cyan:focus {border-bottom:1px solid rgb(42.6877828054%,50.3619909502%,50.8416289593%)
+}
+.dark .msp-plugin .msp-accent-color-red {color:#bf2718
+}
+.dark .msp-plugin .msp-accent-bg-red {background:#bf2718
+}
+.dark .msp-plugin .msp-transform-header-brand-red {border-bottom:1px solid rgb(74.8992747784%,15.3639538007%,9.2183722804%)
+}
+.dark .msp-plugin .msp-transform-header-brand-red:active, .dark .msp-plugin .msp-transform-header-brand-red:focus {border-bottom:1px solid rgb(74.8992747784%,15.3639538007%,9.2183722804%)
+}
+.dark .msp-plugin .msp-accent-color-gray {color:#22303d
+}
+.dark .msp-plugin .msp-accent-bg-gray {background:#22303d
+}
+.dark .msp-plugin .msp-transform-header-brand-gray {border-bottom:1px solid rgb(13.2688691915%,18.6274509804%,23.9860327693%)
+}
+.dark .msp-plugin .msp-transform-header-brand-gray:active, .dark .msp-plugin .msp-transform-header-brand-gray:focus {border-bottom:1px solid rgb(13.2688691915%,18.6274509804%,23.9860327693%)
+}
+.dark .msp-plugin .msp-accent-color-green {color:#25a25a
+}
+.dark .msp-plugin .msp-accent-bg-green {background:#25a25a
+}
+.dark .msp-plugin .msp-transform-header-brand-green {border-bottom:1px solid rgb(14.3592156863%,63.68%,35.2737254902%)
+}
+.dark .msp-plugin .msp-transform-header-brand-green:active, .dark .msp-plugin .msp-transform-header-brand-green:focus {border-bottom:1px solid rgb(14.3592156863%,63.68%,35.2737254902%)
+}
+.dark .msp-plugin .msp-accent-color-purple {color:#804399
+}
+.dark .msp-plugin .msp-accent-bg-purple {background:#804399
+}
+.dark .msp-plugin .msp-transform-header-brand-purple {border-bottom:1px solid rgb(50.1763885471%,26.3516285175%,59.9228812864%)
+}
+.dark .msp-plugin .msp-transform-header-brand-purple:active, .dark .msp-plugin .msp-transform-header-brand-purple:focus {border-bottom:1px solid rgb(50.1763885471%,26.3516285175%,59.9228812864%)
+}
+.dark .msp-plugin .msp-accent-color-blue {color:#258cd1
+}
+.dark .msp-plugin .msp-accent-bg-blue {background:#258cd1
+}
+.dark .msp-plugin .msp-transform-header-brand-blue {border-bottom:1px solid rgb(14.5015998031%,54.7838214784%,81.7729100008%)
+}
+.dark .msp-plugin .msp-transform-header-brand-blue:active, .dark .msp-plugin .msp-transform-header-brand-blue:focus {border-bottom:1px solid rgb(14.5015998031%,54.7838214784%,81.7729100008%)
+}
+.dark .msp-plugin .msp-accent-color-orange {color:#d67118
+}
+.dark .msp-plugin .msp-accent-bg-orange {background:#d67118
+}
+.dark .msp-plugin .msp-transform-header-brand-orange {border-bottom:1px solid rgb(84.0243902439%,44.4835007174%,9.5050215208%)
+}
+.dark .msp-plugin .msp-transform-header-brand-orange:active, .dark .msp-plugin .msp-transform-header-brand-orange:focus {border-bottom:1px solid rgb(84.0243902439%,44.4835007174%,9.5050215208%)
+}
+.dark .msp-plugin .msp-drag-drop-overlay {border:12px dashed #ccd4e0
+}
+.dark .msp-plugin .msp-overlay-tasks .msp-task-state>div {background:#111318
+}
+.dark .msp-plugin .msp-overlay-tasks .msp-task-state>div>div {background:#111318
+}
+.dark .msp-plugin .msp-background-tasks .msp-task-state>div {background:#111318
+}
+.dark .msp-plugin .msp-background-tasks .msp-task-state>div>div {background:#111318
+}
+.dark .msp-plugin .msp-viewport {background:#111318
+}
+.dark .msp-plugin .msp-viewport-controls-buttons .msp-btn-link-toggle-off {color:#637ca0
+}
+.dark .msp-plugin .msp-viewport-controls-buttons .msp-btn-link:hover {color:#51a2fb
+}
+.dark .msp-plugin .msp-semi-transparent-background {background:#111318
+}
+.dark .msp-plugin .msp-hover-box-wrapper .msp-hover-box-body {background-color:#111318
+}
+.dark .msp-plugin .msp-viewport-controls-panel {background:#1f222b
+}
+.dark .msp-plugin .msp-highlight-info {color:#51a2fb;background:#111318
+}
+.dark .msp-plugin .msp-highlight-info-hr {background-color:#51a2fb
+}
+.dark .msp-plugin .msp-highlight-info-additional {color:#056ee1
+}
+.dark .msp-plugin .msp-snapshot-description-wrapper {background:#11131880
+}
+.dark .msp-plugin .msp-snapshot-description-wrapper a {color:#ccd4e0
+}
+.dark .msp-plugin .msp-sequence {background:#111318
+}
+.dark .msp-plugin .msp-sequence-select {background:#1f222b
+}
+.dark .msp-plugin .msp-sequence-select>select {background-color:#1f222b
+}
+.dark .msp-plugin .msp-sequence-wrapper-non-empty {background:#0c0d11
+}
+.dark .msp-plugin .msp-sequence-chain-label {color:#51a2fb
+}
+.dark .msp-plugin .msp-sequence-wrapper .msp-sequence-label {color:#51a2fb
+}
+.dark .msp-plugin .msp-sequence-wrapper .msp-sequence-number {color:#51a2fb
+}
+.dark .msp-plugin .msp-sequence-wrapper .msp-sequence-present {color:#ccd4e0
+}
+.dark .msp-plugin .msp-sequence-wrapper .msp-sequence-missing {color:#4b5e7b
+}
+.dark .msp-plugin .msp-layout-right, .dark .msp-plugin .msp-layout-left {background:#1f222b
+}
+.dark .msp-plugin .msp-transform-update-wrapper>.msp-transform-header>button, .dark .msp-plugin .msp-transform-update-wrapper-collapsed>.msp-transform-header>button {background:#16191f
+}
+.dark .msp-plugin .msp-transform-wrapper>.msp-transform-header>button {background:#111318
+}
+.dark .msp-plugin .msp-transform-header>button:hover {color:#9cacc3
+}
+.dark .msp-plugin .msp-transform-header-brand svg {fill:#ccd4e0;stroke:#ccd4e0
+}
+.dark .msp-plugin .msp-transform-default-params {background:#111318
+}
+.dark .msp-plugin .msp-transform-default-params:hover {background:#000
+}
+.dark .msp-plugin .msp-transform-refresh {background:#111318
+}
+.dark .msp-plugin .msp-toast-container .msp-toast-entry {color:#ccd4e0;background:#1f222b;border:1px solid rgb(19.1056910569%,21.3534194165%,26.9727403156%)
+}
+.dark .msp-plugin .msp-toast-container .msp-toast-entry .msp-toast-title {background:#111318
+}
+.dark .msp-plugin .msp-toast-container .msp-toast-entry .msp-toast-message a {color:#68befd
+}
+.dark .msp-plugin .msp-toast-container .msp-toast-entry .msp-toast-message a:hover {color:#0393fc
+}
+.dark .msp-plugin .msp-toast-container .msp-toast-entry .msp-toast-message a:active, .dark .msp-plugin .msp-toast-container .msp-toast-entry .msp-toast-message a:focus {color:#68befd
+}
+.dark .msp-plugin .msp-plugin-content {color:#ccd4e0
+}
+.dark .msp-plugin .msp-svg-text {fill:#ccd4e0
+}
+.dark .msp-plugin {background:#111318
+}

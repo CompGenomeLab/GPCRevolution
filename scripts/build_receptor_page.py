@@ -340,7 +340,7 @@ def main():
         'geneName': gene, 'class': args.family, 'numOrthologs': len(alignment),
         'lca': last_common_ancestor({name.split('|')[-1] for name in alignment}),
         'tree': f'receptor_trees/{gene}_orthologs_tree.nwk', 'alignment': f'alignments/{gene}_orthologs_MSA.fasta',
-        'gpcrdbId': entry.lower(), 'conservationFile': f'conservation_files/{gene}_conservation.txt',
+        'gpcrdbId': entry.lower(), 'accession': accession, 'conservationFile': f'conservation_files/{gene}_conservation.txt',
         'snakePlot': f'snakeplots/{gene}_snakeplot.html', 'name': args.name, 'release': args.release,
     }
     place = next((i for i, r in enumerate(receptors) if r['geneName'] > gene), len(receptors))

@@ -14,6 +14,8 @@ is finished.
   - Keep the UniProt 2021_03 sequences of our pages; no data update for now (user).
   - The full-length DeepTMHMM results of the superfamily analysis match our sequence for 807 of the 846 human receptors.
     Run DeepTMHMM on our own sequence for the other 39: 28 with a different sequence and 11 without a result (user).
+  - 2026-12-17: recounted by exact sequence, with the orthologs: 8,783 sequences of the receptor pages have no result (42 human,
+    first in the file). To run (user): `ortholog_pipeline/deeptmhmm/receptor_pages_missing_deeptmhmm.fasta`.
 - [ ] **Structure viewer on the receptor pages and most tools.** AlphaFold model by default; possibly also a PDB entry or
   the user's own file.
   - Fetch structures when requested, do not store them (user). AlphaFold DB and RCSB PDB both allow requests from other
@@ -21,6 +23,12 @@ is finished.
     the user's own file in the browser, without uploading it.
   - AlphaFold uses the current UniProt sequence (e.g. 345 residues for OPSB, 348 on our page): map the 25 changed
     receptors with the `uniprot_2025_02` column. Map PDB entries and user files by aligning their sequence to ours.
+  - Receptor pages done and reviewed 2026-12-17 (`src/components/structure/`): AlphaFold model, PDB entry or own file; colored by
+    conservation or entropy; conserved residues as spheres; other chains and ligands; alignment editor; PNG download.
+  - Next (user, 2026-12-17): add the viewer to more places. Later: color by pLDDT.
+  - CELR1 also has no full-length model (found 2026-12-17; its isoform 2 model ends before the helices): add it to the ColabFold run.
+  - No full-length AlphaFold DB model for CELR2, CELR3, AGRG4 and AGRV1: run ColabFold for the first three, from the GAIN
+    domain to the C-terminus, and store those models; AGRV1 uses the AlphaFold DB model of isoform 2 (user, 2026-12-16).
   - Use Mol* instead of a viewer of our own (user, 2026-12-16); the old unpublished viewer was removed. Used later for
     "Structure viewer of the shared motifs" (*Postponed*).
 - [ ] **Conservation and entropy plots in Multi-Receptor Comparison,** as in the GPCR divergence manuscript.

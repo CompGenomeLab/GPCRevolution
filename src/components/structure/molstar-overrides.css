@@ -1,0 +1,14 @@
+/* The residue tooltip of the page replaces the label that Mol* shows in the corner. */
+.msp-plugin .msp-highlight-info {
+  display: none;
+}
+
+/* The buttons over the structure, a little lighter than in the dark theme of Mol*. */
+.dark .msp-plugin .msp-viewport-controls-buttons .msp-btn-link-toggle-off {
+  color: #a9b8cd !important;
+}
+
+/* Full screen: above the sticky header of the site (z-50), below the residue tooltip. */
+.msp-plugin .msp-layout-expanded {
+  z-index: 60;
+}

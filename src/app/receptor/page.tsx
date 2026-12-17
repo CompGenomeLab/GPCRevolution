@@ -15,6 +15,7 @@ const ConservationChart = lazy(() => import('@/components/ConservationChart'));
 const SnakePlot   = lazy(() => import('@/components/SnakePlot'));
 const SequenceLogoChart    = lazy(() => import('@/components/SequenceLogoChart'));
 const CombinedTreeAlignment = lazy(() => import('@/components/CombinedTreeAlignment'));
+const StructureSection = lazy(() => import('@/components/structure/StructureSection'));
 
 /* ------------------------------------------------------------------------- */
 /*  ↓↓↓ 1.  Tiny route entry — just a Suspense wrapper around the content ↓↓↓ */
@@ -38,6 +39,8 @@ interface Receptor {
   numOrthologs: number;
   lca: string;
   gpcrdbId: string;
+  /** UniProt accession of the human sequence */
+  accession: string;
   tree: string;
   alignment: string;
   conservationFile: string;
@@ -289,6 +292,17 @@ function SequentialSections({ receptor }: { receptor: Receptor }) {
             svgPath={receptor.snakePlot}
             conservationFile={receptor.conservationFile}
             onLoaded={next(3)}
+          />
+        </Suspense>
+      )}
+
+      {sectionIndex >= 3 && (
+        <Suspense fallback={<SectionSpinner title="Residue Conservation on the Structure" />}>
+          <StructureSection
+            geneName={receptor.geneName}
+            accession={receptor.accession}
+            conservationFile={receptor.conservationFile}
+            alignment={receptor.alignment}
           />
         </Suspense>
       )}
