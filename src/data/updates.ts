@@ -17,6 +17,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-17',
+    items: [
+      { text: 'Structure viewer on the receptor pages: the AlphaFold model, a PDB entry or your own file, colored by conservation or entropy, with a 600 dpi PNG download', href: '/receptor?gene=ADRB2' },
+    ],
+  },
+  {
     date: '2026-12-16',
     items: [
       { text: 'Seven new receptor pages: OR9H1, TA2R2 and VN1R1 to VN1R5, the first Vomeronasal 1 receptors', href: '/receptor?gene=VN1R1' },
