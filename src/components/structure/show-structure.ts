@@ -6,26 +6,29 @@ import type { PluginContext } from 'molstar/lib/mol-plugin/context';
 import { Color } from 'molstar/lib/mol-util/color';
 import type { Chain } from '@/lib/structure/compare';
 import type { LoadedStructure } from '@/lib/structure/sources';
-import { RESIDUE_VALUE_THEME, residueValueTheme, type ResidueValues } from './residue-value-theme';
+import { RESIDUE_COLOR_THEME, residueColorTheme, type ChainColors } from './residue-color-theme';
+
+/** A receptor chain, colored residue by residue. */
+export interface ColoredChain {
+  /** label_asym_id */
+  chain: string;
+  /** colors as #rrggbb, by residue number (label_seq_id); the other residues get the base color */
+  colors: Map<number, string>;
+  /** residue numbers (label_seq_id) shown as spheres; only residues with coordinates */
+  spheres: number[];
+}
 
 export interface ViewerStyle {
-  /** the receptor (label_asym_id) */
-  chain: string;
+  /** the receptor chains; the view is centered on the first one */
+  receptors: ColoredChain[];
+  /** color (#rrggbb) of the residues of the receptors without a color of their own */
+  base: string;
   /** the other chains that are shown, and their colors */
   others: Array<{ chain: string; color: string }>;
   /** color of the carbon atoms of the ligands, or null to hide them */
   ligands: string | null;
-  values: ResidueValues;
-  /** colors as #rrggbb */
-  low: string;
-  middle: string;
-  high: string;
-  /** value of the middle color; the low color is at 0 and the high color at 100 */
-  from: number;
   /** opacity of the spheres, 0 to 1 */
   opacity: number;
-  /** residue numbers (label_seq_id) of the receptor shown as spheres; only residues with coordinates */
-  spheres: number[];
 }
 
 const hexColor = (hex: string) => Color(parseInt(hex.slice(1), 16));
@@ -37,6 +40,9 @@ const otherPart = (chain: string) => `chain-${chain}`;
 const otherDrawn = (chain: string) => `chain-${chain}-cartoon`;
 
 const inChain = (chain: string) => MS.core.rel.eq([MS.ammp('label_asym_id'), chain]);
+const inChains = (chains: string[]) => MS.core.set.has([MS.set(...chains), MS.ammp('label_asym_id')]);
+const receptorChains = (style: ViewerStyle) => style.receptors.map(r => r.chain);
+const hasSpheres = (style: ViewerStyle) => style.receptors.some(r => r.spheres.length);
 
 const part = (label: string, expression: Expression) => ({
   type: { name: 'expression' as const, params: expression },
@@ -46,11 +52,17 @@ const part = (label: string, expression: Expression) => ({
 
 const sphereResidues = (style: ViewerStyle) =>
   part(
-    'Conserved residues',
-    MS.struct.generator.atomGroups({
-      'chain-test': inChain(style.chain),
-      'residue-test': MS.core.set.has([MS.set(...style.spheres), MS.ammp('label_seq_id')]),
-    })
+    'Residues as spheres',
+    MS.struct.combinator.merge(
+      style.receptors
+        .filter(r => r.spheres.length)
+        .map(r =>
+          MS.struct.generator.atomGroups({
+            'chain-test': inChain(r.chain),
+            'residue-test': MS.core.set.has([MS.set(...r.spheres), MS.ammp('label_seq_id')]),
+          })
+        )
+    )
   );
 
 const uniformColor = (color: string) => ({ name: 'uniform', params: { value: hexColor(color) } });
@@ -115,8 +127,8 @@ function polymerChains(structure: Structure): Chain[] {
 }
 
 /**
- * Read a structure. Returns its chains and ligands, and the function that draws it: a cartoon of the receptor, spheres for a set
- * of its residues, and the ligands and other chains that are wanted. Call it again with another style to change the drawing.
+ * Read a structure. Returns its chains and ligands, and the function that draws it: a cartoon of the receptor chains, spheres for a set
+ * of their residues, and the ligands and other chains that are wanted. Call it again with another style to change the drawing.
  */
 export async function openStructure(plugin: PluginContext, file: LoadedStructure) {
   const { builders } = plugin;
@@ -127,19 +139,25 @@ export async function openStructure(plugin: PluginContext, file: LoadedStructure
   const structure = await builders.structure.createStructure(model, { name: 'model', params: {} });
   if (!structure.data) throw new Error('The file has no structure');
 
-  const source: { current: ResidueValues } = { current: new Map() };
+  const source: { current: ChainColors } = { current: new Map() };
   let version = 0;
-  plugin.representation.structure.themes.colorThemeRegistry.add(residueValueTheme(source));
+  plugin.representation.structure.themes.colorThemeRegistry.add(residueColorTheme(source));
   const theme = (style: ViewerStyle) => ({
-    name: RESIDUE_VALUE_THEME,
-    params: {
-      low: hexColor(style.low),
-      middle: hexColor(style.middle),
-      high: hexColor(style.high),
-      from: style.from,
-      version,
-    },
+    name: RESIDUE_COLOR_THEME,
+    params: { base: hexColor(style.base), version },
   });
+  /** the colors of the receptors as Mol* colors, when they are not those already given to the theme */
+  const setColors = (style: ViewerStyle, before: ViewerStyle | null) => {
+    const same =
+      before?.receptors.length === style.receptors.length &&
+      style.receptors.every((r, i) => r.chain === before.receptors[i].chain && r.colors === before.receptors[i].colors);
+    if (same) return false;
+    source.current = new Map(
+      style.receptors.map(r => [r.chain, new Map(Array.from(r.colors, ([seqId, color]) => [seqId, hexColor(color)]))])
+    );
+    version++;
+    return true;
+  };
 
   const { registry } = plugin.representation.structure;
   const { StructureComponent } = StateTransforms.Model;
@@ -168,11 +186,9 @@ export async function openStructure(plugin: PluginContext, file: LoadedStructure
   let previous: ViewerStyle | null = null;
 
   const draw = async (style: ViewerStyle) => {
-    if (style.values !== source.current) {
-      source.current = style.values;
-      version++;
-    }
-    const before = previous?.chain === style.chain ? previous : null;
+    const newColors = setColors(style, previous);
+    // the same receptor chains: the drawing is changed; other chains: it is made again
+    const before = previous && receptorChains(previous).join() === receptorChains(style).join() ? previous : null;
     const update = plugin.state.data.build();
 
     if (!before) {
@@ -180,7 +196,7 @@ export async function openStructure(plugin: PluginContext, file: LoadedStructure
       for (const ref of [...Object.values(PART), ...others]) if (exists(ref)) update.delete(ref);
       update
         .to(structure)
-        .apply(StructureComponent, part('Receptor', MS.struct.generator.atomGroups({ 'chain-test': inChain(style.chain) })), {
+        .apply(StructureComponent, part('Receptor', MS.struct.generator.atomGroups({ 'chain-test': inChains(receptorChains(style)) })), {
           ref: PART.receptor,
         })
         .apply(
@@ -188,7 +204,7 @@ export async function openStructure(plugin: PluginContext, file: LoadedStructure
           { type: cartoon, colorTheme: theme(style), sizeTheme: cartoonSize },
           { ref: DRAWN.receptor }
         );
-      if (style.spheres.length) addSpheres(update, style);
+      if (hasSpheres(style)) addSpheres(update, style);
     }
 
     const othersBefore = new Map(before?.others.map(o => [o.chain, o.color]));
@@ -234,18 +250,14 @@ export async function openStructure(plugin: PluginContext, file: LoadedStructure
     }
 
     if (before) {
-      const recolor =
-        style.values !== before.values ||
-        style.low !== before.low ||
-        style.middle !== before.middle ||
-        style.high !== before.high ||
-        style.from !== before.from;
+      const recolor = newColors || style.base !== before.base;
       if (recolor) {
         update.to(DRAWN.receptor).update(StructureRepresentation3D, old => ({ ...old, colorTheme: theme(style) }));
       }
-      if (!style.spheres.length) {
-        if (before.spheres.length) update.delete(PART.spheres);
-      } else if (!before.spheres.length) {
+      const spheres = (s: ViewerStyle) => s.receptors.map(r => `${r.chain}:${r.spheres.join()}`).join(';');
+      if (!hasSpheres(style)) {
+        if (hasSpheres(before)) update.delete(PART.spheres);
+      } else if (!hasSpheres(before)) {
         addSpheres(update, style);
       } else {
         if (recolor || style.opacity !== before.opacity) {
@@ -253,7 +265,7 @@ export async function openStructure(plugin: PluginContext, file: LoadedStructure
             .to(DRAWN.spheres)
             .update(StructureRepresentation3D, old => ({ ...old, type: sphereType(style), colorTheme: theme(style) }));
         }
-        if (style.spheres.join() !== before.spheres.join()) {
+        if (spheres(style) !== spheres(before)) {
           update.to(PART.spheres).update(StructureComponent, () => sphereResidues(style));
         }
       }

@@ -1,12 +1,13 @@
 import { gunzipSync } from 'fflate';
 
 /**
- * Where the structures of the receptor pages come from: AlphaFold DB, the PDB, or a file of the reader. They are fetched
- * when requested and not stored on the site; a file of the reader is read in the browser and not sent anywhere.
+ * Where the structures of the receptor pages come from: AlphaFold DB, the PDB, a model stored on this site, or a file of the
+ * reader. They are fetched when requested and not stored on the site, except the few GPCRdb models below; a file of the
+ * reader is read in the browser and not sent anywhere.
  */
 export interface LoadedStructure {
-  source: 'alphafold' | 'pdb' | 'file';
-  /** AlphaFold DB entry, PDB ID or file name */
+  source: 'alphafold' | 'gpcrdb' | 'pdb' | 'file';
+  /** AlphaFold DB entry, PDB ID, model name or file name */
   id: string;
   /** text of a PDB or mmCIF file, or the bytes of a BinaryCIF file */
   data: string | Uint8Array<ArrayBuffer>;
@@ -17,6 +18,8 @@ export interface LoadedStructure {
   confidence?: number;
   /** what the reader should know about this structure */
   note?: string;
+  /** the paper to cite for this structure */
+  citation?: string;
 }
 
 /** A problem to show to the reader as it is. */
@@ -36,6 +39,43 @@ const ISOFORMS: Record<string, { accession: string; note: string }> = {
     note: 'Model of isoform 2, which covers residues 4360 to 6306 of this page. Its residue numbers differ from those of this page by 4339.',
   },
 };
+
+/**
+ * The receptors whose full sequence AlphaFold DB has no model of, so that the model of GPCRdb is stored on this site
+ * (`public/structures/gpcrdb/`). They are AlphaFold2-Multistate models of the inactive state, with the same sequence as the
+ * page; the active ones are not used, because their chain is broken in many places. GPCRdb serves them as ZIP files and does
+ * not allow requests from other websites, so they cannot be fetched when requested.
+ */
+const GPCRDB_MODELS: Record<string, { gene: string; entry: string }> = {
+  Q9NYQ6: { gene: 'CELR1', entry: 'celr1_human_inactive' },
+  Q9HCU4: { gene: 'CELR2', entry: 'celr2_human_inactive' },
+  Q9NYQ7: { gene: 'CELR3', entry: 'celr3_human_inactive' },
+  Q8IZF6: { gene: 'AGRG4', entry: 'agrg4_human_inactive' },
+};
+
+/** The stored GPCRdb model of a receptor, if there is one. */
+export function gpcrdbModel(accession: string) {
+  return GPCRDB_MODELS[accession];
+}
+
+/** The model of GPCRdb stored on this site, for the receptors without a full-length AlphaFold DB model. */
+export async function fetchGpcrdbModel(accession: string, signal?: AbortSignal): Promise<LoadedStructure> {
+  const model = GPCRDB_MODELS[accession];
+  if (!model) throw new StructureError('No model of this receptor is stored on this site.');
+  const file = `/structures/gpcrdb/${model.gene}_inactive_AFMS_2024-05-15_GPCRdb.pdb`;
+  const response = await fetch(file, { signal });
+  if (!response.ok) throw new Error(`${file}: status ${response.status}`);
+  return {
+    source: 'gpcrdb',
+    id: `${model.gene} inactive (GPCRdb)`,
+    data: await response.text(),
+    format: 'pdb',
+    page: `https://gpcrdb.org/structure/structure_models/receptor/${model.entry}`,
+    note:
+      'AlphaFold DB has no full-length model of this receptor, so the GPCRdb model is used.',
+    citation: 'https://doi.org/10.1093/nar/gkac1013',
+  };
+}
 
 /** `missing`: what to tell the reader when there is no such file. */
 async function fetchBytes(url: string, signal?: AbortSignal, missing?: string) {

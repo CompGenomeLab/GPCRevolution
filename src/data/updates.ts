@@ -17,9 +17,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-18',
+    items: [
+      { text: 'Structure viewer in the Differential Residue Conservation tool', href: '/tools/receptor-comparison' },
+    ],
+  },
+  {
     date: '2026-12-17',
     items: [
-      { text: 'Structure viewer on the receptor pages: the AlphaFold model, a PDB entry or your own file, colored by conservation or entropy, with a 600 dpi PNG download', href: '/receptor?gene=ADRB2' },
+      { text: 'Structure viewer on the receptor pages', href: '/receptor?gene=ADRB2' },
     ],
   },
   {

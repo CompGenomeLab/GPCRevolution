@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, memo } from 'react';
+import { useState, useRef, useEffect, useMemo, memo } from 'react';
 import { Download } from 'lucide-react';
 import {
   Table,
@@ -27,6 +27,7 @@ import DualSequenceLogoChart from '@/components/DualSequenceLogoChart';
 import ReceptorSelectionForm from '@/components/ReceptorSelectionForm';
 import SnakePlotVisualization from '@/components/SnakePlotVisualization';
 import AlignmentWarning from '@/components/AlignmentWarning';
+import ComparisonStructure from '@/components/structure/ComparisonStructure';
 import { notInAlignment } from '@/lib/family-alignment';
 import { 
   readFastaFile, 
@@ -50,6 +51,7 @@ interface Receptor {
   gpcrdbId: string;
   snakePlot: string;
   name: string;
+  accession: string;
   conservationFile: string;
 }
 
@@ -489,6 +491,17 @@ export default function ReceptorComparisonPage() {
     }
   }, [initialResult]);
   const scrollPositionRef = useRef(0);
+  // The same objects while the receptors are the same (a new threshold keeps them), so that the structure stays.
+  const receptor1 = initialResult?.receptor1;
+  const receptor2 = initialResult?.receptor2;
+  const compared = useMemo(
+    () => (receptor1 && receptor2 ? ([receptor1, receptor2] as [Receptor, Receptor]) : null),
+    [receptor1, receptor2]
+  );
+  const categoryLabels = useMemo(
+    () => getCategoryLabels(compared?.[0].geneName, compared?.[1].geneName),
+    [compared]
+  );
 
   useEffect(() => {
     const handleScroll = () => {
@@ -605,7 +618,8 @@ export default function ReceptorComparisonPage() {
           Enter two GPCR gene names from the same family and set a conservation threshold (0–100%).
           This tool will identify residues that are commonly and specifically conserved in each
           receptor, and provide comprehensive visualizations including: (1) an interactive results table,
-          (2) a dual sequence logo, and (3) snake plot visualizations with category-based coloring.
+          (2) a dual sequence logo, (3) snake plot visualizations with category-based coloring, and (4) the
+          categories on the structure of either receptor.
         </p>
         
         <ReceptorSelectionForm 
@@ -647,6 +661,17 @@ export default function ReceptorComparisonPage() {
             colorMap={colorMap}
             setColorMap={setColorMap}
           />
+
+          {compared && (
+            <ComparisonStructure
+              key={compared.map(r => r.geneName).join(' ')}
+              receptors={compared}
+              residues={initialResult.categorizedResidues}
+              labels={categoryLabels}
+              colorMap={colorMap}
+              setColorMap={setColorMap}
+            />
+          )}
         </div>
       )}
     </div>

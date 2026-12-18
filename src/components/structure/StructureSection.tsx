@@ -1,37 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
 import { useTheme } from 'next-themes';
 import * as SliderPrimitive from '@radix-ui/react-slider';
-import { Download } from 'lucide-react';
-import { toast } from 'sonner';
 import { Slider } from '@/components/ui/slider';
 import { parseConservation, residueTooltip, type ConservationRow } from '@/lib/conservation';
-import { findReceptorChains, type Chain, type ChainMatch } from '@/lib/structure/compare';
-import type { Match } from '@/lib/structure/edit-map';
-import { countSubstitutions } from '@/lib/structure/residue-map';
 import { MAX_ENTROPY, residueEntropies } from '@/lib/entropy';
-import {
-  fetchAlphaFoldModel,
-  fetchPdbEntry,
-  readStructureFile,
-  StructureError,
-  type LoadedStructure,
-} from '@/lib/structure/sources';
-import type { DownloadImage, HoveredResidue } from './MolstarViewer';
-import AlignmentEditor from './AlignmentEditor';
-import OtherChains, { defaultChainStyles, LIGAND_COLOR, type PartStyle } from './OtherChains';
-import StructureLoader from './StructureLoader';
-
-const MolstarViewer = dynamic(() => import('./MolstarViewer'), {
-  ssr: false,
-  loading: () => (
-    <div className="absolute inset-0 flex items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-foreground" />
-    </div>
-  ),
-});
+import { gradientColor } from '@/lib/structure/gradient';
+import type { HoveredResidue } from './MolstarViewer';
+import StructurePanel from './StructurePanel';
+import { useStructure } from './useStructure';
 
 /**
  * What colors the structure. Both run from 0 (not conserved) to 100 (conserved) on the controls, so that they work the same
@@ -226,66 +204,11 @@ interface StructureSectionProps {
 
 /**
  * A structure of a receptor (AlphaFold model, PDB entry or a file of the reader), colored by conservation or entropy. Its
- * residues are matched to those of the page by aligning the sequences. Mol* and the structure are only loaded when the reader
- * asks for them; until then the area of the structure holds the buttons, so that the section keeps its size.
+ * residues are matched to those of the page by aligning the sequences.
  */
 export default function StructureSection({ geneName, accession, conservationFile, alignment }: StructureSectionProps) {
   const [rows, setRows] = useState<ConservationRow[]>([]);
   const human = useMemo(() => rows.map(r => r.humanAA).join(''), [rows]);
-  const [structure, setStructure] = useState<LoadedStructure | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  /** chains of the structure that are this receptor, and the one shown */
-  const [matches, setMatches] = useState<ChainMatch[]>([]);
-  const [chainId, setChainId] = useState('');
-  /** alignments changed by hand, by chain */
-  const [edits, setEdits] = useState<Record<string, Match>>({});
-  const automatic = matches.find(m => m.chain.id === chainId) ?? null;
-  const edited = automatic && edits[chainId] !== automatic.map.toPage ? edits[chainId] : undefined;
-  const match = useMemo(() => (automatic && edited ? { ...automatic, map: { ...automatic.map, toPage: edited } } : automatic), [automatic, edited]);
-  const substitutions = useMemo(
-    () => (match ? countSubstitutions(human, match.chain.residues.map(r => r.aa).join(''), match.map.toPage) : 0),
-    [match, human]
-  );
-  /** everything in the structure, and how the parts that are not the receptor are shown */
-  const [chains, setChains] = useState<Chain[]>([]);
-  const [chainStyles, setChainStyles] = useState<Record<string, PartStyle>>({});
-  const [ligands, setLigands] = useState<string[]>([]);
-  const [ligandStyle, setLigandStyle] = useState<PartStyle>({ shown: true, color: LIGAND_COLOR });
-  const otherChains = useMemo(() => chains.filter(chain => chain.id !== chainId), [chains, chainId]);
-  const requestRef = useRef<AbortController | null>(null);
-
-  const [downloadImage, setDownloadImage] = useState<DownloadImage | null>(null);
-  const [downloading, setDownloading] = useState(false);
-  // in a function, because React would call a function passed as the new state
-  const onDownloadReady = useCallback((download: DownloadImage | null) => setDownloadImage(() => download), []);
-  const savePNG = async () => {
-    if (!downloadImage) return;
-    setDownloading(true);
-    try {
-      await downloadImage(`${geneName}_${structure?.id.replace(/[^\w-]+/g, '_')}_${metric}.png`);
-    } catch (err) {
-      console.error('Error saving the structure image:', err);
-      toast.error('The image could not be saved.');
-    } finally {
-      setDownloading(false);
-    }
-  };
-
-  const [metric, setMetric] = useState<Metric>('conservation');
-  const { label, sign, format } = METRICS[metric];
-  const [scales, setScales] = useState(SCALES);
-  const { from, threshold } = scales[metric];
-  const setScale = (change: Partial<typeof SCALES.entropy>) =>
-    setScales(old => ({ ...old, [metric]: { ...old[metric], ...change } }));
-
-  const [settings, setSettings] = useState(DEFAULTS);
-  const set = (change: Partial<typeof DEFAULTS>) => setSettings(old => ({ ...old, ...change }));
-  const { resolvedTheme } = useTheme();
-  // a color picked by the reader stays in both modes
-  const high = settings.high ?? (resolvedTheme === 'dark' ? HIGH.dark : HIGH.light);
-  const { low, opacity, showSpheres } = settings;
-  const middle = settings.middle ?? low;
 
   const fetchRows = useCallback(
     async (signal: AbortSignal) => {
@@ -304,11 +227,29 @@ export default function StructureSection({ geneName, accession, conservationFile
       .catch(err => {
         if (!request.signal.aborted) console.error('Error loading the conservation values:', err);
       });
-    return () => {
-      request.abort();
-      requestRef.current?.abort();
-    };
+    return () => request.abort();
   }, [fetchRows]);
+
+  // A structure asked for before the values arrived waits for them.
+  const state = useStructure(human, geneName, async signal => {
+    if (!rows.length) setRows(await fetchRows(signal));
+  });
+  const { match, placed, chainResidues, chainId } = state;
+
+  const [metric, setMetric] = useState<Metric>('conservation');
+  const { label, sign, format } = METRICS[metric];
+  const [scales, setScales] = useState(SCALES);
+  const { from, threshold } = scales[metric];
+  const setScale = (change: Partial<typeof SCALES.entropy>) =>
+    setScales(old => ({ ...old, [metric]: { ...old[metric], ...change } }));
+
+  const [settings, setSettings] = useState(DEFAULTS);
+  const set = (change: Partial<typeof DEFAULTS>) => setSettings(old => ({ ...old, ...change }));
+  const { resolvedTheme } = useTheme();
+  // a color picked by the reader stays in both modes
+  const high = settings.high ?? (resolvedTheme === 'dark' ? HIGH.dark : HIGH.light);
+  const { low, opacity, showSpheres } = settings;
+  const middle = settings.middle ?? low;
 
   // The entropy is calculated from the alignment, the first time it is asked for.
   const [entropies, setEntropies] = useState<number[] | null>(null);
@@ -331,100 +272,48 @@ export default function StructureSection({ geneName, accession, conservationFile
     return () => request.abort();
   }, [metric, entropies, rows, alignment]);
 
-  const load = async (get: (signal: AbortSignal) => Promise<LoadedStructure>) => {
-    const request = new AbortController();
-    const { signal } = request;
-    requestRef.current = request;
-    setLoading(true);
-    setMessage('');
-    try {
-      const [found, values] = await Promise.all([get(signal), rows.length ? rows : fetchRows(signal)]);
-      if (signal.aborted) return;
-      setRows(values);
-      setStructure(found);
-    } catch (err) {
-      if (signal.aborted) return;
-      if (!(err instanceof StructureError)) console.error('Error loading the structure:', err);
-      setMessage(err instanceof StructureError ? err.message : 'The structure could not be loaded.');
-    } finally {
-      if (!signal.aborted) setLoading(false);
-    }
-  };
-
-  const unload = useCallback((reason = '') => {
-    setStructure(null);
-    setMatches([]);
-    setEdits({});
-    setChains([]);
-    setLigands([]);
-    setChainId('');
-    setMessage(reason);
-  }, []);
-
-  const onRead = useCallback(
-    (read: Chain[], ligandNames: string[]) => {
-      const found = findReceptorChains(human, read);
-      if (!found.length) {
-        unload(`No chain of this structure resembles the human sequence of ${geneName}.`);
-        return;
-      }
-      setChains(read);
-      setChainStyles(defaultChainStyles(read));
-      setLigands(ligandNames);
-      setMatches(found);
-      setChainId(found[0].chain.id);
-    },
-    [human, geneName, unload]
-  );
-
   /** rows of the page by residue number in the structure (label_seq_id), or on the page while there is no structure */
   const byResidue = useMemo(
     () =>
       new Map(
         match
-          ? Array.from(match.map.toPage, ([at, page]) => [match.chain.residues[at - 1].seqId, rows[page - 1]] as const)
+          ? Array.from(placed, ([seqId, residue]) => [seqId, rows[residue - 1]] as const)
           : rows.map(row => [row.residue, row] as const)
       ),
-    [match, rows]
+    [match, placed, rows]
   );
-  /** residues of the shown chain by their number in the structure */
-  const chainResidues = useMemo(() => new Map(match?.chain.residues.map(r => [r.seqId, r] as const)), [match]);
   /** position of each residue on the scale of the metric, 0 to 100; empty while the entropy is calculated */
   const values = useMemo(() => {
     const positions = new Map<number, number>();
     if (metric === 'entropy' && !entropies) return positions;
     for (const [residue, row] of byResidue) {
-      if (match && !chainResidues.get(residue)?.author) continue; // without coordinates
       positions.set(
         residue,
         metric === 'entropy' && entropies ? 100 * (1 - entropies[row.residue - 1] / MAX_ENTROPY) : row.conservation
       );
     }
     return positions;
-  }, [byResidue, match, chainResidues, metric, entropies]);
+  }, [byResidue, metric, entropies]);
   const conserved = useMemo(
     () => Array.from(values).filter(([, value]) => value >= threshold).map(([residue]) => residue),
     [values, threshold]
+  );
+  const colors = useMemo(
+    () => new Map(Array.from(values, ([residue, value]) => [residue, gradientColor(value, low, middle, high, from)] as const)),
+    [values, low, middle, high, from]
   );
   const style = useMemo(
     () =>
       chainId
         ? {
-            chain: chainId,
-            others: otherChains
-              .filter(({ id }) => chainStyles[id].shown)
-              .map(({ id }) => ({ chain: id, color: chainStyles[id].color })),
-            ligands: ligandStyle.shown ? ligandStyle.color : null,
-            values,
-            low,
-            middle,
-            high,
-            from,
+            receptors: [{ chain: chainId, colors, spheres: showSpheres ? conserved : [] }],
+            base: low,
+            others: state.others,
+            ligands: state.ligandColor,
             opacity,
-            spheres: showSpheres ? conserved : [],
           }
         : null,
-    [chainId, otherChains, chainStyles, ligandStyle, values, low, middle, high, from, opacity, showSpheres, conserved]
+    [chainId, colors, showSpheres, conserved, low, state.others, state.ligandColor, opacity]
   );
 
   const tooltip = useCallback(
@@ -444,224 +333,104 @@ export default function StructureSection({ geneName, accession, conservationFile
   );
 
   return (
-    <div className="rounded-lg bg-card text-card-foreground shadow-md">
-      <div className="flex items-center justify-between gap-4 border-b border-border p-6">
-        <h2 className="text-xl font-semibold text-foreground">Residue Conservation on the Structure</h2>
-        <button
-          type="button"
-          onClick={savePNG}
-          disabled={!downloadImage || downloading}
-          title={downloadImage ? 'Save the structure as it is shown, with a transparent background' : 'Load the structure first'}
-          className="inline-flex shrink-0 items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <Download className="h-4 w-4" /> {downloading ? 'Saving…' : 'Download PNG'}
-        </button>
-      </div>
-      <div className="space-y-4 p-6">
-        <div className="flex flex-col gap-6 lg:flex-row">
-          <div className="relative aspect-square w-full shrink-0 self-start overflow-hidden rounded-lg border border-border lg:w-[680px]">
-            {structure ? (
-              <MolstarViewer
-                structure={structure}
-                onRead={onRead}
-                style={style}
-                tooltip={tooltip}
-                onDownloadReady={onDownloadReady}
-              />
-            ) : (
-              <StructureLoader
-                loading={loading}
-                message={message}
-                onAlphaFold={() => load(signal => fetchAlphaFoldModel(accession, signal))}
-                onPdb={id => load(signal => fetchPdbEntry(id, signal))}
-                onFile={file => load(() => readStructureFile(file))}
-              />
-            )}
-          </div>
-
-          {/* As high as the structure, so that the texts on the model do not change the size of the section. */}
-          <div className="flex-1 space-y-5 lg:h-[680px] lg:overflow-y-auto lg:pr-2">
-            {structure && (
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="max-w-56 truncate font-medium" title={structure.id}>
-                  {structure.id}
-                </span>
-                {match && (
-                  <label className="flex items-center gap-2">
-                    <span>Chain</span>
-                    <select
-                      value={chainId}
-                      onChange={e => setChainId(e.target.value)}
-                      disabled={matches.length < 2}
-                      className="rounded-md border bg-card px-2 py-1"
-                    >
-                      {matches.map(({ chain }) => (
-                        <option key={chain.id} value={chain.id}>
-                          {chain.author}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                <button type="button" onClick={() => unload()} className="rounded-md border px-3 py-1 hover:bg-accent">
-                  Change structure
-                </button>
-              </div>
-            )}
-
-            <div className="flex items-center gap-3 text-sm">
-              <span>Color by</span>
-              <div className="inline-flex overflow-hidden rounded-md border" role="group" aria-label="Color by">
-                {(Object.keys(METRICS) as Metric[]).map(key => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setMetric(key)}
-                    aria-pressed={metric === key}
-                    className={`px-3 py-1.5 ${metric === key ? 'bg-[#424874] text-white' : 'hover:bg-accent'}`}
-                  >
-                    {METRICS[key].label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={showSpheres}
-                  onChange={e => set({ showSpheres: e.target.checked })}
-                  className="h-4 w-4"
-                />
-                <span>Show conserved residues as spheres</span>
-              </label>
-              <div className="flex justify-between text-sm">
-                <span>{label} threshold</span>
-                <span className="font-medium">
-                  {sign} {format(threshold)}
-                </span>
-              </div>
-              <ValueHistogram
-                values={values}
-                threshold={threshold}
-                color={high}
-                disabled={!showSpheres}
-                format={format}
-              />
-              <Slider
-                value={[threshold]}
-                onValueChange={([value]) => setScale({ threshold: value })}
-                disabled={!showSpheres}
-                aria-label={`${label} threshold`}
-              />
-              <p className="text-sm text-muted-foreground">
-                {metric === 'entropy' && !entropies
-                  ? entropyFailed
-                    ? 'The entropy could not be calculated.'
-                    : 'Calculating the entropy…'
-                  : `${conserved.length} of ${values.size} residues are at or ${metric === 'entropy' ? 'below' : 'above'} the threshold.`}
-              </p>
-              <div className="flex justify-between pt-2 text-sm">
-                <span>Sphere opacity</span>
-                <span className="font-medium">{opacity.toFixed(2)}</span>
-              </div>
-              <Slider
-                value={[opacity]}
-                max={1}
-                step={0.05}
-                onValueChange={([value]) => set({ opacity: value })}
-                disabled={!showSpheres}
-                aria-label="Sphere opacity"
-              />
-            </div>
-
-            <div className="space-y-3 border-t border-border pt-5">
-              <div className="flex items-center justify-between text-sm">
-                <span>{label} color</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSettings(DEFAULTS);
-                    setScales(SCALES);
-                  }}
-                  className="rounded border bg-muted px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
-                >
-                  Reset
-                </button>
-              </div>
-              <ColorBar
-                low={low}
-                middle={middle}
-                high={high}
-                from={from}
-                format={format}
-                onChange={({ from: start, ...colors }) => (start === undefined ? set(colors) : setScale({ from: start }))}
-              />
-              {metric === 'entropy' && (
-                <p className="text-sm text-muted-foreground">
-                  Shannon entropy of the ortholog alignment at each residue, with gaps counted as a symbol. Low entropy means
-                  conserved.
-                </p>
-              )}
-            </div>
-
-            {match && otherChains.length + ligands.length > 0 && (
-              <div className="border-t border-border pt-5">
-                <OtherChains
-                  chains={otherChains}
-                  styles={chainStyles}
-                  onChange={setChainStyles}
-                  ligands={ligands}
-                  ligandStyle={ligandStyle}
-                  onLigandChange={setLigandStyle}
-                />
-              </div>
-            )}
-
-            <div className="space-y-2 border-t border-border pt-5 text-sm text-muted-foreground">
-              <p>
-                <span className="font-medium text-foreground">Sequence check: </span>
-                {!match
-                  ? 'shown when a structure is loaded.'
-                  : match.map.identical && !edited
-                    ? `the structure has the same human sequence as this page (${human.length} residues).`
-                    : `${match.map.toPage.size} of the ${human.length} residues of this page were matched to the structure ${edited ? 'in the alignment that you changed' : 'by aligning the sequences'}, ${substitutions} of them with a different amino acid. Residues of the structure without a match keep the receptor color. Check or change the alignment below.`}
-              </p>
-              {structure?.note && <p>{structure.note}</p>}
-            </div>
-          </div>
+    <StructurePanel
+      title="Residue Conservation on the Structure"
+      state={state}
+      accession={accession}
+      style={style}
+      tooltip={tooltip}
+      imageName={metric}
+    >
+      <div className="flex items-center gap-3 text-sm">
+        <span>Color by</span>
+        <div className="inline-flex overflow-hidden rounded-md border" role="group" aria-label="Color by">
+          {(Object.keys(METRICS) as Metric[]).map(key => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setMetric(key)}
+              aria-pressed={metric === key}
+              className={`px-3 py-1.5 ${metric === key ? 'bg-[#424874] text-white' : 'hover:bg-accent'}`}
+            >
+              {METRICS[key].label}
+            </button>
+          ))}
         </div>
-
-        {match && structure && (
-          <AlignmentEditor
-            key={`${structure.id} ${chainId}`}
-            human={human}
-            chain={match.chain}
-            match={match.map.toPage}
-            automatic={automatic!.map.toPage}
-            onChange={changed => setEdits(old => ({ ...old, [chainId]: changed }))}
-            structureName={structure.source === 'alphafold' ? 'the AlphaFold model' : structure.id}
-          />
-        )}
-
-        <p className="text-sm text-muted-foreground">
-          {structure?.page ? (
-            <>
-              {structure.source === 'alphafold' ? 'Predicted structure' : 'PDB entry'}{' '}
-              <a href={structure.page} target="_blank" rel="noopener noreferrer" className="underline">
-                {structure.id}
-              </a>{' '}
-              {structure.source === 'alphafold'
-                ? `(version ${structure.version}, average pLDDT ${structure.confidence?.toFixed(1)}) from AlphaFold DB, CC BY 4.0.`
-                : 'from the Protein Data Bank (RCSB PDB).'}{' '}
-              Shown with Mol*.
-            </>
-          ) : (
-            'AlphaFold models are loaded from AlphaFold DB (EMBL-EBI) and PDB entries from RCSB PDB. Shown with Mol*.'
-          )}
-        </p>
       </div>
-    </div>
+
+      <div className="space-y-3">
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={showSpheres}
+            onChange={e => set({ showSpheres: e.target.checked })}
+            className="h-4 w-4"
+          />
+          <span>Show conserved residues as spheres</span>
+        </label>
+        <div className="flex justify-between text-sm">
+          <span>{label} threshold</span>
+          <span className="font-medium">
+            {sign} {format(threshold)}
+          </span>
+        </div>
+        <ValueHistogram values={values} threshold={threshold} color={high} disabled={!showSpheres} format={format} />
+        <Slider
+          value={[threshold]}
+          onValueChange={([value]) => setScale({ threshold: value })}
+          disabled={!showSpheres}
+          aria-label={`${label} threshold`}
+        />
+        <p className="text-sm text-muted-foreground">
+          {metric === 'entropy' && !entropies
+            ? entropyFailed
+              ? 'The entropy could not be calculated.'
+              : 'Calculating the entropy…'
+            : `${conserved.length} of ${values.size} residues are at or ${metric === 'entropy' ? 'below' : 'above'} the threshold.`}
+        </p>
+        <div className="flex justify-between pt-2 text-sm">
+          <span>Sphere opacity</span>
+          <span className="font-medium">{opacity.toFixed(2)}</span>
+        </div>
+        <Slider
+          value={[opacity]}
+          max={1}
+          step={0.05}
+          onValueChange={([value]) => set({ opacity: value })}
+          disabled={!showSpheres}
+          aria-label="Sphere opacity"
+        />
+      </div>
+
+      <div className="space-y-3 border-t border-border pt-5">
+        <div className="flex items-center justify-between text-sm">
+          <span>{label} color</span>
+          <button
+            type="button"
+            onClick={() => {
+              setSettings(DEFAULTS);
+              setScales(SCALES);
+            }}
+            className="rounded border bg-muted px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
+          >
+            Reset
+          </button>
+        </div>
+        <ColorBar
+          low={low}
+          middle={middle}
+          high={high}
+          from={from}
+          format={format}
+          onChange={({ from: start, ...colors }) => (start === undefined ? set(colors) : setScale({ from: start }))}
+        />
+        {metric === 'entropy' && (
+          <p className="text-sm text-muted-foreground">
+            Shannon entropy of the ortholog alignment at each residue, with gaps counted as a symbol. Low entropy means
+            conserved.
+          </p>
+        )}
+      </div>
+    </StructurePanel>
   );
 }

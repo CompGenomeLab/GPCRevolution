@@ -9,13 +9,22 @@ interface StructureLoaderProps {
   onAlphaFold: () => void;
   onPdb: (id: string) => void;
   onFile: (file: File) => void;
+  /** label of the first button, e.g. "Load GPCRdb model" where AlphaFold DB has no full-length model */
+  modelName?: string;
 }
 
 const BUTTON =
   'rounded-md border border-border bg-card px-4 py-2 font-medium shadow-sm hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50';
 
 /** Fills the area of the structure until one is shown: the AlphaFold model, a PDB entry, or a file of the reader. */
-export default function StructureLoader({ loading, message, onAlphaFold, onPdb, onFile }: StructureLoaderProps) {
+export default function StructureLoader({
+  loading,
+  message,
+  onAlphaFold,
+  onPdb,
+  onFile,
+  modelName = 'Load AlphaFold model',
+}: StructureLoaderProps) {
   const [pdb, setPdb] = useState('');
   const fileRef = useRef<HTMLInputElement | null>(null);
 
@@ -27,7 +36,7 @@ export default function StructureLoader({ loading, message, onAlphaFold, onPdb, 
         <>
           {message && <p className="max-w-md text-destructive">{message}</p>}
           <button type="button" onClick={onAlphaFold} className={BUTTON}>
-            Load AlphaFold model
+            {modelName}
           </button>
           <p className="text-sm text-muted-foreground">or</p>
           <form

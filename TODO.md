@@ -16,6 +16,12 @@ is finished.
     Run DeepTMHMM on our own sequence for the other 39: 28 with a different sequence and 11 without a result (user).
   - 2026-12-17: recounted by exact sequence, with the orthologs: 8,783 sequences of the receptor pages have no result (42 human,
     first in the file). To run (user): `ortholog_pipeline/deeptmhmm/receptor_pages_missing_deeptmhmm.fasta`.
+  - Full-length DeepTMHMM results of the superfamily analysis (user, 2026-12-18):
+    `MS/superfamily_paper/new_pipeline/step2_deeptmhmm/all_families_oriented_Sep24.3line`. Not on this PC (not under the user
+    folder, OneDrive or another drive); outside the repository, read by no code yet. 505,024 records, 448 MB, with the
+    sequences. Labels: M helix inside to outside, W helix outside to inside, I inside, O outside, S signal peptide.
+  - The script of the 2026-12-17 recount was not saved: redo the exact-sequence comparison with this file and keep the script
+    in `ortholog_pipeline/deeptmhmm/` (2026-12-18).
 - [ ] **Structure viewer on the receptor pages and most tools.** AlphaFold model by default; possibly also a PDB entry or
   the user's own file.
   - Fetch structures when requested, do not store them (user). AlphaFold DB and RCSB PDB both allow requests from other
@@ -25,10 +31,31 @@ is finished.
     receptors with the `uniprot_2025_02` column. Map PDB entries and user files by aligning their sequence to ours.
   - Receptor pages done and reviewed 2026-12-17 (`src/components/structure/`): AlphaFold model, PDB entry or own file; colored by
     conservation or entropy; conserved residues as spheres; other chains and ligands; alignment editor; PNG download.
-  - Next (user, 2026-12-17): add the viewer to more places. Later: color by pLDDT.
-  - CELR1 also has no full-length model (found 2026-12-17; its isoform 2 model ends before the helices): add it to the ColabFold run.
-  - No full-length AlphaFold DB model for CELR2, CELR3, AGRG4 and AGRV1: run ColabFold for the first three, from the GAIN
-    domain to the C-terminus, and store those models; AGRV1 uses the AlphaFold DB model of isoform 2 (user, 2026-12-16).
+  - Next (user, 2026-12-17): add the viewer to more places. pLDDT coloring dropped (user, 2026-12-18: unclear what it adds).
+  - Differential Residue Conservation, decided 2026-12-17 (user): one viewer with a toggle between the two receptors, as the
+    snake plot; colored by the four categories only, in the tool's shared color map and with the form's threshold (no gradient,
+    no threshold slider); spheres for the categories the reader checks, all four by default; a PDB entry with chains of both
+    receptors (e.g. GABA-B1/B2) colors both chains by their own residues.
+  - Built 2026-12-17, pushed 2026-12-18 (`ComparisonStructure.tsx`, with the shared
+    `useStructure.ts` and `StructurePanel.tsx`; PNG legend in `src/lib/structure/legend.ts`). 
+  - No full-length AlphaFold DB model for CELR1, CELR2, CELR3, AGRG4 and AGRV1 (found 2026-12-16/17). Decided 2026-12-18 (user):
+    no ColabFold run; use the full-length GPCRdb AlphaFold2-Multistate models, inactive state, stored in
+    `public/structures/gpcrdb/` (GPCRdb gives no cross-origin access and serves ZIPs, so they cannot be fetched on request).
+    Checked: sequences identical to our pages, all seven helices formed, chain continuous. The active models have 19 to 216
+    chain breaks and are not used. GPCRdb warns that the placement of the domains relative to each other can be wrong. AGRV1 has
+    no GPCRdb model: keeps the AlphaFold DB model of isoform 2 (checked 2026-12-18: residues 21-1967 of the isoform are
+    identical to 4360-6306 of the page, so the GAIN domain and all seven helices are covered).
+  - B-factor column of the GPCRdb files (their model pages say so): GPCRdb generic numbers in the Cα atoms, pLDDT in the C
+    atoms. So pLDDT is there after all; mean over the helices of CELR1 is 62 and over its GAIN domain 45. Nothing in the viewer
+    reads the B-factor column, which colors by conservation or entropy.
+  - Loaded in the viewer 2026-12-18 (`gpcrdbModel`/`fetchGpcrdbModel` in `src/lib/structure/sources.ts`): for these four the
+    button reads "Load GPCRdb model" and the credit says the model is retrieved from GPCRdb, with the references below.
+    Not checked at runtime. Still open: GPCRdb's license terms for redistributing the files in `public/`.
+  - References (resolved through Crossref 2026-12-18): GPCRdb models, Pándy-Szekeres G. et al. "GPCRdb in 2023: state-specific
+    structure models using AlphaFold2 and new ligand resources", Nucleic Acids Research 51(D1):D395-D402, doi
+    10.1093/nar/gkac1013; method, Heo L. and Feig M. "Multi-state modeling of G-protein coupled receptors at experimental
+    accuracy", Proteins 90(11):1873-1885, doi 10.1002/prot.26382. Consider citing both on the Cite Us page.
+  - The ColabFold FASTA made before this decision (`ortholog_pipeline/colabfold/celsr_gain_to_cterm.fasta`) is not needed.
   - Use Mol* instead of a viewer of our own (user, 2026-12-16); the old unpublished viewer was removed. Used later for
     "Structure viewer of the shared motifs" (*Postponed*).
 - [ ] **Conservation and entropy plots in Multi-Receptor Comparison,** as in the GPCR divergence manuscript.
@@ -43,6 +70,12 @@ is finished.
   - Class C button: the 15 receptors of the paper by default, with a short explanation on the page (user).
   - Neutral default for the family-wide conservation threshold. No entropy thresholds, since the heatmap colors show the
     entropy; possibly let the user move the midpoint of the colors (user).
+
+- [ ] **One sans-serif and one monospace font across the site (user, 2026-12-18).** Open Sans is stored in the repository
+  since 2026-12-18 (`src/app/fonts/`; a Google Fonts fetch once failed a deploy). Still to do: `--font-mono` points at an
+  undefined Geist variable, so `font-mono` text shows in Open Sans; four different monospace lists and Arial, system-ui and
+  "Open Sans" by name in canvas and SVG text (CombinedTreeAlignment, MSAVisualization_CO, AlignmentEditor, the topology
+  and family-assignment viewers). Define both once and use them everywhere.
 
 ### Superfamily paper (GPCR superfamily manuscript)
 
@@ -114,6 +147,17 @@ items follow.
   Test cases for the "recover the GPCRs the filters removed wrongly" item and the GPCR check tool. Also some unreviewed
   olfactory entries (e.g. A0A126GWB0, A0A2R8YEG4) may not be in the 2025_02 reference proteome.
 
+- [ ] **Divergent orthologs found automatically, learned from the manual curation (user, 2026-12-18).** "Highlight Divergent
+  Orthologs" on the receptor pages reads `public/manual_curation.json` (made with `/database-curation`): 838 of 846 receptors
+  curated, 6,419 sequences flagged in 681 of them. Criteria in the FAQ: missing helices, regions of extreme or unexpected
+  divergence, termini mostly ignored. Goal: an algorithm that reproduces these choices, then proposes flags for the 8 receptors
+  not curated (VN1R1 to VN1R5 and one each in Class A, Olfactory and Taste-2) and the sequences missed in the curated ones.
+  - Plan: per sequence, measures against the human sequence of the page outside the termini (gaps per helix from the GPCRdb
+    numbers, identity per helix and loop, the worst window, insertions); fit them to the manual flags and check on receptors
+    left out of the fit, so the agreement with the curation is known before it is used.
+  - Proposals are listed for the user to accept or reject (e.g. in `/database-curation`), never written into
+    `manual_curation.json` automatically.
+
 - [ ] **Publish the ortholog pipeline of the receptors added on 2026-12-16 (user, 2026-12-16).** Put the code and the
   intermediate files (MMseqs2 hits, alignments, trees) in a public place and link them from the FAQ. They are in the
   git-ignored `ortholog_pipeline/` for now.
@@ -167,6 +211,11 @@ Planned for later, after the work they depend on.
 
 - [ ] **Structure viewer of the shared motifs** (Fig. 5). Goes on the superfamily motifs page (Superfamily Logo Comparison)
   once the Mol* structure viewer (*Next to implement*) is there, and uses the same viewer (user, 2026-12-16).
+  - Use the superimposed structures of the submitted manuscript, with its three lineage colors, to show the structural alignment and
+    its variation (user, 2026-12-17). Data made 2026-12-17 with `scripts/build_motif_structures.py`: 23 structures and the motif
+    positions of the figure, in `public/superfamily-structures/`. Next: the viewer on the page.
+  - Readers' own structures are not added here, but in the GPCR check tool above, which compares them with these structures and
+    motifs to annotate GPCRs (user, 2026-12-17).
 
 ## Done
 

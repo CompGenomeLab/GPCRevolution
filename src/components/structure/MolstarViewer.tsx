@@ -13,6 +13,7 @@ import 'molstar/build/viewer/molstar.css';
 import './molstar-dark.css';
 import './molstar-overrides.css';
 import { setPngResolution } from '@/lib/png';
+import { addLegend, type ImageLegend } from '@/lib/structure/legend';
 import type { Chain } from '@/lib/structure/compare';
 import type { LoadedStructure } from '@/lib/structure/sources';
 import { openStructure, type ViewerStyle } from './show-structure';
@@ -38,14 +39,15 @@ interface MolstarViewerProps {
   onDownloadReady?: (download: DownloadImage | null) => void;
 }
 
-export type DownloadImage = (filename: string) => Promise<void>;
+/** Saves the current view; a legend, if given, is drawn below it. */
+export type DownloadImage = (filename: string, legend?: ImageLegend) => Promise<void>;
 
 /** Downloaded images are for print: 600 dpi at the width of a full-page figure (180 mm), so 4252 pixels. */
 const IMAGE_DPI = 600;
 const IMAGE_SIZE = Math.round((180 / 25.4) * IMAGE_DPI);
 
 /** Save the view as a PNG: same angle, zoom and colors as on the screen, at print resolution and without background. */
-async function downloadImage(plugin: PluginUIContext, filename: string) {
+async function downloadImage(plugin: PluginUIContext, filename: string, legend?: ImageLegend) {
   const screenshot = plugin.helpers.viewportScreenshot;
   const webgl = plugin.canvas3d?.webgl;
   const width = webgl?.gl.drawingBufferWidth;
@@ -68,7 +70,8 @@ async function downloadImage(plugin: PluginUIContext, filename: string) {
   });
   screenshot.resetCrop();
   try {
-    const image = await fetch(await screenshot.getImageDataUri());
+    const view = await screenshot.getImageDataUri();
+    const image = await fetch(legend ? await addLegend(view, legend) : view);
     const png = setPngResolution(new Uint8Array(await image.arrayBuffer()), IMAGE_DPI);
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
@@ -89,7 +92,7 @@ function matchBackground(plugin: PluginUIContext, element: HTMLElement) {
 }
 
 /**
- * A Mol* viewer of one structure, colored by a value per residue. It fills its parent.
+ * A Mol* viewer of one structure, colored residue by residue. It fills its parent.
  * Mol* is large: load this component only when a structure is requested.
  */
 export default function MolstarViewer({ structure, onRead, style, tooltip, onDownloadReady }: MolstarViewerProps) {
@@ -161,7 +164,7 @@ export default function MolstarViewer({ structure, onRead, style, tooltip, onDow
           while (!cancelled && styleRef.current && drawn !== styleRef.current) {
             const next: ViewerStyle = styleRef.current;
             await draw(next);
-            const moved = drawn?.chain !== next.chain;
+            const moved = drawn?.receptors[0]?.chain !== next.receptors[0]?.chain;
             drawn = next;
             if (moved && !cancelled) {
               plugin?.managers.camera.reset(undefined, 0);
@@ -202,7 +205,7 @@ export default function MolstarViewer({ structure, onRead, style, tooltip, onDow
   useEffect(() => {
     const plugin = pluginRef.current;
     if (status !== 'ready' || !plugin) return;
-    onDownloadReady?.(filename => downloadImage(plugin, filename));
+    onDownloadReady?.((filename, legend) => downloadImage(plugin, filename, legend));
     return () => onDownloadReady?.(null);
   }, [status, onDownloadReady]);
 
