@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Open_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import { ThemeProvider } from 'next-themes';
 import { Suspense } from 'react';
 import './globals.css';
@@ -7,9 +7,13 @@ import { TheHeader } from '@/components/TheHeader';
 import { Toaster } from '@/components/ui/sonner';
 import { Analytics } from '@/components/Analytics';
 
-const openSans = Open_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
+// Open Sans is stored in the repository (src/app/fonts, SIL Open Font License) rather than fetched from Google Fonts,
+// so the build does not depend on Google: a bad answer from Google Fonts once made a deploy fail.
+const openSans = localFont({
+  src: './fonts/OpenSans-latin-wght.woff2',
+  weight: '300 800',
+  display: 'swap',
+  variable: '--font-open-sans',
 });
 
 export const metadata: Metadata = {
@@ -25,7 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${openSans.className} bg-background text-foreground flex flex-col min-h-screen relative`}
+        className={`${openSans.className} ${openSans.variable} bg-background text-foreground flex flex-col min-h-screen relative`}
       >
         <ThemeProvider
           attribute="class"
