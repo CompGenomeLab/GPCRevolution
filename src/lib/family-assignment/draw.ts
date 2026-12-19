@@ -256,7 +256,11 @@ export class FamilyFigure {
       const x = this.humanX(m[0], w);
       if (m[2] >= GUIDE_PRIORITY) {
         const prev = out[out.length - 1];
-        if (prev && x - lastX < HUMAN_MIN_GAP && prev[2] < GUIDE_PRIORITY) out.pop();
+        if (prev && x - lastX < HUMAN_MIN_GAP) {
+          // two guides this close would print over each other: the first one keeps the label
+          if (prev[2] >= GUIDE_PRIORITY) return;
+          out.pop();
+        }
         out.push(m); lastX = x; return;
       }
       if (x - lastX >= HUMAN_MIN_GAP) { out.push(m); lastX = x; return; }
@@ -287,7 +291,9 @@ export class FamilyFigure {
     ctx.textAlign = 'left';
     const foot = tickTop - 4;
     labelled.forEach(m => {
-      const x = Math.round(this.humanX(m[0], w)) + 0.5;
+      // the label is rotated, so it spans half the font size on each side of its tick: keep it inside the track
+      const half = Math.ceil(HUMAN_FONT_PX / 2) + 1;
+      const x = Math.min(w - half, Math.max(half, Math.round(this.humanX(m[0], w)) + 0.5));
       ctx.save();
       ctx.translate(x, foot);
       ctx.rotate(-Math.PI / 2);
@@ -474,7 +480,7 @@ export class FamilyFigure {
     const upper = !this.data.score ? [msa] : (this.opts.swapped ? [metrics, msa] : [msa, metrics]);
     const top: TrackDef[] = [];
     if (this.opts.showHuman && this.humanAll().length) {
-      top.push({ label: [this.data.human_track_label || 'Human'], labelSize: 22,
+      top.push({ label: (this.data.human_track_label || 'Human').split('\n'), labelSize: 22,
                  height: HUMAN_HEIGHT, draw: this.drawHuman });
     }
     if (this.crossHeight) {

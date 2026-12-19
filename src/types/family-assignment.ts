@@ -63,6 +63,7 @@ export interface FamilyBundle {
   human_sets?: Partial<Record<StageKey, Marker[]>>;
   human_noun?: string;
   human_group_title?: string;
+  /** title of the marker track; a line break (\n) splits it into rows */
   human_track_label?: string;
   complete_set?: { file: string; n: number };
 }

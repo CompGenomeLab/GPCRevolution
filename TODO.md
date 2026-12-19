@@ -118,6 +118,12 @@ items follow.
 - [ ] **Family-assignment page:** mark more named reference sequences (known annotations that guided the
   extraction) besides the human ones, so the separation of the clades is easier to see. The builder takes
   them as guide accessions (`GUIDE_MARKERS` in `build_family_assignment_data.py`).
+  - 2026-12-19: guide sequences added with `scripts/add_guide_markers.py` (reads the trees from the Zenodo archive; the builder is
+    not on this PC, so its `GUIDE_MARKERS` needs the same list): ten on every tree that holds them (STE2_YEAST, STE3_YEAST,
+    PRA1_MYCMD, CAR1_DICDI, GCR1_ARATH, FSLB_DICDI, MTH_DROME, ODR10_CAEEL, V2R26_MOUSE, RGS1_ARATH) and page-only ones for the
+    subfamilies of Nematode (one per C. elegans chemoreceptor class), FSL (dictyostelid and fungal parts) and Vomeronasal 2
+    (sequences named V2R only). The marker track is "Guide Sequences" on every family. Agent proposals per search, with final
+    families: `ortholog_pipeline/family_assignment_markers/`.
 - [ ] **Family-assignment page, decision:** Class A and Class C still count the nested families (GPR1 and
   Vomeronasal 1, Vomeronasal 2) inside their clade until "Overlaps resolved", so their counts differ from
   Table S1 at the first three steps. Decide whether to remove them at clade extraction, as in the Methods.
