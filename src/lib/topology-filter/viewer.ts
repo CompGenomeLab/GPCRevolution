@@ -10,6 +10,7 @@
  * so it equals the score the filter used.
  */
 import type { TopologyPayload } from '@/types/topology-filter';
+import { monoFont, sansFont } from '@/lib/fonts';
 
 export const CUTOFF = 0.8;
 export type SortMode = 'score_desc' | 'score' | 'file' | 'coverage';
@@ -299,7 +300,7 @@ export class TopologyMap {
       ctx.stroke();
       if (pxCol >= 11 && pxRow >= 11) {
         const size = Math.min(pxCol, pxRow) * 0.62;
-        ctx.font = `600 ${size.toFixed(1)}px ui-monospace, "Cascadia Mono", Menlo, monospace`;
+        ctx.font = `600 ${size.toFixed(1)}px ${monoFont()}`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = rgbCss(hexRgb(this.pal.text), 0.92);
         for (let r = firstR; r < lastR; r++) {
@@ -353,7 +354,7 @@ export class TopologyMap {
     ctx.beginPath(); ctx.moveTo(0.5, 0); ctx.lineTo(0.5, VIEW_HEIGHT); ctx.stroke();
     const first = Math.max(0, Math.floor(v.y)), last = Math.min(n, Math.ceil(v.y + v.h));
     const labelled = pxPerRow >= 9;
-    ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = `11px ${sansFont()}`;
     ctx.textBaseline = 'middle';
     ctx.strokeStyle = this.pal.hist; ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -475,7 +476,7 @@ export class TopologyMap {
     const segs = this.consensusSegments();
     if (!segs.length) return;
     ctx.save();
-    ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = `600 10px ${sansFont()}`;
     ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
     for (const [a, b, name] of segs) {
       if (!name || b <= first || a >= last) continue;
@@ -508,7 +509,7 @@ export class TopologyMap {
       ctx.roundRect(i * bw + 1, h - 18 - bh, Math.max(1, bw - 2), bh, [r, r, 0, 0]);
       ctx.fill();
     }
-    ctx.fillStyle = this.pal.muted; ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = this.pal.muted; ctx.font = `11px ${sansFont()}`;
     ctx.fillText('0', 2, h - 4);
     ctx.textAlign = 'center'; ctx.fillText('topology score (mean helix Jaccard)', w / 2, h - 4);
     ctx.textAlign = 'right'; ctx.fillText(fmtScore(1), w - 2, h - 4);

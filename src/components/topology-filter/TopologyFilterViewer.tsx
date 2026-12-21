@@ -11,6 +11,7 @@ import {
   CUTOFF, STATE_NAMES, TopologyMap, palette, VIEW_HEIGHT, decodePayload, fmtInt, fmtScore, pct,
   type RowView, type SortMode,
 } from '@/lib/topology-filter/viewer';
+import { loadFonts } from '@/lib/fonts';
 import type { TopologyFamilyEntry, TopologyIndex } from '@/types/topology-filter';
 
 const DATA_DIR = '/topology-filter';
@@ -112,7 +113,7 @@ export function TopologyFilterViewer() {
     fetch(DATA_DIR + '/' + current.family + '.json.gz')
       .then(r => { if (!r.ok) throw new Error(current.family + ' ' + r.status); return r.arrayBuffer(); })
       .then(decodePayload)
-      .then(d => { if (!cancelled) setMap(new TopologyMap(d)); })
+      .then(async d => { await loadFonts(); if (!cancelled) setMap(new TopologyMap(d)); })
       .catch(e => { if (!cancelled) setError(String(e)); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };

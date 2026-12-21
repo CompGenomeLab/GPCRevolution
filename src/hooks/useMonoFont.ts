@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
-
-// Used until Source Code Pro has loaded, and by a downloaded SVG on a computer that does not have it.
-const FALLBACK_FONTS =
-  "'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
+import { MONO_FALLBACKS, monoFont } from '@/lib/fonts';
 
 /**
  * The site's monospace font as a font-family list, for drawings that measure their letters on a canvas (a canvas cannot
@@ -10,17 +7,14 @@ const FALLBACK_FONTS =
  * on it are made again with the right letters.
  */
 export default function useMonoFont(): string {
-  const [fontFamily, setFontFamily] = useState(FALLBACK_FONTS);
+  const [fontFamily, setFontFamily] = useState(MONO_FALLBACKS);
 
   useEffect(() => {
-    // next/font gives the font its own name, stored in this variable (see src/app/layout.tsx).
-    const name = getComputedStyle(document.documentElement).getPropertyValue('--font-source-code-pro').trim();
-    if (!name) return;
     let cancelled = false;
     document.fonts
-      .load(`bold 14px ${name}`)
+      .load(`bold 14px ${monoFont()}`)
       .then(() => {
-        if (!cancelled) setFontFamily(`${name}, ${FALLBACK_FONTS}`);
+        if (!cancelled) setFontFamily(monoFont());
       })
       .catch(() => {
         // The fallback fonts stay.

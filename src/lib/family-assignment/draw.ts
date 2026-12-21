@@ -5,6 +5,7 @@
  * the tree, with the extracted clade tinted across every track. Ported from the standalone
  * clade-extraction figure of the analysis; the drawing is unchanged.
  */
+import { sansFont } from '@/lib/fonts';
 import type { CrossBlock, FamilyBundle, HighlightSet, Marker, StageKey } from '@/types/family-assignment';
 
 export interface FigureOptions {
@@ -29,12 +30,11 @@ const DARK = {
 
 type RGB = [number, number, number];
 
-const FONT = '"Open Sans", "Segoe UI", Helvetica, Arial, sans-serif';
 const CROSS_STOPS = ['#9e0142', '#d53e4f', '#f46d43', '#e39a2c', '#b09407',
                      '#6fa543', '#2f9e8f', '#3288bd', '#5e4fa2'];
 const CROSS_PAD = 4;
 const CROSS_ROW_H = 20;
-const CROSS_NAME_FONT = '600 15px ' + FONT;
+const CROSS_NAME_PX = 15;
 const CROSS_BLOCK_H = 11;
 const GUTTER_MIN = 95;
 const GUTTER_MAX = 260;
@@ -119,7 +119,7 @@ export class FamilyFigure {
       this.gutterWidth = GUTTER_MIN;
     } else {
       const ctx = document.createElement('canvas').getContext('2d')!;
-      ctx.font = CROSS_NAME_FONT;
+      ctx.font = '600 ' + CROSS_NAME_PX + 'px ' + sansFont();
       const widest = this.crossFamilies.reduce((m, g) => Math.max(m, ctx.measureText(disp(g)).width), 0);
       this.gutterWidth = Math.min(GUTTER_MAX, Math.max(GUTTER_MIN, Math.ceil(widest) + 22));
     }
@@ -198,7 +198,7 @@ export class FamilyFigure {
     this.crossFamilies.forEach((gene, i) => {
       const row = document.createElement('div');
       Object.assign(row.style, {
-        height: CROSS_ROW_H + 'px', fontSize: '15px', fontWeight: '600', textAlign: 'right',
+        height: CROSS_ROW_H + 'px', fontSize: CROSS_NAME_PX + 'px', fontWeight: '600', textAlign: 'right',
         padding: '0 10px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
         whiteSpace: 'nowrap', overflow: 'hidden',
         color: present[gene] ? css(this.crossInk[i]) : this.T.absent,
@@ -286,7 +286,7 @@ export class FamilyFigure {
     });
     ctx.stroke();
     const labelled = this.selectHumanLabels(w);
-    ctx.font = '600 ' + HUMAN_FONT_PX + 'px ' + FONT;
+    ctx.font = '600 ' + HUMAN_FONT_PX + 'px ' + sansFont();
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     const foot = tickTop - 4;
@@ -364,7 +364,7 @@ export class FamilyFigure {
     const padY = 10;
     const right = w - 16;
     ctx.save();
-    ctx.font = '600 ' + fontPx + 'px ' + FONT;
+    ctx.font = '600 ' + fontPx + 'px ' + sansFont();
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'right';
     let maxWidth = 0;
@@ -536,8 +536,8 @@ export class FamilyFigure {
     });
   }
 
-  /** SVG with every track redrawn at a fixed pixel density and the labels as text. */
-  toSvg(labelCol: HTMLElement, canvasCol: HTMLElement): string | null {
+  /** SVG with every track redrawn at a fixed pixel density and the labels as text; `fontCss` holds the font of the labels. */
+  toSvg(labelCol: HTMLElement, canvasCol: HTMLElement, fontCss: string): string | null {
     const live = Array.from(canvasCol.querySelectorAll('canvas'));
     const labelDivs = Array.from(labelCol.querySelectorAll<HTMLElement>('.vlabel, .hlabel'));
     if (!live.length) return null;
@@ -560,7 +560,7 @@ export class FamilyFigure {
 
     const metrics = document.createElement('canvas').getContext('2d')!;
     const centerOffset = (size: number, weight: number) => {
-      metrics.font = weight + ' ' + size + 'px ' + FONT;
+      metrics.font = weight + ' ' + size + 'px ' + sansFont();
       const m = metrics.measureText('Hg');
       return (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
     };
@@ -570,7 +570,7 @@ export class FamilyFigure {
                   transform?: string }, s: string) =>
       '<text x="' + x + '" y="' + (yc + centerOffset(size, o.weight)) + '"' +
       (o.transform ? ' transform="' + o.transform + '"' : '') + ' text-anchor="' + o.anchor +
-      '" font-family=\'' + FONT + '\' font-size="' + size + '" font-weight="' + o.weight +
+      '" font-size="' + size + '" font-weight="' + o.weight +
       '" fill="' + o.fill + '">' + esc(s) + '</text>\n';
 
     let y = 0;
@@ -585,7 +585,7 @@ export class FamilyFigure {
         const base = div.getBoundingClientRect();
         Array.from(div.querySelectorAll<HTMLElement>('.crossname')).forEach(row => {
           const r = row.getBoundingClientRect();
-          labels += text(labelColWidth - 10, y + (r.top - base.top) + r.height / 2, 15,
+          labels += text(labelColWidth - 10, y + (r.top - base.top) + r.height / 2, CROSS_NAME_PX,
             { anchor: 'end', weight: 600, fill: getComputedStyle(row).color }, row.dataset.crossName || '');
         });
       } else if (div) {
@@ -604,7 +604,8 @@ export class FamilyFigure {
       y += e.cssH;
     });
     return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="' +
-      panelWidth + '" height="' + totalHeight + '" viewBox="0 0 ' + panelWidth + ' ' + totalHeight + '">\n' +
+      panelWidth + '" height="' + totalHeight + '" viewBox="0 0 ' + panelWidth + ' ' + totalHeight + '" font-family="' + esc(sansFont()) + '">\n' +
+      '<style>' + esc(fontCss) + '</style>\n' +
       '<rect x="0" y="0" width="' + panelWidth + '" height="' + totalHeight + '" fill="#ffffff"/>\n' +
       images + labels + '</svg>';
   }

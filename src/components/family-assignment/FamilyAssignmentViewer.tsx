@@ -9,6 +9,8 @@ import {
   Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
 import { saveFile } from '@/lib/download';
+import { loadFonts, sansFont } from '@/lib/fonts';
+import { createEmbeddedFontCss } from '@/lib/svg-fonts';
 import { FamilyFigure, STAGES, fmt } from '@/lib/family-assignment/draw';
 import type { FamilyBundle, FamilyIndexEntry, StageKey } from '@/types/family-assignment';
 
@@ -76,7 +78,8 @@ export function FamilyAssignmentViewer() {
     setError(null);
     fetch(DATA_DIR + '/' + current.gene + '.json')
       .then(r => { if (!r.ok) throw new Error(current.gene + ' ' + r.status); return r.json(); })
-      .then((d: FamilyBundle) => {
+      .then(async (d: FamilyBundle) => {
+        await loadFonts();
         if (cancelled) return;
         setData(d);
         // Keep the selected step where this family has it; the controls have only the clade.
@@ -134,9 +137,11 @@ export function FamilyAssignmentViewer() {
     return () => window.removeEventListener('keydown', onKey);
   }, [goTo, currentIdx]);
 
-  const downloadSvg = () => {
+  const downloadSvg = async () => {
     if (!figure || !labelRef.current || !canvasRef.current || !data) return;
-    const svg = figure.toSvg(labelRef.current, canvasRef.current);
+    const fontCss = await createEmbeddedFontCss(sansFont(), new Set([600]));
+    if (!labelRef.current || !canvasRef.current) return;
+    const svg = figure.toSvg(labelRef.current, canvasRef.current, fontCss);
     if (!svg) return;
     saveFile('family_assignment_' + displayOf(data.gene).replace(/\s+/g, '_') + '.svg', svg, 'image/svg+xml');
   };
