@@ -95,9 +95,10 @@ New pages get a kebab-case address that describes them, an entry in this table, 
 - **Fonts.** Open Sans is the site font, stored in the repository (`src/app/fonts/`), never fetched from Google at build
   time. Source Code Pro, stored the same way, is the monospace font (`font-mono`, `<code>`, `<pre>`): use it for
   sequence alignments and for citation or code text, not for tables, which stay in Open Sans (numbers, accessions and
-  residue columns too). The alignment views still name their own monospace fonts and are being moved to it.
-  Deliberate exceptions: the Superfamily Trees figures and the receptor page's tree + alignment view use Arial (the
-  trees match Figure 3 of the superfamily manuscript, and both views measure text to lay out labels); the sequence logos
+  residue columns too). Drawings that measure letters on a canvas get it from `src/hooks/useMonoFont.ts`, and a
+  downloaded SVG stores its font with `src/lib/svg-fonts.ts`. The topology viewer still names its own monospace fonts.
+  Deliberate exceptions: the Superfamily Trees figures and the labels of the receptor page's tree + alignment view use
+  Arial (the trees match Figure 3 of the superfamily manuscript, and both views measure text to lay out labels); the sequence logos
   draw letters from the glyph files in `public/tight_caps/`, with Helvetica only as a fallback. Change fonts one
   visualization at a time and check the screen and the download.
 - **Tooltips, info hints and downloads.** Use the existing components and helpers (`ControlHint` for the (i) hints,

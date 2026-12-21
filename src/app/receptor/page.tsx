@@ -10,6 +10,7 @@ import RootContainer from '@/components/RootContainer';
 
 import receptors from '../../../public/receptors.json';
 import { receptorFamily } from '@/lib/receptor-family';
+import { createEmbeddedFontCss } from '@/lib/svg-fonts';
 
 const ConservationChart = lazy(() => import('@/components/ConservationChart'));
 const SnakePlot   = lazy(() => import('@/components/SnakePlot'));
@@ -371,7 +372,7 @@ function CombinedSection({ receptor, onLoaded }: { receptor: Receptor; onLoaded:
   const parsedSequences = useMemo(() => parseFasta(alignmentFasta), [alignmentFasta]);
   const maskedSet = useMemo(() => new Set(curatedMaskedHeaders), [curatedMaskedHeaders]);
 
-  const downloadCombinedSVG = () => {
+  const downloadCombinedSVG = async () => {
     const host = combinedVizRef.current;
     if (!host) {
       toast.error('Unable to find the visualization container.');
@@ -469,6 +470,8 @@ function CombinedSection({ receptor, onLoaded }: { receptor: Receptor; onLoaded:
         const cs = window.getComputedStyle(srcNodes[i] as Element);
         const dstEl = dstNodes[i] as Element;
         for (const p of propsToInline) {
+          // A letter (tspan) takes the font of its row; repeating it for every letter adds many MB to the file.
+          if (p === 'font-family' && dstEl.tagName === 'tspan') continue;
           const v = cs.getPropertyValue(p);
           if (v && v.trim()) dstEl.setAttribute(p, v.trim());
         }
@@ -489,6 +492,19 @@ function CombinedSection({ receptor, onLoaded }: { receptor: Receptor; onLoaded:
     if (alignmentSvg) appendPositionedClone(alignmentSvg, treeSize.w, 0);
     // Header should overlay the alignment at the top (if present)
     if (headerSvg && headerSize.h > 0) appendPositionedClone(headerSvg, treeSize.w, 0);
+
+    // Store the font of the alignment letters in the file
+    const sequenceRow = alignmentSvg?.querySelector('text');
+    if (sequenceRow) {
+      const { fontFamily, fontWeight } = window.getComputedStyle(sequenceRow);
+      const fontCss = await createEmbeddedFontCss(fontFamily, new Set([Number(fontWeight) || 400]));
+      if (fontCss) {
+        const style = document.createElementNS(SVG_NS, 'style');
+        style.setAttribute('type', 'text/css');
+        style.textContent = fontCss;
+        out.insertBefore(style, out.firstChild);
+      }
+    }
 
     const svgString = new XMLSerializer().serializeToString(out);
     const svgWithDeclaration = `<?xml version="1.0" encoding="UTF-8"?>\n${svgString}`;

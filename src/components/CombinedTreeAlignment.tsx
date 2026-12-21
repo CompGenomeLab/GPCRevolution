@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import useCleanedSequences from '@/hooks/useCleanedSequence';
+import useMonoFont from '@/hooks/useMonoFont';
 
 type NewickNode = {
   name?: string;
@@ -394,6 +395,8 @@ export function CombinedTreeAlignment({
 
   // Zoom/Pan disabled by request
 
+  const monoFont = useMonoFont();
+
   // Calculate actual text width using canvas measurement for precision
   const alignmentContentWidth = useMemo(() => {
     // Only calculate width if we have actual sequences to avoid showing placeholder width
@@ -403,14 +406,13 @@ export function CombinedTreeAlignment({
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) return sampleText.length * fontSize * (0.6 + LETTER_SPACING_EM); // fallback adjusted for letter spacing
-    const monoFont = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
     ctx.font = `bold ${fontSize}px ${monoFont}`;
     const baseCharWidth = ctx.measureText('M').width;
     const charWidthWithSpacing = baseCharWidth + fontSize * LETTER_SPACING_EM;
     // Calculate width as: (n-1) * charWidthWithSpacing + baseCharWidth
     // This accounts for letter spacing between characters but not after the last one
     return sampleText.length > 0 ? (sampleText.length - 1) * charWidthWithSpacing + baseCharWidth : 0;
-  }, [cleanedSequences, fontSize]);
+  }, [cleanedSequences, fontSize, monoFont]);
 
   // Number of columns (characters) to render in the alignment/header
   const numColumns = useMemo(() => {
@@ -423,7 +425,6 @@ export function CombinedTreeAlignment({
     if (cleanedSequences.length === 0) return 0;
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
-    const monoFont = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
     const fallbackCharWidth = fontSize * 0.62;
     if (ctx) ctx.font = `bold ${fontSize}px ${monoFont}`;
     let maxLabelWidth = 0;
@@ -435,7 +436,7 @@ export function CombinedTreeAlignment({
     const verticalPadding = Math.ceil(fontSize * 0.5); // space above/below
     // Minimum height guard for readability and to avoid clipping after rotation
     return Math.max(40, Math.ceil(maxLabelWidth) + verticalPadding);
-  }, [cleanedSequences.length, gpcrdbNumbers, fontSize, numColumns]);
+  }, [cleanedSequences.length, gpcrdbNumbers, fontSize, numColumns, monoFont]);
 
   // container measured, but SVG uses its intrinsic content size with overflow scrolling
 
@@ -506,12 +507,11 @@ export function CombinedTreeAlignment({
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) return fontSize * (0.6 + LETTER_SPACING_EM);
-    const monoFont = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
     ctx.font = `bold ${fontSize}px ${monoFont}`;
     const baseWidth = ctx.measureText('M').width;
     // Add half-letter-spacing on both sides so column centers align with character centers
     return baseWidth + fontSize * LETTER_SPACING_EM;
-  }, [fontSize]);
+  }, [fontSize, monoFont]);
 
   // Colors: responsive to dark mode - use CSS variables to match other components
   const backgroundColor = useMemo(() => {
@@ -708,6 +708,7 @@ export function CombinedTreeAlignment({
                 guideColor={leafGuideColor}
                 textColor={textColor}
                 fontSize={fontSize}
+                monoFont={monoFont}
                 charWidth={columnCharWidth}
                 sequences={cleanedSequences}
                 fallbackText={alignmentText}
@@ -1016,6 +1017,7 @@ function AlignmentOnly({
   leaves,
   textColor,
   fontSize,
+  monoFont,
   charWidth,
   sequences,
   fallbackText,
@@ -1028,13 +1030,13 @@ function AlignmentOnly({
   guideColor: string;
   textColor: string;
   fontSize: number;
+  monoFont: string;
   charWidth: number;
   sequences: { header: string; sequence: string }[];
   fallbackText: string;
   isDarkMode: boolean;
   topPadding?: number;
 }) {
-  const monoFont = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
   const rows: React.ReactNode[] = [];
 
   // Function to match leaf name to sequence
