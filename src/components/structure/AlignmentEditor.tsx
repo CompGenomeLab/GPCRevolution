@@ -14,8 +14,6 @@ interface AlignmentEditorProps {
   structureName: string;
 }
 
-// to be replaced by the theme's font-mono (Source Code Pro)
-const MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
 const ROW = 80;
 /** Longer stretches that only one of the two sequences has are written out when the reader asks for them. */
 const LONGEST_GAP = 2 * ROW;
@@ -286,8 +284,8 @@ export default function AlignmentEditor({ human, chain, match, automatic, onChan
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerCancel}
             onKeyDown={onKeyDown}
-            className="max-h-96 select-none space-y-4 overflow-auto rounded-md p-1 text-sm leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-            style={{ fontFamily: MONO, fontVariantLigatures: 'none' }}
+            className="max-h-96 select-none space-y-4 overflow-auto rounded-md p-1 font-mono text-sm leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            style={{ fontVariantLigatures: 'none' }}
           >
             {parts.map((part, i) =>
               'skipped' in part ? (
