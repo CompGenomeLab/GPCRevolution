@@ -6,6 +6,9 @@ import * as d3 from 'd3';
 import type { ConservationData, ResidueMapping } from '@/types/comparison';
 import { aminoAcidGroups } from '@/lib/amino-acid-colors';
 import useIsDark from '@/hooks/useIsDark';
+import { saveAxisAndChart } from '@/lib/download';
+import { parseFasta } from '@/lib/fasta';
+import { conservationByResidue } from '@/lib/conservation';
 import { REGION_COLORS } from '@/lib/figure-colors';
 
 
@@ -225,38 +228,6 @@ const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({
     return cleaned;
   }, [alignmentData]);
 
-  // Function to parse FASTA content
-  const parseFasta = useCallback((fastaText: string): { header: string; sequence: string }[] => {
-    const lines = fastaText.split('\n').filter(line => line.trim());
-    const sequences: { header: string; sequence: string }[] = [];
-    let currentHeader = '';
-    let currentSequence = '';
-
-    for (const line of lines) {
-      if (line.startsWith('>')) {
-        if (currentHeader && currentSequence) {
-          sequences.push({
-            header: currentHeader.substring(1),
-            sequence: currentSequence
-          });
-        }
-        currentHeader = line;
-        currentSequence = '';
-      } else {
-        currentSequence += line.trim();
-      }
-    }
-
-    if (currentHeader && currentSequence) {
-      sequences.push({
-        header: currentHeader.substring(1),
-        sequence: currentSequence
-      });
-    }
-
-    return sequences;
-  }, []);
-
   // Function to calculate position logo data
   const calculatePositionLogoData = useCallback((position: number, sequences: string[]): {
     informationContent: number;
@@ -322,29 +293,6 @@ const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({
     return { informationContent, letterHeights, residueCounts, totalSequences: totalSequencesInAlignment };
   }, []);
 
-  // Function to parse conservation data
-  const parseConservationData = useCallback((conservationText: string): Record<string, ConservationData> => {
-    const data: Record<string, ConservationData> = {};
-    
-    conservationText.split('\n').forEach(line => {
-      const parts = line.split('\t');
-      if (parts[0] && parts[0].trim().toLowerCase() === 'residue_number') return;
-
-      if (parts.length >= 6) {
-        const resNum = parts[0].trim();
-        data[resNum] = {
-          conservation: parseFloat(parts[1].trim()),
-          conservedAA: parts[2].trim(),
-          aa: parts[3].trim(),
-          region: parts[4].trim(),
-          gpcrdb: parts[5].trim(),
-        };
-      }
-    });
-
-    return data;
-  }, []);
-
   // Load alignments and conservation data
   useEffect(() => {
     if (!receptorNames.length) return;
@@ -391,7 +339,7 @@ const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({
           }
           
           const conservationText = await response.text();
-          const data = parseConservationData(conservationText);
+          const data = conservationByResidue(conservationText);
           return { receptorName, data };
         } catch (error) {
           console.error(`Error loading conservation for ${receptorName}:`, error);
@@ -412,7 +360,7 @@ const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({
 
     loadAlignments();
     loadConservation();
-  }, [receptorNames, parseFasta, parseConservationData]);
+  }, [receptorNames]);
 
     // Convert alignment data to logo data for each receptor
   const processReceptorData = useCallback((): ReceptorLogoData[] => {
@@ -487,82 +435,8 @@ const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({
   }, [resultData, receptorNames, cleanedAlignmentData, conservationData, referenceReceptor, isLoadingAlignments, isLoadingConservation, calculatePositionLogoData]);
 
   // Download SVG function
-  const downloadSVG = () => {
-    const yAxisContainer = yAxisContainerRef.current;
-    const chartContainer = chartContainerRef.current;
-    
-    if (!yAxisContainer || !chartContainer) {
-      console.error('Chart containers not found');
-      return;
-    }
-
-    const yAxisSvg = yAxisContainer.querySelector('svg');
-    const chartSvg = chartContainer.querySelector('svg');
-    
-    if (!yAxisSvg || !chartSvg) {
-      console.error('SVG elements not found');
-      return;
-    }
-
-    // Get dimensions
-    const yAxisWidth = parseInt(yAxisSvg.getAttribute('width') || '80');
-    const chartWidth = parseInt(chartSvg.getAttribute('width') || '800');
-    const totalWidth = yAxisWidth + chartWidth;
-    const totalHeight = parseInt(chartSvg.getAttribute('height') || '400');
-
-    // Create combined SVG
-    const combinedSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    combinedSvg.setAttribute('width', totalWidth.toString());
-    combinedSvg.setAttribute('height', totalHeight.toString());
-    combinedSvg.setAttribute('viewBox', `0 0 ${totalWidth} ${totalHeight}`);
-    combinedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-
-    // Clone and add y-axis
-    const yAxisClone = yAxisSvg.cloneNode(true) as SVGElement;
-    yAxisClone.setAttribute('x', '0');
-    yAxisClone.setAttribute('y', '0');
-    combinedSvg.appendChild(yAxisClone);
-
-    // Clone and add chart
-    const chartClone = chartSvg.cloneNode(true) as SVGElement;
-    chartClone.setAttribute('x', yAxisWidth.toString());
-    chartClone.setAttribute('y', '0');
-    combinedSvg.appendChild(chartClone);
-
-    // Preserve text attributes that don't transfer via cloneNode for external viewers
-    const preserveTextAttrs = (srcSvg: Element, dstSvg: Element) => {
-      const srcTexts = Array.from(srcSvg.querySelectorAll('text'));
-      const dstTexts = Array.from(dstSvg.querySelectorAll('text'));
-      const attrsToPreserve = ['dominant-baseline', 'text-anchor', 'font-family', 'font-size', 'font-weight'];
-      for (let i = 0; i < Math.min(srcTexts.length, dstTexts.length); i++) {
-        for (const attr of attrsToPreserve) {
-          const val = srcTexts[i].getAttribute(attr);
-          if (val) dstTexts[i].setAttribute(attr, val);
-        }
-      }
-    };
-    preserveTextAttrs(yAxisSvg, yAxisClone);
-    preserveTextAttrs(chartSvg, chartClone);
-
-    // Serialize to string
-    const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(combinedSvg);
-    const svgWithDeclaration = `<?xml version="1.0" encoding="UTF-8"?>\n${svgString}`;
-
-    // Create download
-    const blob = new Blob([svgWithDeclaration], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-
-    const fileName = `multi_receptor_logo.svg`;
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    URL.revokeObjectURL(url);
-  };
+  const downloadSVG = () =>
+    saveAxisAndChart('multi_receptor_logo.svg', yAxisContainerRef.current, chartContainerRef.current);
 
   useEffect(() => {
     const yAxisContainer = yAxisContainerRef.current;

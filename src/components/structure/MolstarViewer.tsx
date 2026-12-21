@@ -12,6 +12,7 @@ import { Color } from 'molstar/lib/mol-util/color';
 import 'molstar/build/viewer/molstar.css';
 import './molstar-dark.css';
 import './molstar-overrides.css';
+import { saveFile } from '@/lib/download';
 import { setPngResolution } from '@/lib/png';
 import { addLegend, type ImageLegend } from '@/lib/structure/legend';
 import type { Chain } from '@/lib/structure/compare';
@@ -73,11 +74,7 @@ async function downloadImage(plugin: PluginUIContext, filename: string, legend?:
     const view = await screenshot.getImageDataUri();
     const image = await fetch(legend ? await addLegend(view, legend) : view);
     const png = setPngResolution(new Uint8Array(await image.arrayBuffer()), IMAGE_DPI);
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(new Blob([png], { type: 'image/png' }));
-    link.download = filename;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    saveFile(filename, png, 'image/png');
   } finally {
     // the screenshot panel of Mol* uses the same settings
     values.next(before.values);

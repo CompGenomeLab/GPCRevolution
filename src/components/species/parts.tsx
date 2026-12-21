@@ -7,6 +7,7 @@ import React, { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { ControlHint } from '@/components/phyletic-distribution/ControlPanel';
+import { saveFile } from '@/lib/download';
 import type { TaxonomyNode } from '@/types/species';
 
 export const fmtInt = (n: number) => n.toLocaleString('en-US');
@@ -161,12 +162,7 @@ export function SortTh<C extends string = string>({ col, sort, onSort, className
 
 export function downloadTsv(name: string, header: string[], rows: (string | number | null)[][]) {
   const text = [header, ...rows].map(r => r.map(v => (v === null ? '' : String(v))).join('\t')).join('\n') + '\n';
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/tab-separated-values' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
+  saveFile(name, text, 'text/tab-separated-values');
 }
 
 /** The small label beside a page title or a search hit: Beta for our pages, Literature for genomes known only

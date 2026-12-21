@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   CLADO_RING, GROUP_COLORS, drawTree, familyLabel, familyName, palette, type DrawnTree, type TreeView,
 } from '@/lib/superfamily-trees/draw';
+import { saveSvg } from '@/lib/download';
 import type { TreeData, TreeIndex, TreeNode } from '@/types/superfamily-trees';
 
 const DATA_DIR = '/superfamily-trees';
@@ -337,12 +338,7 @@ export function SuperfamilyTreeViewer() {
       const [, , vw, vh] = (svg.getAttribute('viewBox') || '0 0 2600 2600').split(/\s+/);
       c.setAttribute('width', vw); c.setAttribute('height', vh);
     }
-    const blob = new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(c)], { type: 'image/svg+xml' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${entry.set}_${entry.alignment}_${view}.svg`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    saveSvg(`${entry.set}_${entry.alignment}_${view}.svg`, c);
   };
 
   const toggle = (setter: React.Dispatch<React.SetStateAction<Set<string>>>, k: string) => setter(prev => {

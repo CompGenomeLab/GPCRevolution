@@ -9,6 +9,7 @@ import { Upload, Database, MousePointer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { createEmbeddedFontCss } from '@/lib/svg-fonts';
+import { saveSvg } from '@/lib/download';
 import { formatPhyleticGeneLabel } from '@/lib/phyletic-distribution-families';
 import { Badge } from '@/components/ui/badge';
 import type { TaxonomyRecord, TaxonomicLevel } from '@/types/phyletic-distribution';
@@ -364,17 +365,7 @@ ref
       img.setAttribute('style', 'image-rendering: optimizeQuality');
       clone.insertBefore(img, clone.querySelector('defs')?.nextSibling || clone.firstChild);
     }
-    const serializer = new XMLSerializer();
-    const svgString = `<?xml version="1.0" encoding="UTF-8"?>\n${serializer.serializeToString(clone)}`;
-    const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'phyletic-distribution.svg';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveSvg('phyletic-distribution.svg', clone);
   }, [activeGenes.length, containerWidth, lastSvgHeight, selectedLevels.length, topTreeOffset]);
   
   const [tooltip, setTooltip] = useState<{

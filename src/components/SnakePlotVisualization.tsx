@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { fitSnakePlotCanvas } from '@/lib/snake-plot';
+import { saveSvg } from '@/lib/download';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ComparisonResult } from '@/types/comparison';
@@ -146,24 +147,8 @@ export default function SnakePlotVisualization({
       bakeResidueTextCenteringForIllustrator(clonedSvg);
     }
 
-    const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(clonedSvg);
-    const svgWithDeclaration = `<?xml version="1.0" encoding="UTF-8"?>\n${svgString}`;
-
-    const blob = new Blob([svgWithDeclaration], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-
     const receptorName = showReceptor === 1 ? result.receptor1.geneName : result.receptor2.geneName;
-    const fileName = `${receptorName}_comparison_snakeplot.svg`;
-
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    URL.revokeObjectURL(url);
+    saveSvg(`${receptorName}_comparison_snakeplot.svg`, clonedSvg);
   };
 
   // Re-fetch / recolour plot whenever inputs change

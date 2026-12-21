@@ -1,4 +1,7 @@
 import type { CategorizedResidue, ConservationData } from '@/types/comparison';
+import { conservationByResidue } from '@/lib/conservation';
+import { sequencesByGene } from '@/lib/fasta';
+
 // Data processing utilities for receptor comparison
 
 // High-scoring amino acid pairs for BLOSUM80 scoring
@@ -39,27 +42,8 @@ export async function readFastaFile(fastaFilePath: string): Promise<Record<strin
     throw new Error(`Failed to fetch FASTA file: ${response.status}`);
   }
   
-  const fastaData = await response.text();
-  const sequences: Record<string, string> = {};
-  let currentHeader: string | null = null;
-
-  fastaData.split('\n').forEach(line => {
-    if (line.startsWith('>')) {
-      const parts = line.slice(1).trim().split('|');
-      if (parts.length >= 3) {
-        const genePart = parts[2].split('_')[0];
-        currentHeader = genePart;
-        sequences[currentHeader] = '';
-      } else {
-        console.warn(`Unexpected FASTA header format: ${line}`);
-        currentHeader = null;
-      }
-    } else if (currentHeader) {
-      sequences[currentHeader] += line.trim();
-    }
-  });
-
-  return sequences;
+  const byGene = sequencesByGene(await response.text());
+  return Object.fromEntries(Object.entries(byGene).map(([gene, record]) => [gene, record.sequence]));
 }
 
 export async function readConservationData(
@@ -70,26 +54,7 @@ export async function readConservationData(
     throw new Error(`Failed to fetch conservation file: ${response.status}`);
   }
   
-  const data = await response.text();
-  const conservationData: Record<string, ConservationData> = {};
-
-  data.split('\n').forEach(line => {
-    const parts = line.split('\t');
-    if (parts[0] && parts[0].trim().toLowerCase() === 'residue_number') return;
-
-    if (parts.length >= 6) {
-      const resNum = parts[0].trim();
-      conservationData[resNum] = {
-        conservation: parseFloat(parts[1].trim()),
-        conservedAA: parts[2].trim(),
-        aa: parts[3].trim(),
-        region: parts[4].trim(),
-        gpcrdb: parts[5].trim(),
-      };
-    }
-  });
-
-  return conservationData;
+  return conservationByResidue(await response.text());
 }
 
 export function mapResidues(seq1: string, seq2: string): Array<{ resNum1: string; resNum2: string }> {

@@ -7,6 +7,8 @@ import useCleanedSequences from '@/hooks/useCleanedSequence';
 import type { CategorizedResidue } from '@/types/comparison';
 import { aminoAcidGroups } from '@/lib/amino-acid-colors';
 import useIsDark from '@/hooks/useIsDark';
+import { saveAxisAndChart } from '@/lib/download';
+import { parseFasta } from '@/lib/fasta';
 import { defaultCategoryColors, getCategoryLabels } from '@/lib/comparison-categories';
 
 interface Position {
@@ -77,39 +79,6 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
   // Cleaned sequences using the hook
   const cleanedReceptor1Sequences = useCleanedSequences(receptor1Sequences);
   const cleanedReceptor2Sequences = useCleanedSequences(receptor2Sequences);
-
-  // Function to parse FASTA content
-  const parseFasta = (fastaText: string): { header: string; sequence: string }[] => {
-    const lines = fastaText.split('\n').filter(line => line.trim());
-    const sequences: { header: string; sequence: string }[] = [];
-    let currentHeader = '';
-    let currentSequence = '';
-
-    for (const line of lines) {
-      if (line.startsWith('>')) {
-        if (currentHeader && currentSequence) {
-          sequences.push({
-            header: currentHeader.substring(1), // Remove '>'
-            sequence: currentSequence
-          });
-        }
-        currentHeader = line;
-        currentSequence = '';
-      } else {
-        currentSequence += line.trim();
-      }
-    }
-
-    // Add the last sequence
-    if (currentHeader && currentSequence) {
-      sequences.push({
-        header: currentHeader.substring(1),
-        sequence: currentSequence
-      });
-    }
-
-    return sequences;
-  };
 
   // Load alignment sequences
   useEffect(() => {
@@ -277,70 +246,8 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
   };
 
   // Download SVG function
-  const downloadSVG = () => {
-    const yAxisContainer = yAxisContainerRef.current;
-    const chartContainer = chartContainerRef.current;
-    
-    if (!yAxisContainer || !chartContainer) return;
-
-    const yAxisSvg = yAxisContainer.querySelector('svg');
-    const chartSvg = chartContainer.querySelector('svg');
-    
-    if (!yAxisSvg || !chartSvg) return;
-
-    const yAxisWidth = parseInt(yAxisSvg.getAttribute('width') || '80');
-    const chartWidth = parseInt(chartSvg.getAttribute('width') || '800');
-    const totalWidth = yAxisWidth + chartWidth;
-    const totalHeight = parseInt(chartSvg.getAttribute('height') || '400');
-
-    const combinedSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    combinedSvg.setAttribute('width', totalWidth.toString());
-    combinedSvg.setAttribute('height', totalHeight.toString());
-    combinedSvg.setAttribute('viewBox', `0 0 ${totalWidth} ${totalHeight}`);
-    combinedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-
-    const yAxisClone = yAxisSvg.cloneNode(true) as SVGElement;
-    yAxisClone.setAttribute('x', '0');
-    yAxisClone.setAttribute('y', '0');
-    combinedSvg.appendChild(yAxisClone);
-
-    const chartClone = chartSvg.cloneNode(true) as SVGElement;
-    chartClone.setAttribute('x', yAxisWidth.toString());
-    chartClone.setAttribute('y', '0');
-    combinedSvg.appendChild(chartClone);
-
-    // Preserve text attributes that don't transfer via cloneNode for external viewers
-    const preserveTextAttrs = (srcSvg: Element, dstSvg: Element) => {
-      const srcTexts = Array.from(srcSvg.querySelectorAll('text'));
-      const dstTexts = Array.from(dstSvg.querySelectorAll('text'));
-      const attrsToPreserve = ['dominant-baseline', 'text-anchor', 'font-family', 'font-size', 'font-weight'];
-      for (let i = 0; i < Math.min(srcTexts.length, dstTexts.length); i++) {
-        for (const attr of attrsToPreserve) {
-          const val = srcTexts[i].getAttribute(attr);
-          if (val) dstTexts[i].setAttribute(attr, val);
-        }
-      }
-    };
-    preserveTextAttrs(yAxisSvg, yAxisClone);
-    preserveTextAttrs(chartSvg, chartClone);
-
-    const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(combinedSvg);
-    const svgWithDeclaration = `<?xml version="1.0" encoding="UTF-8"?>\n${svgString}`;
-
-    const blob = new Blob([svgWithDeclaration], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-
-    const fileName = `dual_sequence_logo_${receptor1Name}_${receptor2Name}.svg`;
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    URL.revokeObjectURL(url);
-  };
+  const downloadSVG = () =>
+    saveAxisAndChart(`dual_sequence_logo_${receptor1Name}_${receptor2Name}.svg`, yAxisContainerRef.current, chartContainerRef.current);
 
   useEffect(() => {
     const yAxisContainer = yAxisContainerRef.current;

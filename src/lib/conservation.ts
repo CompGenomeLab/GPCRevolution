@@ -1,4 +1,5 @@
 import { newerVersionLine } from '@/lib/uniprot-version';
+import type { ConservationData } from '@/types/comparison';
 
 /** One residue of a receptor page: a row of public/conservation_files/<gene>_conservation.txt. */
 export interface ConservationRow {
@@ -32,6 +33,16 @@ export function parseConservation(text: string): ConservationRow[] {
     });
   }
   return rows;
+}
+
+/** The same rows as the comparison tools use them, by residue number. */
+export function conservationByResidue(text: string): Record<string, ConservationData> {
+  return Object.fromEntries(
+    parseConservation(text).map(({ residue, conservation, conservedAA, humanAA, region, gpcrdb }) => [
+      residue,
+      { conservation, conservedAA, aa: humanAA, region, gpcrdb },
+    ])
+  );
 }
 
 /** Tooltip of a residue, the same on the snake plot and on the structure. */

@@ -30,6 +30,7 @@ import ReceptorSelectionForm from '@/components/ReceptorSelectionForm';
 import SnakePlotVisualization from '@/components/SnakePlotVisualization';
 import AlignmentWarning from '@/components/AlignmentWarning';
 import ComparisonStructure from '@/components/structure/ComparisonStructure';
+import { saveFile } from '@/lib/download';
 import { notInAlignment } from '@/lib/family-alignment';
 import { 
   readFastaFile, 
@@ -294,15 +295,7 @@ const ResultsTable = memo(function ResultsTable({ initialResult }: ResultsTableP
                   .join('\n');
 
                 // Trigger download
-                const blob = new Blob([fileText], { type: 'text/plain;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `residue_comparison.${ext}`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
+                saveFile(`residue_comparison.${ext}`, fileText, 'text/plain;charset=utf-8');
               }}
             >
               <Download className="h-4 w-4" />

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import {
   Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
+import { saveFile } from '@/lib/download';
 import { FamilyFigure, STAGES, fmt } from '@/lib/family-assignment/draw';
 import type { FamilyBundle, FamilyIndexEntry, StageKey } from '@/types/family-assignment';
 
@@ -137,14 +138,7 @@ export function FamilyAssignmentViewer() {
     if (!figure || !labelRef.current || !canvasRef.current || !data) return;
     const svg = figure.toSvg(labelRef.current, canvasRef.current);
     if (!svg) return;
-    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'family_assignment_' + displayOf(data.gene).replace(/\s+/g, '_') + '.svg';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    saveFile('family_assignment_' + displayOf(data.gene).replace(/\s+/g, '_') + '.svg', svg, 'image/svg+xml');
   };
 
   const name = data ? displayOf(data.gene) : '';

@@ -18,6 +18,7 @@ import {
   formatVolumeLine,
   publicationLink,
 } from '@/lib/citation';
+import { saveFile } from '@/lib/download';
 import { cn } from '@/lib/utils';
 import type { CiteForItem, Publication } from '@/types/publication';
 
@@ -76,17 +77,7 @@ export default function PublicationEntry({ publication }: Props) {
 
   function downloadCitation(target: CitationFormat) {
     const fileName = citationFileName(publication, target);
-    const blob = new Blob([formatCitation(publication, target)], {
-      type: `${CITATION_MIME_TYPES[target]};charset=utf-8`,
-    });
-    const href = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = href;
-    anchor.download = fileName;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(href);
+    saveFile(fileName, formatCitation(publication, target), `${CITATION_MIME_TYPES[target]};charset=utf-8`);
     toast.success(`Downloaded ${fileName}`);
   }
 

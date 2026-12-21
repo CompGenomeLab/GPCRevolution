@@ -4,9 +4,11 @@ import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import * as d3 from 'd3';
 import useCleanedSequences from '@/hooks/useCleanedSequence';
-import { newerVersionLine } from '@/lib/uniprot-version';
+import { parseConservation } from '@/lib/conservation';
 import { aminoAcidGroups } from '@/lib/amino-acid-colors';
 import useIsDark from '@/hooks/useIsDark';
+import { saveAxisAndChart } from '@/lib/download';
+import { parseFasta } from '@/lib/fasta';
 import { REGION_COLORS } from '@/lib/figure-colors';
 // Removed Button usage in favor of unified styled buttons
 
@@ -22,7 +24,7 @@ interface PositionLogoData {
   informationContent: number;
   letterHeights: Record<string, number>;
   humanAA: string;
-  /** residue in UniProt 2025_02, for receptors whose human sequence changed */
+  /** tooltip line on the residue in UniProt 2025_02, if it changed */
   newer?: string;
   gpcrdb: string;
   region: string;
@@ -51,39 +53,6 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
     y: number;
     content: string;
   }>({ visible: false, x: 0, y: 0, content: '' });
-
-  // Function to parse FASTA content
-  const parseFasta = (fastaText: string): Sequence[] => {
-    const lines = fastaText.split('\n').filter(line => line.trim());
-    const sequences: Sequence[] = [];
-    let currentHeader = '';
-    let currentSequence = '';
-
-    for (const line of lines) {
-      if (line.startsWith('>')) {
-        if (currentHeader && currentSequence) {
-          sequences.push({
-            header: currentHeader.substring(1), // Remove '>'
-            sequence: currentSequence
-          });
-        }
-        currentHeader = line;
-        currentSequence = '';
-      } else {
-        currentSequence += line.trim();
-      }
-    }
-
-    // Add the last sequence
-    if (currentHeader && currentSequence) {
-      sequences.push({
-        header: currentHeader.substring(1),
-        sequence: currentSequence
-      });
-    }
-
-    return sequences;
-  };
 
   // Load sequences from alignmentPath if provided
   useEffect(() => {
@@ -178,67 +147,8 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
   }, []);
 
   // Download SVG function
-  const downloadSVG = () => {
-    const yAxisContainer = yAxisContainerRef.current;
-    const chartContainer = chartContainerRef.current;
-    
-    if (!yAxisContainer || !chartContainer) {
-      console.error('Chart containers not found');
-      return;
-    }
-
-    const yAxisSvg = yAxisContainer.querySelector('svg');
-    const chartSvg = chartContainer.querySelector('svg');
-    
-    if (!yAxisSvg || !chartSvg) {
-      console.error('SVG elements not found');
-      return;
-    }
-
-    // Get dimensions
-    const yAxisWidth = parseInt(yAxisSvg.getAttribute('width') || '80');
-    const chartWidth = parseInt(chartSvg.getAttribute('width') || '800');
-    const totalWidth = yAxisWidth + chartWidth;
-    const totalHeight = parseInt(chartSvg.getAttribute('height') || '280');
-
-    // Create combined SVG
-    const combinedSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    combinedSvg.setAttribute('width', totalWidth.toString());
-    combinedSvg.setAttribute('height', totalHeight.toString());
-    combinedSvg.setAttribute('viewBox', `0 0 ${totalWidth} ${totalHeight}`);
-    combinedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-
-    // Clone and add y-axis
-    const yAxisClone = yAxisSvg.cloneNode(true) as SVGElement;
-    yAxisClone.setAttribute('x', '0');
-    yAxisClone.setAttribute('y', '0');
-    combinedSvg.appendChild(yAxisClone);
-
-    // Clone and add chart
-    const chartClone = chartSvg.cloneNode(true) as SVGElement;
-    chartClone.setAttribute('x', yAxisWidth.toString());
-    chartClone.setAttribute('y', '0');
-    combinedSvg.appendChild(chartClone);
-
-    // Serialize to string
-    const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(combinedSvg);
-    const svgWithDeclaration = `<?xml version="1.0" encoding="UTF-8"?>\n${svgString}`;
-
-    // Create download
-    const blob = new Blob([svgWithDeclaration], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-
-    const fileName = `sequence_logo.svg`;
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    URL.revokeObjectURL(url);
-  };
+  const downloadSVG = () =>
+    saveAxisAndChart('sequence_logo.svg', yAxisContainerRef.current, chartContainerRef.current);
   
   // Cache for loaded SVG paths to avoid repeated fetches
   const svgPathCache = useRef<Record<string, { path: string; viewBox: string; transformAttr?: string }>>({});
@@ -392,27 +302,15 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
       fetch(`/${conservationFile}`)
         .then(res => res.text())
         .then(text => {
-          const lines = text.split(/\r?\n/).filter(d => d.trim() && !d.startsWith('residue'));
-          const conservationMap: Record<number, {gpcrdb: string, region: string, newer?: string}> = {};
-          
-          lines.forEach(line => {
-            const parts = line.trim().split(/\s+/);
-            if (parts.length >= 6) {
-              const residueNum = parseInt(parts[0]);
-              conservationMap[residueNum] = {
-                gpcrdb: parts[5],
-                region: parts[4],
-                newer: parts[6]
-              };
-            }
-          });
-          
+          const byPosition = new Map(parseConservation(text).map(row => [row.residue, row]));
+
           // Update logoData with conservation info
           logoData.forEach(item => {
-            if (conservationMap[item.position]) {
-              item.gpcrdb = conservationMap[item.position].gpcrdb;
-              item.region = conservationMap[item.position].region;
-              item.newer = conservationMap[item.position].newer;
+            const row = byPosition.get(item.position);
+            if (row) {
+              item.gpcrdb = row.gpcrdb;
+              item.region = row.region;
+              item.newer = row.newer;
             }
           });
           
@@ -599,7 +497,6 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
                 nestedSvg
                   .on('mouseover', (event) => {
                     const frequency = d.residueCounts[residue] / d.totalSequences;
-                    const newer = newerVersionLine(d.position, d.humanAA, d.newer);
                     showTooltip(event,
                       `<strong>Position:</strong> ${d.position}<br/>` +
                         `<strong>Residue:</strong> ${residue}<br/>` +
@@ -608,7 +505,7 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
                         `<strong>Human AA:</strong> ${d.humanAA}<br/>` +
                         `<strong>GPCRdb #:</strong> ${d.gpcrdb}<br/>` +
                         `<strong>Region:</strong> ${d.region}` +
-                        (newer && `<br/>${newer}`)
+                        (d.newer ? `<br/>${d.newer}` : '')
                     );
                   })
                   .on('mousemove', (event) => {

@@ -11,6 +11,9 @@ import RootContainer from '@/components/RootContainer';
 import { receptors } from '@/lib/receptors';
 import { receptorFamily } from '@/lib/receptor-family';
 import type { Receptor } from '@/types/receptor';
+import type { SequenceRecord } from '@/types/sequence';
+import { saveSvg } from '@/lib/download';
+import { parseFasta } from '@/lib/fasta';
 import { createEmbeddedFontCss } from '@/lib/svg-fonts';
 
 const ConservationChart = lazy(() => import('@/components/ConservationChart'));
@@ -43,32 +46,6 @@ type ManualCurationPayload = {
     curationNote?: string | null;
   }>;
 };
-
-type SequenceRecord = {
-  header: string;
-  sequence: string;
-};
-
-function parseFasta(text: string): SequenceRecord[] {
-  const lines = text.split(/\r?\n/);
-  const out: SequenceRecord[] = [];
-  let currentHeader = '';
-  let currentSeq = '';
-
-  for (const rawLine of lines) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    if (line.startsWith('>')) {
-      if (currentHeader) out.push({ header: currentHeader, sequence: currentSeq });
-      currentHeader = line.slice(1).trim();
-      currentSeq = '';
-    } else {
-      currentSeq += line;
-    }
-  }
-  if (currentHeader) out.push({ header: currentHeader, sequence: currentSeq });
-  return out;
-}
 
 function normalizeLabel(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, '_');
@@ -490,19 +467,7 @@ function CombinedSection({ receptor, onLoaded }: { receptor: Receptor; onLoaded:
       }
     }
 
-    const svgString = new XMLSerializer().serializeToString(out);
-    const svgWithDeclaration = `<?xml version="1.0" encoding="UTF-8"?>\n${svgString}`;
-    const blob = new Blob([svgWithDeclaration], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-
-    const fileName = `${receptor.geneName}_tree_msa.svg`;
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    saveSvg(`${receptor.geneName}_tree_msa.svg`, out);
   };
 
   useEffect(() => {

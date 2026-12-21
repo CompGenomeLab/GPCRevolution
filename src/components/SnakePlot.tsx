@@ -7,6 +7,7 @@ import { useSnakePlotTooltip } from '../hooks/useSnakePlotTooltip';
 // Removed Button usage in favor of unified styled buttons
 import { toast } from 'sonner';
 import { fitSnakePlotCanvas } from '@/lib/snake-plot';
+import { saveSvg } from '@/lib/download';
 import { CONSERVED_COLOR } from '@/lib/figure-colors';
 
 interface SnakePlotProps {
@@ -342,24 +343,8 @@ export default function SnakePlot({ svgPath, conservationFile, onLoaded }: Snake
       text.setAttribute('fill', currentTextColor);
     });
 
-    const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(clonedSvg);
-    const svgWithDeclaration = `<?xml version="1.0" encoding="UTF-8"?>\n${svgString}`;
-
-    const blob = new Blob([svgWithDeclaration], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-
     const baseName = svgPath ? svgPath.split('/').pop()?.replace('.html', '') : 'snakeplot';
-    const fileName = `${baseName}_conservation.svg`;
-
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    URL.revokeObjectURL(url);
+    saveSvg(`${baseName}_conservation.svg`, clonedSvg);
   };
 
   useEffect(() => {

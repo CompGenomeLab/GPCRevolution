@@ -7,6 +7,7 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BACKGROUND_FAMILIES } from '@/lib/superfamilyBackground';
 import useIsDark from '@/hooks/useIsDark';
+import { saveSvg } from '@/lib/download';
 
 type MappingPosition = {
   residueCounts?: Record<string, number>;
@@ -406,28 +407,7 @@ const FamilyScatterPlot: React.FC<Props> = ({ fastaNames, onSelectionChange, hei
 
   const downloadSVG = () => {
     const svgElement = svgRef.current;
-    if (!svgElement) return;
-
-    // Clone the SVG
-    const svgClone = svgElement.cloneNode(true) as SVGElement;
-    
-    // Convert to string
-    const serializer = new XMLSerializer();
-    let svgString = serializer.serializeToString(svgClone);
-    
-    // Add XML declaration
-    svgString = '<?xml version="1.0" encoding="UTF-8"?>\n' + svgString;
-    
-    // Create blob and download
-    const blob = new Blob([svgString], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `scatter-plot-${Date.now()}.svg`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    if (svgElement) saveSvg(`scatter-plot-${Date.now()}.svg`, svgElement);
   };
 
   return (

@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import useCleanedSequences from '@/hooks/useCleanedSequence';
 import useMonoFont from '@/hooks/useMonoFont';
 import useIsDark from '@/hooks/useIsDark';
+import { parseConservation } from '@/lib/conservation';
+import { parseFasta } from '@/lib/fasta';
 import { aminoAcidColor } from '@/lib/amino-acid-colors';
 
 type NewickNode = {
@@ -229,25 +231,7 @@ export function CombinedTreeAlignment({
   const [containerSize, setContainerSize] = useState<{ w: number; h: number }>({ w: width || 800, h: height || 500 });
 
   // Parse FASTA and use the cleaning hook
-  const parsedSequences = useMemo(() => {
-    if (!alignmentFasta) return [];
-    const lines = alignmentFasta.split('\n');
-    const sequences: { header: string; sequence: string }[] = [];
-    let currentHeader = '';
-    let currentSequence = '';
-    
-    for (const line of lines) {
-      if (line.startsWith('>')) {
-        if (currentHeader) sequences.push({ header: currentHeader, sequence: currentSequence });
-        currentHeader = line.substring(1);
-        currentSequence = '';
-      } else {
-        currentSequence += line.trim();
-      }
-    }
-    if (currentHeader) sequences.push({ header: currentHeader, sequence: currentSequence });
-    return sequences;
-  }, [alignmentFasta]);
+  const parsedSequences = useMemo(() => parseFasta(alignmentFasta ?? ''), [alignmentFasta]);
 
   const cleanedSequences = useCleanedSequences(parsedSequences);
 
@@ -264,38 +248,7 @@ export function CombinedTreeAlignment({
     fetch(`/${conservationFile}`)
       .then(response => response.text())
       .then(data => {
-        const lines = data.split('\n');
-        const numbers: string[] = [];
-        
-        if (lines.length === 0) return;
-        
-        // Parse header to find gpcrdb column index
-        const headerColumns = lines[0].split('\t');
-        const gpcrdbColumnIndex = headerColumns.findIndex(col => col.trim().toLowerCase() === 'gpcrdb');
-        
-        if (gpcrdbColumnIndex === -1) {
-          console.error('GPCRdb column not found in conservation file');
-          return;
-        }
-        
-        console.log('Found GPCRdb column at index:', gpcrdbColumnIndex);
-        
-        // Parse each data line
-        for (let i = 1; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (!line) continue;
-          
-          const columns = line.split('\t');
-          if (columns.length > gpcrdbColumnIndex) {
-            const gpcrdbNumber = columns[gpcrdbColumnIndex].trim();
-            numbers.push(gpcrdbNumber);
-          }
-        }
-        
-        console.log('Loaded GPCRdb numbers (first 10):', numbers.slice(0, 10));
-        console.log('GPCRdb numbers (positions 45-55):', numbers.slice(44, 55));
-        console.log('Total GPCRdb numbers loaded:', numbers.length);
-        setGpcrdbNumbers(numbers);
+        setGpcrdbNumbers(parseConservation(data).map(row => row.gpcrdb));
       })
       .catch(error => {
         console.error('Error loading conservation file:', error);

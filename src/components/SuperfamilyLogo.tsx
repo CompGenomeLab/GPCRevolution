@@ -7,6 +7,7 @@ import { Download } from 'lucide-react';
 import { isBackgroundFamily } from '@/lib/superfamilyBackground';
 import { aminoAcidGroups } from '@/lib/amino-acid-colors';
 import useIsDark from '@/hooks/useIsDark';
+import { saveAxisAndChart } from '@/lib/download';
 
 interface PositionLogoData {
   position: number;
@@ -818,82 +819,8 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
   // Display statistics function removed - no longer needed
 
   // Download SVG function
-  const downloadSVG = () => {
-    const yAxisContainer = yAxisContainerRef.current;
-    const chartContainer = chartContainerRef.current;
-    
-    if (!yAxisContainer || !chartContainer) {
-      console.error('Chart containers not found');
-      return;
-    }
-
-    const yAxisSvg = yAxisContainer.querySelector('svg');
-    const chartSvg = chartContainer.querySelector('svg');
-    
-    if (!yAxisSvg || !chartSvg) {
-      console.error('SVG elements not found');
-      return;
-    }
-
-    // Get dimensions
-    const yAxisWidth = parseInt(yAxisSvg.getAttribute('width') || '80');
-    const chartWidth = parseInt(chartSvg.getAttribute('width') || '800');
-    const totalWidth = yAxisWidth + chartWidth;
-    const totalHeight = parseInt(chartSvg.getAttribute('height') || '400');
-
-    // Create combined SVG
-    const combinedSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    combinedSvg.setAttribute('width', totalWidth.toString());
-    combinedSvg.setAttribute('height', totalHeight.toString());
-    combinedSvg.setAttribute('viewBox', `0 0 ${totalWidth} ${totalHeight}`);
-    combinedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-
-    // Clone and add y-axis
-    const yAxisClone = yAxisSvg.cloneNode(true) as SVGElement;
-    yAxisClone.setAttribute('x', '0');
-    yAxisClone.setAttribute('y', '0');
-    combinedSvg.appendChild(yAxisClone);
-
-    // Clone and add chart
-    const chartClone = chartSvg.cloneNode(true) as SVGElement;
-    chartClone.setAttribute('x', yAxisWidth.toString());
-    chartClone.setAttribute('y', '0');
-    combinedSvg.appendChild(chartClone);
-
-    // Preserve text attributes that don't transfer via cloneNode for external viewers
-    const preserveTextAttrs = (srcSvg: Element, dstSvg: Element) => {
-      const srcTexts = Array.from(srcSvg.querySelectorAll('text'));
-      const dstTexts = Array.from(dstSvg.querySelectorAll('text'));
-      const attrsToPreserve = ['dominant-baseline', 'text-anchor', 'font-family', 'font-size', 'font-weight'];
-      for (let i = 0; i < Math.min(srcTexts.length, dstTexts.length); i++) {
-        for (const attr of attrsToPreserve) {
-          const val = srcTexts[i].getAttribute(attr);
-          if (val) dstTexts[i].setAttribute(attr, val);
-        }
-      }
-    };
-    preserveTextAttrs(yAxisSvg, yAxisClone);
-    preserveTextAttrs(chartSvg, chartClone);
-
-    // Serialize to string
-    const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(combinedSvg);
-    const svgWithDeclaration = `<?xml version="1.0" encoding="UTF-8"?>\n${svgString}`;
-
-    // Create download
-    const blob = new Blob([svgWithDeclaration], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-
-    const fileName = `superfamily_logo.svg`;
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    URL.revokeObjectURL(url);
-  };
+  const downloadSVG = () =>
+    saveAxisAndChart('superfamily_logo.svg', yAxisContainerRef.current, chartContainerRef.current);
 
 
   // Track previous data without triggering a render-effect cleanup cycle.

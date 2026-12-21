@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import dynamic from 'next/dynamic';
 import { toast } from 'sonner';
+import { parseFasta } from '@/lib/fasta';
 import type { ResidueMapping } from '@/types/comparison';
 
 const CustomMultiReceptorLogo = dynamic(
@@ -36,50 +37,24 @@ export default function CustomLogoAnalysisPage() {
 
   // Parse FASTA content into individual receptors and their orthologs
   const parseFastaByReceptor = useCallback((fastaText: string, refSeqId: string): ParsedAlignment[] => {
-    const lines = fastaText.split('\n').filter(line => line.trim());
     const receptorGroups: Map<string, { header: string; sequence: string }[]> = new Map();
-    
     let currentReceptor: string | null = null;
-    let currentHeader = '';
-    let currentSequence = '';
 
-    const finishCurrentSequence = () => {
-      if (currentHeader && currentSequence && currentReceptor) {
-        const sequences = receptorGroups.get(currentReceptor) || [];
-        sequences.push({ header: currentHeader, sequence: currentSequence });
-        receptorGroups.set(currentReceptor, sequences);
+    for (const record of parseFasta(fastaText)) {
+      const { header } = record;
+      // A header with _HUMAN or the ID of the reference sequence starts the group of a receptor; the sequences after it
+      // belong to that group.
+      if (header.includes('_HUMAN') || (refSeqId && header.includes(refSeqId))) {
+        // Extract receptor name (e.g., "ADRB2" from "ADRB2_HUMAN" or "ADRB1_MELGA")
+        const humanMatch = header.match(/([A-Z0-9]+)_HUMAN/);
+        const refMatch = refSeqId ? header.match(new RegExp(`([A-Z0-9]+)_${refSeqId.split('_').pop()}`)) : null;
+        currentReceptor = humanMatch?.[1] ?? refMatch?.[1] ?? currentReceptor;
       }
-    };
-
-    for (const line of lines) {
-      if (line.startsWith('>')) {
-        // Finish previous sequence
-        finishCurrentSequence();
-        
-        currentHeader = line.substring(1);
-        currentSequence = '';
-        
-        // Check if this header matches the pattern for a new receptor group
-        // Look for _HUMAN or the specific reference sequence ID
-        if (currentHeader.includes('_HUMAN') || (refSeqId && currentHeader.includes(refSeqId))) {
-          // Extract receptor name (e.g., "ADRB2" from "ADRB2_HUMAN" or "ADRB1_MELGA")
-          const humanMatch = currentHeader.match(/([A-Z0-9]+)_HUMAN/);
-          const refMatch = refSeqId ? currentHeader.match(new RegExp(`([A-Z0-9]+)_${refSeqId.split('_').pop()}`)) : null;
-          
-          if (humanMatch) {
-            currentReceptor = humanMatch[1];
-          } else if (refMatch) {
-            currentReceptor = refMatch[1];
-          }
-        }
-        // If not a reference sequence, it belongs to the current receptor group
-      } else {
-        currentSequence += line.trim();
-      }
+      if (!currentReceptor) continue;
+      const group = receptorGroups.get(currentReceptor);
+      if (group) group.push(record);
+      else receptorGroups.set(currentReceptor, [record]);
     }
-
-    // Finish last sequence
-    finishCurrentSequence();
 
     // Convert Map to array
     const result: ParsedAlignment[] = [];

@@ -1,4 +1,5 @@
 import { zip } from 'fflate';
+import { saveFile } from '@/lib/download';
 
 /**
  * FASTA downloads (public/sequences/, README "Sequence downloads"): the final family members, and in removed/ and
@@ -121,12 +122,7 @@ async function saveZip(files: Record<string, Uint8Array>, name: string) {
   if (!Object.keys(files).length) throw new Error('no sequences for this selection');
   const zipped = await new Promise<Uint8Array>((resolve, reject) =>
     zip(files, { level: 6 }, (err, data) => (err ? reject(err) : resolve(data))));
-  const url = URL.createObjectURL(new Blob([zipped as BlobPart], { type: 'application/zip' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${name}.zip`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveFile(`${name}.zip`, zipped as BlobPart, 'application/zip');
 }
 
 /** One sequence: the file set and family it is stored under, and its accession. */

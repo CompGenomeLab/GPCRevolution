@@ -4,19 +4,9 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import * as d3 from 'd3';
 import type { NumberValue } from 'd3';
 import { Download } from 'lucide-react';
-import { newerVersionLine } from '@/lib/uniprot-version';
+import { parseConservation, type ConservationRow } from '@/lib/conservation';
+import { saveAxisAndChart } from '@/lib/download';
 import { BRAND_NAVY, REGION_COLORS } from '@/lib/figure-colors';
-
-export interface ConservationDatum {
-  residue: number;
-  conservation: number;
-  conservedAA: string;
-  humanAA: string;
-  region: string;
-  gpcrdb: string;
-  /** residue in UniProt 2025_02, in the files of receptors whose human sequence changed */
-  newer?: string;
-}
 
 type RegionGroup = { region: string; startResidue: number; endResidue: number };
 
@@ -37,7 +27,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
   /* ----------------------------------------------------------------------- */
   /* 1. Data loading state                                                   */
   /* ----------------------------------------------------------------------- */
-  const [conservationData, setConservationData] = useState<ConservationDatum[] | null>(null);
+  const [conservationData, setConservationData] = useState<ConservationRow[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const hasCalledLoadedRef = useRef(false);
@@ -60,20 +50,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
         return res.text();
       })
       .then(text => {
-        const lines = text.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('residue'));
-        const parsed: ConservationDatum[] = lines.map(line => {
-          const [resStr, consStr, conservedAA, humanAA, region, gpcrdb, newer] = line.trim().split(/\s+/);
-          return {
-            residue: +resStr,
-            conservation: +consStr,
-            conservedAA,
-            humanAA,
-            region,
-            gpcrdb,
-            newer,
-          };
-        });
-        setConservationData(parsed);
+        setConservationData(parseConservation(text));
       })
       .catch(err => {
         console.error('Error loading conservation data:', err);
@@ -220,7 +197,6 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
       .attr('width', x.bandwidth())
       .attr('height', d => y(0) - y(d.conservation))
       .on('mouseover', (event, d) => {
-        const newer = newerVersionLine(d.residue, d.humanAA, d.newer);
         showTooltip(event as unknown as PointerEvent,
           `<strong>Residue #:</strong> ${d.residue}<br/>` +
             `<strong>Conservation %:</strong> ${d.conservation}%<br/>` +
@@ -228,7 +204,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
             `<strong>Human AA:</strong> ${d.humanAA}<br/>` +
             `<strong>Region:</strong> ${d.region}<br/>` +
             `<strong>GPCRdb #:</strong> ${d.gpcrdb}` +
-            (newer && `<br/>${newer}`)
+            (d.newer && `<br/>${d.newer}`)
         );
       })
       .on('mousemove', event => updateTooltipPosition(event as unknown as PointerEvent))
@@ -412,64 +388,12 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
             <button
               type="button"
               onClick={() => {
-                const yAxisContainer = yAxisContainerRef.current;
-                const chartContainer = chartContainerRef.current;
-                if (!yAxisContainer || !chartContainer) return;
-
-                const yAxisSvg = yAxisContainer.querySelector('svg');
-                const chartSvg = chartContainer.querySelector('svg');
-                if (!yAxisSvg || !chartSvg) return;
-
-                const yAxisWidth = parseInt(yAxisSvg.getAttribute('width') || '80');
-                const chartWidth = parseInt(chartSvg.getAttribute('width') || '800');
-                const totalWidth = yAxisWidth + chartWidth;
-                const totalHeight = parseInt(chartSvg.getAttribute('height') || '300');
-
-                const combinedSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                combinedSvg.setAttribute('width', totalWidth.toString());
-                combinedSvg.setAttribute('height', totalHeight.toString());
-                combinedSvg.setAttribute('viewBox', `0 0 ${totalWidth} ${totalHeight}`);
-                combinedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-
-                const yAxisClone = yAxisSvg.cloneNode(true) as SVGElement;
-                yAxisClone.setAttribute('x', '0');
-                yAxisClone.setAttribute('y', '0');
-                combinedSvg.appendChild(yAxisClone);
-
-                const chartClone = chartSvg.cloneNode(true) as SVGElement;
-                chartClone.setAttribute('x', yAxisWidth.toString());
-                chartClone.setAttribute('y', '0');
-                combinedSvg.appendChild(chartClone);
-
-                // Preserve text attributes that don't transfer via cloneNode for external viewers
-                const preserveTextAttrs = (srcSvg: SVGElement, dstSvg: SVGElement) => {
-                  const srcTexts = Array.from(srcSvg.querySelectorAll('text'));
-                  const dstTexts = Array.from(dstSvg.querySelectorAll('text'));
-                  const attrsToPreserve = ['dominant-baseline', 'text-anchor', 'font-family', 'font-size', 'font-weight'];
-                  for (let i = 0; i < Math.min(srcTexts.length, dstTexts.length); i++) {
-                    for (const attr of attrsToPreserve) {
-                      const val = srcTexts[i].getAttribute(attr);
-                      if (val) dstTexts[i].setAttribute(attr, val);
-                    }
-                  }
-                };
-                preserveTextAttrs(yAxisSvg, yAxisClone);
-                preserveTextAttrs(chartSvg, chartClone);
-
-                const serializer = new XMLSerializer();
-                const svgString = serializer.serializeToString(combinedSvg);
-                const svgWithDeclaration = `<?xml version="1.0" encoding="UTF-8"?>\n${svgString}`;
-                const blob = new Blob([svgWithDeclaration], { type: 'image/svg+xml' });
-                const url = URL.createObjectURL(blob);
-                const baseName = conservationFile ? conservationFile.split('/').pop()?.replace(/\.[^.]+$/, '') : 'conservation';
-                const fileName = `${baseName || 'conservation'}_barplot.svg`;
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = fileName;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(url);
+                const baseName = conservationFile.split('/').pop()?.replace(/\.[^.]+$/, '');
+                saveAxisAndChart(
+                  `${baseName || 'conservation'}_barplot.svg`,
+                  yAxisContainerRef.current,
+                  chartContainerRef.current
+                );
               }}
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border text-sm hover:bg-accent"
               data-action="download-conservation"

@@ -47,7 +47,10 @@ import { Download } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { receptorFamily } from '@/lib/receptor-family';
 import AlignmentWarning from '@/components/AlignmentWarning';
+import { conservationByResidue } from '@/lib/conservation';
+import { saveFile } from '@/lib/download';
 import { notInAlignment } from '@/lib/family-alignment';
+import { readFastaFile } from '@/lib/receptorComparison';
 
 const MultiReceptorLogoChart = dynamic(
   () => import('@/components/MultiReceptorLogoChart'),
@@ -168,63 +171,19 @@ export default function ReceptorTablePage() {
     form.setValue('minOrthologs', receptorNames);
   };
 
-  async function readFastaFile(fastaFilePath: string) {
+  async function loadFamilyAlignment(path: string) {
     try {
-      const response = await fetch(fastaFilePath);
-      if (!response.ok) throw new Error(`Failed to load FASTA file: ${fastaFilePath}`);
-      const fastaData = await response.text();
-
-      const sequences: { [key: string]: string } = {};
-      let currentHeader: string | null = null;
-
-      fastaData.split('\n').forEach(line => {
-        if (line.startsWith('>')) {
-          const parts = line.slice(1).trim().split('|');
-          if (parts.length >= 3) {
-            const genePart = parts[2].split('_')[0];
-            currentHeader = genePart;
-            sequences[currentHeader] = '';
-          } else {
-            console.warn(`Unexpected FASTA header format: ${line}`);
-            currentHeader = null;
-          }
-        } else if (currentHeader) {
-          sequences[currentHeader] += line.trim();
-        }
-      });
-
-      return sequences;
+      return await readFastaFile(path);
     } catch (error) {
       toast.error('Failed to read FASTA file');
       throw error;
     }
   }
 
-  async function readConservationData(conservationFilePath: string) {
+  async function loadConservation(path: string) {
     try {
-      const response = await fetch(conservationFilePath);
-      if (!response.ok) return {};
-
-      const data = await response.text();
-      const conservationData: { [key: string]: ConservationData } = {};
-
-      data.split('\n').forEach(line => {
-        const parts = line.split('\t');
-        if (parts[0] && parts[0].trim().toLowerCase() === 'residue_number') return;
-
-        if (parts.length >= 6) {
-          const resNum = parts[0].trim();
-          conservationData[resNum] = {
-            conservation: parseFloat(parts[1].trim()),
-            conservedAA: parts[2],
-            aa: parts[3].trim(),
-            region: parts[4].trim(),
-            gpcrdb: parts[5].trim(),
-          };
-        }
-      });
-
-      return conservationData;
+      const response = await fetch(path);
+      return response.ok ? conservationByResidue(await response.text()) : {};
     } catch (error) {
       toast.error('Failed to read conservation data', {
         description: error instanceof Error ? error.message : 'An unknown error occurred',
@@ -375,7 +334,7 @@ export default function ReceptorTablePage() {
       }
 
       const fastaFilePath = `/alignments/class${receptorClass}_humans_MSA.fasta`;
-      const sequences = await readFastaFile(fastaFilePath);
+      const sequences = await loadFamilyAlignment(fastaFilePath);
 
       const allReceptors = [referenceReceptor, ...(targetReceptors as Receptor[])];
       const missing = allReceptors.filter(r => !sequences[r.geneName]).map(r => r.geneName);
@@ -393,7 +352,7 @@ export default function ReceptorTablePage() {
           if (!receptor.gpcrdbId) return Promise.resolve(null);
 
           const conservationFilePath = `/conservation_files/${receptor.geneName}_conservation.txt`;
-          return readConservationData(conservationFilePath)
+          return loadConservation(conservationFilePath)
             .then(data => ({ geneName: receptor.geneName, data }))
             .catch(() => ({ geneName: receptor.geneName, data: {} }));
         });
@@ -688,15 +647,7 @@ export default function ReceptorTablePage() {
                   resultColumns.map(col => row[col] || '-').join('\t')
                 );
                 const tsvContent = [headers, ...rows].join('\n');
-                const blob = new Blob([tsvContent], { type: 'text/tab-separated-values' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'residue_mapping.tsv';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
+                saveFile('residue_mapping.tsv', tsvContent, 'text/tab-separated-values');
               }}
             >
               <Download className="h-4 w-4" />
