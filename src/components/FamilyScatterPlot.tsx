@@ -6,6 +6,7 @@ import type { Axis, BrushBehavior, D3BrushEvent, NumberValue, Selection } from '
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BACKGROUND_FAMILIES } from '@/lib/superfamilyBackground';
+import useIsDark from '@/hooks/useIsDark';
 
 type MappingPosition = {
   residueCounts?: Record<string, number>;
@@ -77,23 +78,9 @@ const FamilyScatterPlot: React.FC<Props> = ({ fastaNames, onSelectionChange, hei
   const [brushBox, setBrushBox] = useState<{ e0: number; e1: number; c0: number; c1: number } | null>(null);
   const [useThresholdMode, setUseThresholdMode] = useState(false);
   const [threshold, setThreshold] = useState<number>(70);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const isDarkMode = useIsDark();
 
   const svgRef = useRef<SVGSVGElement | null>(null);
-
-  // Detect dark mode
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDarkMode(document.documentElement.classList.contains('dark'));
-    };
-    checkDarkMode();
-    
-    // Watch for dark mode changes
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    
-    return () => observer.disconnect();
-  }, []);
 
   // The y axis changes units (% vs number of families) with the mode, so the brushed ranges do not
   // carry over a mode switch; they do carry over a change of alignment or families.

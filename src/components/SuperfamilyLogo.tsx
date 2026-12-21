@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 import * as d3 from 'd3';
 import { Download } from 'lucide-react';
 import { isBackgroundFamily } from '@/lib/superfamilyBackground';
+import { aminoAcidGroups } from '@/lib/amino-acid-colors';
+import useIsDark from '@/hooks/useIsDark';
 
 interface PositionLogoData {
   position: number;
@@ -93,16 +95,6 @@ interface Props {
   showConfidenceBars?: boolean;
 }
 
-// Define amino acid groups and their default colors (same as MultiReceptorLogoChart)
-const aminoAcidGroups = {
-  aromatic: { residues: ['W', 'Y', 'H', 'F'], color: '#FCB315', label: 'Aromatic (WYHF)' },
-  polar: { residues: ['S', 'T', 'Q', 'N'], color: '#7D2985', label: 'Polar (STQN)' },
-  small: { residues: ['P', 'G', 'A'], color: '#231F20', label: 'Small (PGA)' },
-  acidic: { residues: ['E', 'D'], color: '#DD6030', label: 'Acidic (ED)' },
-  basic: { residues: ['R', 'K'], color: '#7CAEC4', label: 'Basic (RK)' },
-  hydrophobic: { residues: ['V', 'C', 'I', 'M', 'L'], color: '#B4B4B4', label: 'Hydrophobic (VCIML)' }
-};
-
 // Class to representative sequence mapping
 // Representative mapping retained in case of future use
 // const classToRepresentative: Record<string, string> = {
@@ -156,7 +148,7 @@ const splitKingdomRow = (rowName: string): { parent: string; kingdom: string | n
 const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotDisplayName, filteredPositions, onSelectedAlignmentsChange, selectedAlignmentsExternal, showReferenceRowsExternal, showProteinRegionsExternal, regionSourceAlignmentExternal, rowHeightExternal, minConservationThresholdExternal, minFamiliesCountExternal, mappingsDir = 'superfamily_logo_mappings', minMappingConfidence = 0, showConfidenceBars = false }) => {
   const yAxisContainerRef = useRef<HTMLDivElement>(null);
   const chartContainerRef = useRef<HTMLDivElement>(null);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const isDarkMode = useIsDark();
   const [mappingsLoaded, setMappingsLoaded] = useState(false);
   const [mappingData, setMappingData] = useState<Record<string, FamilyMappingData>>({});
   
@@ -319,23 +311,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
   const [processedReceptorData, setProcessedReceptorData] = useState<ReceptorLogoData[]>([]);
   // Removed processing flag; we keep the plot mounted during processing
   // const [isProcessing, setIsProcessing] = useState(false);
-
-  // Track theme changes
-  useEffect(() => {
-    const updateTheme = () => {
-      setIsDarkMode(document.documentElement.classList.contains('dark'));
-    };
-    
-    updateTheme();
-    
-    const observer = new MutationObserver(updateTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
-    
-    return () => observer.disconnect();
-  }, []);
 
   // State for customizable colors
   const [groupColors, setGroupColors] = useState(() => {

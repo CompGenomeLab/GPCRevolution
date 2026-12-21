@@ -1,8 +1,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import { parseConservation, residueTooltip, type ConservationRow } from '@/lib/conservation';
+import { CONSERVED_COLOR } from '@/lib/figure-colors';
 
 export function useSnakePlotTooltip() {
-  const [fillColor, setFillColor] = useState('#B7B7EB');
+  const [fillColor, setFillColor] = useState(CONSERVED_COLOR);
   const [textColor, setTextColor] = useState('#000000');
   
   // React state-based tooltip

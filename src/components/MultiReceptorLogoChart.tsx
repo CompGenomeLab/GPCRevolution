@@ -4,6 +4,9 @@ import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom';
 import * as d3 from 'd3';
 import type { ConservationData, ResidueMapping } from '@/types/comparison';
+import { aminoAcidGroups } from '@/lib/amino-acid-colors';
+import useIsDark from '@/hooks/useIsDark';
+import { REGION_COLORS } from '@/lib/figure-colors';
 
 
 interface PositionLogoData {
@@ -34,16 +37,6 @@ interface MultiReceptorLogoChartProps {
   onLogoHeightChange?: (height: number) => void;
 }
 
-// Define amino acid groups and their default colors
-const aminoAcidGroups = {
-  aromatic: { residues: ['W', 'Y', 'H', 'F'], color: '#FCB315', label: 'Aromatic (WYHF)' },
-  polar: { residues: ['S', 'T', 'Q', 'N'], color: '#7D2985', label: 'Polar (STQN)' },
-  small: { residues: ['P', 'G', 'A'], color: '#231F20', label: 'Small (PGA)' },
-  acidic: { residues: ['E', 'D'], color: '#DD6030', label: 'Acidic (ED)' },
-  basic: { residues: ['R', 'K'], color: '#7CAEC4', label: 'Basic (RK)' },
-  hydrophobic: { residues: ['V', 'C', 'I', 'M', 'L'], color: '#B4B4B4', label: 'Hydrophobic (VCIML)' }
-};
-
 type RegionGroup = { region: string; startPosition: number; endPosition: number };
 
 const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({ 
@@ -55,7 +48,7 @@ const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({
 }) => {
   const yAxisContainerRef = useRef<HTMLDivElement>(null);
   const chartContainerRef = useRef<HTMLDivElement>(null);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const isDarkMode = useIsDark();
   
   // Local state for height text input (only commits on Enter/blur)
   const [heightInputValue, setHeightInputValue] = useState(String(logoHeight));
@@ -82,23 +75,6 @@ const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({
     y: number;
     content: string;
   }>({ visible: false, x: 0, y: 0, content: '' });
-
-  // Track theme changes
-  useEffect(() => {
-    const updateTheme = () => {
-      setIsDarkMode(document.documentElement.classList.contains('dark'));
-    };
-    
-    updateTheme();
-    
-    const observer = new MutationObserver(updateTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
-    
-    return () => observer.disconnect();
-  }, []);
 
   // State for customizable colors
   const [groupColors, setGroupColors] = useState(() => {
@@ -641,7 +617,6 @@ const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({
       const totalHeight = (logoAreaHeight + gapBetweenReceptors) * data.length - gapBetweenReceptors + 
                          infoRowHeight + regionBlockHeight + margin.top + margin.bottom + 8;
 
-      const pastelColors = ['#FFFACD', '#E6E6FA'];
 
       // Get region data from reference receptor
       const referenceData = data.find(d => d.receptorName === referenceReceptor) || data[0];
@@ -649,7 +624,7 @@ const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({
       let colorIndex = 0;
       referenceData.logoData.forEach(d => {
         if (!(d.region in regionColorMapping)) {
-          regionColorMapping[d.region] = pastelColors[colorIndex % pastelColors.length];
+          regionColorMapping[d.region] = REGION_COLORS[colorIndex % REGION_COLORS.length];
           colorIndex += 1;
         }
       });

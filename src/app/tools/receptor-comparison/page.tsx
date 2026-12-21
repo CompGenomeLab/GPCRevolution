@@ -37,6 +37,7 @@ import {
   mapAllData, 
   categorizeResidues 
 } from '@/lib/receptorComparison';
+import { categoryOrder, defaultCategoryColors, getCategoryLabels } from '@/lib/comparison-categories';
 
 // Form schema type for compatibility
 interface FormData {
@@ -44,20 +45,6 @@ interface FormData {
   receptor2: string;
   threshold: number;
 }
-
-const getCategoryLabels = (receptor1Name?: string, receptor2Name?: string) => ({
-  common: 'Common Residues',
-  specific_both: 'Specifically Conserved for Both',
-  specific1: `Specifically Conserved for ${receptor1Name || 'Receptor 1'}`,
-  specific2: `Specifically Conserved for ${receptor2Name || 'Receptor 2'}`,
-});
-
-const categoryOrder = {
-  common: 0,
-  specific_both: 1,
-  specific1: 2,
-  specific2: 3,
-};
 
 const columnHelper = createColumnHelper<CategorizedResidue>();
 
@@ -409,12 +396,7 @@ export default function ReceptorComparisonPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [initialResult, setInitialResult] = useState<ComparisonResult | null>(null);
-  const [colorMap, setColorMap] = useState<Record<string, string>>({
-    'Common Residues': '#E6E6FA',
-    'Specifically Conserved for Both': '#A85638',
-    'Specifically Conserved for Receptor 1': '#FFF9C2',
-    'Specifically Conserved for Receptor 2': '#8F9871',
-  });
+  const [colorMap, setColorMap] = useState<Record<string, string>>(() => defaultCategoryColors());
 
   // Update color map keys with actual gene names when result is available
   useEffect(() => {
@@ -439,15 +421,8 @@ export default function ReceptorComparisonPage() {
         }
         
         // Ensure all required keys exist with default values
-        const categoryLabels = getCategoryLabels(receptor1.geneName, receptor2.geneName);
-        Object.values(categoryLabels).forEach(label => {
-          if (!newColorMap[label]) {
-            // Provide default colors for missing keys
-            if (label === 'Common Residues') newColorMap[label] = '#E6E6FA';
-            else if (label === 'Specifically Conserved for Both') newColorMap[label] = '#A85638';
-            else if (label === newKey1) newColorMap[label] = '#FFF9C2';
-            else if (label === newKey2) newColorMap[label] = '#8F9871';
-          }
+        Object.entries(defaultCategoryColors(receptor1.geneName, receptor2.geneName)).forEach(([label, color]) => {
+          if (!newColorMap[label]) newColorMap[label] = color;
         });
         
         return newColorMap;

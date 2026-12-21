@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { LiteratureGenome, LiteratureIndex, LiteratureRow, LiteratureStep, LiteratureStudy } from '@/types/species';
 import { LINK, PageBadge, Section, SortTh, Taxonomy, TipCell, downloadTsv, fmtInt } from './parts';
 
-const RED = 'text-[#b3261e]';
+const RED = 'text-removed';
 
 /** How a sequence was matched to a protein of ours (field 6 of a row). */
 const MATCH_LABEL: Record<LiteratureRow[6], string> = { m: 'Direct match', i: 'Loose match', '': 'No hit' };

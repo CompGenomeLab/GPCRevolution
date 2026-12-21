@@ -5,6 +5,9 @@ import { createPortal } from 'react-dom';
 import * as d3 from 'd3';
 import { Download } from 'lucide-react';
 import type { ResidueMapping } from '@/types/comparison';
+import { aminoAcidGroups } from '@/lib/amino-acid-colors';
+import useIsDark from '@/hooks/useIsDark';
+import { REGION_COLORS } from '@/lib/figure-colors';
 
 interface PositionLogoData {
   position: number;
@@ -31,15 +34,6 @@ interface CustomMultiReceptorLogoProps {
   alignmentData: Record<string, { header: string; sequence: string }[]>; // In-memory alignment data
 }
 
-const aminoAcidGroups = {
-  aromatic: { residues: ['W', 'Y', 'H', 'F'], color: '#FCB315', label: 'Aromatic (WYHF)' },
-  polar: { residues: ['S', 'T', 'Q', 'N'], color: '#7D2985', label: 'Polar (STQN)' },
-  small: { residues: ['P', 'G', 'A'], color: '#231F20', label: 'Small (PGA)' },
-  acidic: { residues: ['E', 'D'], color: '#DD6030', label: 'Acidic (ED)' },
-  basic: { residues: ['R', 'K'], color: '#7CAEC4', label: 'Basic (RK)' },
-  hydrophobic: { residues: ['V', 'C', 'I', 'M', 'L'], color: '#B4B4B4', label: 'Hydrophobic (VCIML)' }
-};
-
 type RegionGroup = { region: string; startPosition: number; endPosition: number };
 
 const CustomMultiReceptorLogo: React.FC<CustomMultiReceptorLogoProps> = ({ 
@@ -50,7 +44,7 @@ const CustomMultiReceptorLogo: React.FC<CustomMultiReceptorLogoProps> = ({
 }) => {
   const yAxisContainerRef = useRef<HTMLDivElement>(null);
   const chartContainerRef = useRef<HTMLDivElement>(null);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const isDarkMode = useIsDark();
   
   const [tooltip, setTooltip] = useState<{
     visible: boolean;
@@ -58,19 +52,6 @@ const CustomMultiReceptorLogo: React.FC<CustomMultiReceptorLogoProps> = ({
     y: number;
     content: string;
   }>({ visible: false, x: 0, y: 0, content: '' });
-
-  useEffect(() => {
-    const updateTheme = () => {
-      setIsDarkMode(document.documentElement.classList.contains('dark'));
-    };
-    updateTheme();
-    const observer = new MutationObserver(updateTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
-    return () => observer.disconnect();
-  }, []);
 
   const [groupColors, setGroupColors] = useState(() => {
     const colors: Record<string, string> = {};
@@ -425,14 +406,13 @@ const CustomMultiReceptorLogo: React.FC<CustomMultiReceptorLogoProps> = ({
       const totalHeight = (logoAreaHeight + gapBetweenReceptors) * data.length - gapBetweenReceptors + 
                          infoRowHeight + regionBlockHeight + margin.top + margin.bottom + 8;
 
-      const pastelColors = ['#FFFACD', '#E6E6FA'];
 
       const referenceData = data.find(d => d.receptorName === referenceReceptor) || data[0];
       const regionColorMapping: Record<string, string> = {};
       let colorIndex = 0;
       referenceData.logoData.forEach(d => {
         if (!(d.region in regionColorMapping)) {
-          regionColorMapping[d.region] = pastelColors[colorIndex % pastelColors.length];
+          regionColorMapping[d.region] = REGION_COLORS[colorIndex % REGION_COLORS.length];
           colorIndex += 1;
         }
       });

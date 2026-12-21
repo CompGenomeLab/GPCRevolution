@@ -5,6 +5,9 @@ import * as d3 from 'd3';
 import { Download } from 'lucide-react';
 import useCleanedSequences from '@/hooks/useCleanedSequence';
 import type { CategorizedResidue } from '@/types/comparison';
+import { aminoAcidGroups } from '@/lib/amino-acid-colors';
+import useIsDark from '@/hooks/useIsDark';
+import { defaultCategoryColors, getCategoryLabels } from '@/lib/comparison-categories';
 
 interface Position {
   residue1: CategorizedResidue | null;
@@ -35,23 +38,6 @@ interface DualSequenceLogoChartProps {
   onColorMapChange?: (newColorMap: Record<string, string>) => void;
 }
 
-// Define amino acid groups and their default colors
-const aminoAcidGroups = {
-  aromatic: { residues: ['W', 'Y', 'H', 'F'], color: '#FCB315', label: 'Aromatic (WYHF)' },
-  polar: { residues: ['S', 'T', 'Q', 'N'], color: '#7D2985', label: 'Polar (STQN)' },
-  small: { residues: ['P', 'G', 'A'], color: '#231F20', label: 'Small (PGA)' },
-  acidic: { residues: ['E', 'D'], color: '#DD6030', label: 'Acidic (ED)' },
-  basic: { residues: ['R', 'K'], color: '#7CAEC4', label: 'Basic (RK)' },
-  hydrophobic: { residues: ['V', 'C', 'I', 'M', 'L'], color: '#B4B4B4', label: 'Hydrophobic (VCIML)' }
-};
-
-const getCategoryLabels = (receptor1Name?: string, receptor2Name?: string) => ({
-  common: 'Common Residues',
-  specific_both: 'Specifically Conserved for Both',
-  specific1: `Specifically Conserved for ${receptor1Name || 'Receptor 1'}`,
-  specific2: `Specifically Conserved for ${receptor2Name || 'Receptor 2'}`,
-});
-
 const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({ 
   categorizedResidues, 
   receptor1Name, 
@@ -65,7 +51,7 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
 }) => {
   const yAxisContainerRef = useRef<HTMLDivElement>(null);
   const chartContainerRef = useRef<HTMLDivElement>(null);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const isDarkMode = useIsDark();
   
   // State for customizable amino acid colors
   const [groupColors, setGroupColors] = useState(() => {
@@ -152,23 +138,6 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
     }
   }, [receptor1Alignment, receptor2Alignment]);
 
-  // Track theme changes
-  useEffect(() => {
-    const updateTheme = () => {
-      setIsDarkMode(document.documentElement.classList.contains('dark'));
-    };
-    
-    updateTheme();
-    
-    const observer = new MutationObserver(updateTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
-    
-    return () => observer.disconnect();
-  }, []);
-
   // Cache for loaded SVG paths
   const svgPathCache = useRef<Record<string, { path: string; viewBox: string; transformAttr?: string }>>({});
 
@@ -206,14 +175,7 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
   // Function to reset category colors to defaults
   const resetCategoryColors = () => {
     if (onColorMapChange) {
-      const categoryLabels = getCategoryLabels(receptor1Name, receptor2Name);
-      const defaultCategoryColors = {
-        [categoryLabels.common]: '#E6E6FA',
-        [categoryLabels.specific_both]: '#A85638',
-        [categoryLabels.specific1]: '#FFF9C2',
-        [categoryLabels.specific2]: '#8F9871',
-      };
-      onColorMapChange(defaultCategoryColors);
+      onColorMapChange(defaultCategoryColors(receptor1Name, receptor2Name));
     }
   };
 

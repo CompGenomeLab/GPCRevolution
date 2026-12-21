@@ -10,6 +10,7 @@ import { gradientColor } from '@/lib/structure/gradient';
 import type { HoveredResidue } from './MolstarViewer';
 import StructurePanel from './StructurePanel';
 import { useStructure } from './useStructure';
+import { CONSERVED_COLOR } from '@/lib/figure-colors';
 
 /**
  * What colors the structure. Both run from 0 (not conserved) to 100 (conserved) on the controls, so that they work the same
@@ -71,7 +72,7 @@ function ValueHistogram({
 }
 
 /** default color of high conservation: that of the snake plot, or a yellow that is easier to see on the dark background */
-const HIGH = { light: '#b7b7eb', dark: '#fcb315' };
+const HIGH = { light: CONSERVED_COLOR, dark: '#fcb315' };
 const SWATCH = 'h-6 w-6 shrink-0 cursor-pointer rounded border';
 
 /** The color scale: a color picker below each end, and a handle for the middle color: drag it to move it, click it to pick its color. */
@@ -350,7 +351,7 @@ export default function StructureSection({ geneName, accession, conservationFile
               type="button"
               onClick={() => setMetric(key)}
               aria-pressed={metric === key}
-              className={`px-3 py-1.5 ${metric === key ? 'bg-[#424874] text-white' : 'hover:bg-accent'}`}
+              className={`px-3 py-1.5 ${metric === key ? 'bg-brand text-white' : 'hover:bg-accent'}`}
             >
               {METRICS[key].label}
             </button>

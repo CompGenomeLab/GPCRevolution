@@ -5,6 +5,7 @@ import * as d3 from 'd3';
 import type { NumberValue } from 'd3';
 import { Download } from 'lucide-react';
 import { newerVersionLine } from '@/lib/uniprot-version';
+import { BRAND_NAVY, REGION_COLORS } from '@/lib/figure-colors';
 
 export interface ConservationDatum {
   residue: number;
@@ -154,14 +155,13 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
       gapBeforeRegion -
       regionBlockHeight;
 
-    const pastelColors = ['#FFFACD', '#E6E6FA'];
 
     /* ---------- Color mapping for regions ---------- */
     const regionColorMapping: Record<string, string> = {};
     let colorIdx = 0;
     conservationData.forEach(d => {
       if (!(d.region in regionColorMapping)) {
-        regionColorMapping[d.region] = pastelColors[colorIdx % pastelColors.length];
+        regionColorMapping[d.region] = REGION_COLORS[colorIdx % REGION_COLORS.length];
         colorIdx += 1;
       }
     });
@@ -214,7 +214,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
       .enter()
       .append('rect')
       .attr('class', 'bar')
-      .attr('fill', '#424874')
+      .attr('fill', BRAND_NAVY)
       .attr('x', d => x(d.residue.toString())!)
       .attr('y', d => y(d.conservation))
       .attr('width', x.bandwidth())

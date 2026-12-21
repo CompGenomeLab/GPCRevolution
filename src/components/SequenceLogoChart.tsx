@@ -5,6 +5,9 @@ import { createPortal } from 'react-dom';
 import * as d3 from 'd3';
 import useCleanedSequences from '@/hooks/useCleanedSequence';
 import { newerVersionLine } from '@/lib/uniprot-version';
+import { aminoAcidGroups } from '@/lib/amino-acid-colors';
+import useIsDark from '@/hooks/useIsDark';
+import { REGION_COLORS } from '@/lib/figure-colors';
 // Removed Button usage in favor of unified styled buttons
 
 interface Sequence {
@@ -33,23 +36,13 @@ interface SequenceLogoChartProps {
   height?: number;
 }
 
-// Define amino acid groups and their default colors
-const aminoAcidGroups = {
-  aromatic: { residues: ['W', 'Y', 'H', 'F'], color: '#FCB315', label: 'Aromatic (WYHF)' },
-  polar: { residues: ['S', 'T', 'Q', 'N'], color: '#7D2985', label: 'Polar (STQN)' },
-  small: { residues: ['P', 'G', 'A'], color: '#231F20', label: 'Small (PGA)' },
-  acidic: { residues: ['E', 'D'], color: '#DD6030', label: 'Acidic (ED)' },
-  basic: { residues: ['R', 'K'], color: '#7CAEC4', label: 'Basic (RK)' },
-  hydrophobic: { residues: ['V', 'C', 'I', 'M', 'L'], color: '#B4B4B4', label: 'Hydrophobic (VCIML)' }
-};
-
 type RegionGroup = { region: string; startResidue: number; endResidue: number };
 
 const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conservationFile, alignmentPath, onLoaded, height = 242 }) => {
   const yAxisContainerRef = useRef<HTMLDivElement>(null);
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const [loadedSequences, setLoadedSequences] = useState<Sequence[]>([]);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const isDarkMode = useIsDark();
   
   // State for tooltip
   const [tooltip, setTooltip] = useState<{
@@ -118,25 +111,6 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
     }
   }, [alignmentPath, sequences, onLoaded]);
 
-  // Track theme changes
-  useEffect(() => {
-    const updateTheme = () => {
-      setIsDarkMode(document.documentElement.classList.contains('dark'));
-    };
-    
-    // Initial check
-    updateTheme();
-    
-    // Watch for theme changes
-    const observer = new MutationObserver(updateTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
-    
-    return () => observer.disconnect();
-  }, []);
-  
   // Use the same filtering logic as MSAVisualization
   const cleanedSequences = useCleanedSequences(loadedSequences);
   
@@ -486,14 +460,13 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
         gapBeforeRegion -
         regionBlockHeight;
 
-      const pastelColors = ['#FFFACD', '#E6E6FA'];
 
       /* ---------- Color mapping for regions ---------- */
       const regionColorMapping: Record<string, string> = {};
       let colorIndex = 0;
       data.forEach(d => {
         if (!(d.region in regionColorMapping)) {
-          regionColorMapping[d.region] = pastelColors[colorIndex % pastelColors.length];
+          regionColorMapping[d.region] = REGION_COLORS[colorIndex % REGION_COLORS.length];
           colorIndex += 1;
         }
       });

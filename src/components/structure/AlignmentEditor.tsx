@@ -376,7 +376,7 @@ function Row({ columns, human, chain, match, automatic, selected }: RowProps) {
           const differs = c.human !== null && human[c.human] !== aa;
           const changed = match.get(residue) !== automatic.get(residue);
           const background = isSelected
-            ? `cursor-grab bg-[#424874] ${differs ? 'text-orange-300' : 'text-white'}`
+            ? `cursor-grab bg-brand ${differs ? 'text-orange-300' : 'text-white'}`
             : `cursor-text ${differs ? 'bg-orange-400/50' : ''} ${author ? '' : 'opacity-40'}`;
           return (
             <span key={i} data-residue={residue} className={`${background} ${changed ? 'underline' : ''}`}>

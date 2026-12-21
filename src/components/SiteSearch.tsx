@@ -126,12 +126,12 @@ export function SiteSearch({ variant = 'compact', className, scope: scopeProp, o
 
   return (
     <div ref={ref} className={cn('relative flex items-stretch rounded-lg border bg-popover text-popover-foreground',
-      hero ? 'border-2 border-[#424874]' : 'border-[#424874]/60 dark:border-[#E6E6FA]/50', className)}>
+      hero ? 'border-2 border-brand' : 'border-brand/60 dark:border-brand-soft/50', className)}>
       {/* scope dropdown, drawn as part of the box: no fill or border of its own, a thin divider before the input */}
       <Select value={scope} onValueChange={v => { setScope(v as SearchScope); run(value, v as SearchScope); }}>
         <SelectTrigger aria-label="What to search"
-                       className={cn('shrink-0 cursor-pointer items-center gap-1 self-center rounded-r-none border-0 bg-transparent py-0 font-medium leading-none text-[#424874] shadow-none',
-                         'hover:bg-muted/50 focus-visible:ring-0 dark:bg-transparent dark:text-[#E6E6FA] dark:hover:bg-muted/50',
+                       className={cn('shrink-0 cursor-pointer items-center gap-1 self-center rounded-r-none border-0 bg-transparent py-0 font-medium leading-none text-brand shadow-none',
+                         'hover:bg-muted/50 focus-visible:ring-0 dark:bg-transparent dark:text-brand-soft dark:hover:bg-muted/50',
                          // the trigger's own data-[size] height wins over a plain h-*, so match the input height there
                          hero ? 'pl-4 pr-2 text-base data-[size=default]:h-14' : 'pl-3 pr-1.5 text-sm data-[size=default]:h-9')}>
           <SelectValue />

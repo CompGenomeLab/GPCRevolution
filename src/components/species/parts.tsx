@@ -173,7 +173,7 @@ export function downloadTsv(name: string, header: string[], rows: (string | numb
  * from published studies. */
 export function PageBadge({ kind, className = '' }: { kind: 'beta' | 'literature'; className?: string }) {
   const style = kind === 'beta'
-    ? 'bg-[#424874]/10 text-[#424874] dark:bg-[#E6E6FA]/15 dark:text-[#E6E6FA]'
+    ? 'bg-brand/10 text-brand dark:bg-brand-soft/15 dark:text-brand-soft'
     : 'bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-300';
   return (
     <span className={`rounded-sm px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${style} ${className}`}>

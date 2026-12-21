@@ -17,7 +17,7 @@ const DATA_DIR = '/species';
 const LITERATURE_DIR = '/species/literature';
 const DEFAULT_TAXID = '9606';
 const CUTOFF = 0.8;
-const RED = 'text-[#b3261e]';
+const RED = 'text-removed';
 const AMBER = 'text-amber-700 dark:text-amber-400';
 
 /** Outcome filters of the sequence table. */

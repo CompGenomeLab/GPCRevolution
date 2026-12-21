@@ -239,7 +239,7 @@ export default function ComparisonStructure({ receptors, residues, labels, color
               type="button"
               onClick={() => setShown(index as 0 | 1)}
               aria-pressed={shown === index}
-              className={`px-3 py-1.5 ${shown === index ? 'bg-[#424874] text-white' : 'hover:bg-accent'}`}
+              className={`px-3 py-1.5 ${shown === index ? 'bg-brand text-white' : 'hover:bg-accent'}`}
             >
               {receptor.geneName}
             </button>

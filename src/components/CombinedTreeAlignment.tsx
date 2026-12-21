@@ -3,6 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import useCleanedSequences from '@/hooks/useCleanedSequence';
 import useMonoFont from '@/hooks/useMonoFont';
+import useIsDark from '@/hooks/useIsDark';
+import { aminoAcidColor } from '@/lib/amino-acid-colors';
 
 type NewickNode = {
   name?: string;
@@ -221,42 +223,7 @@ export function CombinedTreeAlignment({
   receptor,
 }: CombinedTreeAlignmentProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  // Mirror site-wide dark mode like other components (SequenceLogoChart, etc.)
-  // Initialize synchronously from document to avoid a light→dark flash on first paint
-  const [detectedDarkMode, setDetectedDarkMode] = useState<boolean>(() => {
-    try {
-      const html = typeof document !== 'undefined' ? document.documentElement : null;
-      const body = typeof document !== 'undefined' ? document.body : null;
-      if (!html || !body) return false;
-      const hasDarkClass = html.classList.contains('dark') || body.classList.contains('dark');
-      const hasDarkData = html.getAttribute('data-theme') === 'dark' || body.getAttribute('data-theme') === 'dark';
-      return hasDarkClass || hasDarkData;
-    } catch {
-      return false;
-    }
-  });
-  useEffect(() => {
-    const updateTheme = () => {
-      try {
-        const html = document.documentElement;
-        const body = document.body;
-        const hasDarkClass = html.classList.contains('dark') || body.classList.contains('dark');
-        const hasDarkData = html.getAttribute('data-theme') === 'dark' || body.getAttribute('data-theme') === 'dark';
-        setDetectedDarkMode(hasDarkClass || hasDarkData);
-      } catch {
-        setDetectedDarkMode(false);
-      }
-    };
-    updateTheme();
-    const htmlObserver = new MutationObserver(updateTheme);
-    const bodyObserver = new MutationObserver(updateTheme);
-    htmlObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
-    if (document.body) bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
-    return () => {
-      htmlObserver.disconnect();
-      bodyObserver.disconnect();
-    };
-  }, []);
+  const detectedDarkMode = useIsDark({ immediate: true });
   // Effective dark mode: explicit prop wins when provided; otherwise use detected
   const effectiveDarkMode = typeof isDarkMode === 'boolean' ? isDarkMode : detectedDarkMode;
   const [containerSize, setContainerSize] = useState<{ w: number; h: number }>({ w: width || 800, h: height || 500 });
@@ -1083,7 +1050,7 @@ function AlignmentOnly({
               x={xStart + i * charWidth + charWidth / 2}
               dy={0}
               textAnchor="middle"
-              fill={residueColor(residue, isDarkMode)}
+              fill={aminoAcidColor(residue, isDarkMode)}
             >
               {residue}
             </tspan>
@@ -1095,35 +1062,6 @@ function AlignmentOnly({
 
   return <g>{rows}</g>;
 }
-function residueColor(residue: string, isDarkMode: boolean = false): string | undefined {
-  // Light mode colors
-  const lightMapping: Record<string, string> = {
-    FCB315: 'WYHF',
-    '7D2985': 'STQN',
-    '231F20': 'PGA',
-    DD6030: 'ED',
-    '7CAEC4': 'RK',
-    B4B4B4: 'VCIML',
-  };
-  
-  // Dark mode colors (adjusted for better contrast)
-  const darkMapping: Record<string, string> = {
-    'FFD700': 'WYHF', // Gold for aromatic
-    'DA70D6': 'STQN', // Orchid for polar
-    'F0F0F0': 'PGA',  // Light gray for small (inverted)
-    'FF6347': 'ED',   // Tomato for acidic
-    '87CEEB': 'RK',   // Sky blue for basic
-    'C0C0C0': 'VCIML', // Silver for hydrophobic
-  };
-  
-  const mapping = isDarkMode ? darkMapping : lightMapping;
-  const ch = residue.toUpperCase();
-  for (const [hex, acids] of Object.entries(mapping)) {
-    if (acids.includes(ch)) return `#${hex}`;
-  }
-  return undefined;
-}
-
 export default CombinedTreeAlignment;
 
 function SimpleScaleBar({

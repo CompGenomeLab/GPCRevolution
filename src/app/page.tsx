@@ -85,7 +85,7 @@ export default function Home() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-[#424874] via-[#434E71] to-[#424874] text-white py-12 sm:py-20 px-4 sm:px-0">
+      <section className="bg-gradient-to-br from-brand via-brand-mid to-brand text-white py-12 sm:py-20 px-4 sm:px-0">
         <RootContainer className="text-center">
           <div className="max-w-4xl mx-auto">
             {/* Search Section */}
@@ -178,10 +178,10 @@ export default function Home() {
               const Icon = card?.icon ?? BarChart3;
               return (
                 <Link key={tool.href} href={tool.href} className="group block rounded-xl">
-                  <Card className="h-full hover:shadow-lg transition-all duration-300 border-2 hover:border-[#424874]/20 dark:hover:border-[#E6E6FA]/20">
+                  <Card className="h-full hover:shadow-lg transition-all duration-300 border-2 hover:border-brand/20 dark:hover:border-brand-soft/20">
                     <CardHeader className="pb-3 sm:pb-6">
                       <div className="flex items-center gap-2">
-                        <Icon className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 group-hover:scale-110 transition-transform text-[#424874] dark:text-[#E6E6FA]" />
+                        <Icon className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 group-hover:scale-110 transition-transform text-brand dark:text-brand-soft" />
                         <CardTitle className="text-foreground text-base sm:text-lg">{tool.title}</CardTitle>
                         {tool.beta && <BetaBadge />}
                       </div>

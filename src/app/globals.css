@@ -37,6 +37,12 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* the site's navy (figures: src/lib/figure-colors.ts), its dark-mode partner, the middle of the home page banner, and
+     the red of removed sequences */
+  --color-brand: #424874;
+  --color-brand-soft: #E6E6FA;
+  --color-brand-mid: #434E71;
+  --color-removed: #b3261e;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -113,23 +119,12 @@
 }
 
 
-/* Tree coloring */
-:root {
-  --tree-colour: #000;     /* light-mode lines + labels   */
-  --node-colour: #424874;  /* light-mode node circles     */
-}
-
-.dark {
-  --tree-colour: #e5e7eb;  /* slate-200 — near-white      */
-  --node-colour: #a5b4ff;  /* indigo-300 — light indigo   */
-}
-
 /* Range input slider styling */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   height: 0.375rem;
-  background: #F5F2ED;
+  background: var(--secondary);
   border-radius: 9999px;
   cursor: pointer;
   outline: none;
@@ -137,7 +132,7 @@ input[type="range"] {
 
 /* Webkit browsers (Chrome, Safari, Edge) */
 input[type="range"]::-webkit-slider-track {
-  background: #F5F2ED;
+  background: var(--secondary);
   height: 0.375rem;
   border-radius: 9999px;
 }
@@ -147,9 +142,9 @@ input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   height: 1rem;
   width: 1rem;
-  background: #434E71;
+  background: var(--primary);
   border-radius: 9999px;
-  border: 2px solid #434E71;
+  border: 2px solid var(--primary);
   box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   cursor: pointer;
 }
@@ -164,7 +159,7 @@ input[type="range"]:focus::-webkit-slider-thumb {
 
 /* Firefox */
 input[type="range"]::-moz-range-track {
-  background: #F5F2ED;
+  background: var(--secondary);
   height: 0.375rem;
   border-radius: 9999px;
 }
@@ -172,9 +167,9 @@ input[type="range"]::-moz-range-track {
 input[type="range"]::-moz-range-thumb {
   height: 0.75rem;
   width: 0.75rem;
-  background: #434E71;
+  background: var(--primary);
   border-radius: 9999px;
-  border: 2px solid #434E71;
+  border: 2px solid var(--primary);
   box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   cursor: pointer;
 }
@@ -189,16 +184,16 @@ input[type="range"]:focus::-moz-range-thumb {
 
 /* Dark mode range inputs */
 .dark input[type="range"] {
-  background: #3A3A3A;
+  background: var(--secondary);
 }
 
 .dark input[type="range"]::-webkit-slider-track {
-  background: #3A3A3A;
+  background: var(--secondary);
 }
 
 .dark input[type="range"]::-webkit-slider-thumb {
-  background: #DBD6F9;
-  border-color: #DBD6F9;
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .dark input[type="range"]::-webkit-slider-thumb:hover {
@@ -210,12 +205,12 @@ input[type="range"]:focus::-moz-range-thumb {
 }
 
 .dark input[type="range"]::-moz-range-track {
-  background: #3A3A3A;
+  background: var(--secondary);
 }
 
 .dark input[type="range"]::-moz-range-thumb {
-  background: #DBD6F9;
-  border-color: #DBD6F9;
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .dark input[type="range"]::-moz-range-thumb:hover {
@@ -228,12 +223,12 @@ input[type="range"]:focus::-moz-range-thumb {
 
 /* Checkbox styling */
 input[type="checkbox"] {
-  accent-color: #434E71;
+  accent-color: var(--primary);
   cursor: pointer;
 }
 
 .dark input[type="checkbox"] {
-  accent-color: #DBD6F9;
+  accent-color: var(--primary);
 }
 
 @layer base {

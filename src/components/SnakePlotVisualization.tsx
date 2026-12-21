@@ -5,35 +5,13 @@ import { fitSnakePlotCanvas } from '@/lib/snake-plot';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ComparisonResult } from '@/types/comparison';
-
-const getCategoryLabels = (receptor1Name?: string, receptor2Name?: string) => ({
-  common: 'Common Residues',
-  specific_both: 'Specifically Conserved for Both',
-  specific1: `Specifically Conserved for ${receptor1Name || 'Receptor 1'}`,
-  specific2: `Specifically Conserved for ${receptor2Name || 'Receptor 2'}`,
-});
+import { defaultCategoryColors, getCategoryLabels } from '@/lib/comparison-categories';
 
 interface SnakePlotVisualizationProps {
   result: ComparisonResult;
   colorMap: Record<string, string>;
   setColorMap: React.Dispatch<React.SetStateAction<Record<string, string>>>;
 }
-
-// Function to reset category colors to defaults. The keys carry the gene names, as the plot and the logo look them up.
-const resetCategoryColors = (
-  setColorMap: React.Dispatch<React.SetStateAction<Record<string, string>>>,
-  receptor1Name: string,
-  receptor2Name: string,
-) => {
-  const categoryLabels = getCategoryLabels(receptor1Name, receptor2Name);
-  const defaultCategoryColors = {
-    [categoryLabels.common]: '#E6E6FA',
-    [categoryLabels.specific_both]: '#A85638',
-    [categoryLabels.specific1]: '#FFF9C2',
-    [categoryLabels.specific2]: '#8F9871',
-  };
-  setColorMap(defaultCategoryColors);
-};
 
 export default function SnakePlotVisualization({ 
   result, 
@@ -366,7 +344,7 @@ export default function SnakePlotVisualization({
             <div className="flex items-center gap-3 mb-3">
               <h3 className="text-base font-semibold text-foreground">Category Colors</h3>
               <button
-                onClick={() => resetCategoryColors(setColorMap, result.receptor1.geneName, result.receptor2.geneName)}
+                onClick={() => setColorMap(defaultCategoryColors(result.receptor1.geneName, result.receptor2.geneName))}
                 className="px-3 py-1 text-xs bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground rounded border transition-colors"
                 title="Reset category colors to default"
               >

@@ -50,7 +50,7 @@ function FilterImpact({ families, current, onPick }: {
                 <td className="px-3 py-1.5">
                   <div className="flex items-center gap-2">
                     <div className="h-2.5 w-40 rounded-sm bg-muted" title="0 to 100%">
-                      <div className="h-2.5 rounded-sm bg-[#b3261e]" style={{ width: `${100 * share}%` }} />
+                      <div className="h-2.5 rounded-sm bg-removed" style={{ width: `${100 * share}%` }} />
                     </div>
                     <span className="tabular-nums text-muted-foreground">{pct(share)}</span>
                   </div>
@@ -271,7 +271,7 @@ export function TopologyFilterViewer() {
               <i className="inline-block h-3 w-3 rounded-sm border border-border" style={{ background: pal.gap }} />gap
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <i className="inline-block h-3 w-3 rounded-sm bg-[#b3261e]/50" />filtered out (in “All”)
+              <i className="inline-block h-3 w-3 rounded-sm bg-removed/50" />filtered out (in “All”)
             </span>
           </div>
           <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Column occupancy</div>
@@ -322,7 +322,7 @@ export function TopologyFilterViewer() {
                     <tr key={i} className="border-t">
                       <td className="px-3 py-1 text-right tabular-nums">{rank + 1}</td>
                       <td className="px-3 py-1 text-xs" title={map.D.descriptions[i]}>{map.D.ids[i]}</td>
-                      <td className={`px-3 py-1 text-right tabular-nums ${removed ? 'font-semibold text-[#b3261e]' : ''}`}>
+                      <td className={`px-3 py-1 text-right tabular-nums ${removed ? 'font-semibold text-removed' : ''}`}>
                         {fmtScore(map.scores[i])}</td>
                       <td className="px-3 py-1 text-right tabular-nums">{pct(map.coverage[i])}</td>
                       <td className="px-3 py-1 text-right tabular-nums">{fmtInt(map.residues[i])}</td>

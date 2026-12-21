@@ -7,6 +7,7 @@ import { useSnakePlotTooltip } from '../hooks/useSnakePlotTooltip';
 // Removed Button usage in favor of unified styled buttons
 import { toast } from 'sonner';
 import { fitSnakePlotCanvas } from '@/lib/snake-plot';
+import { CONSERVED_COLOR } from '@/lib/figure-colors';
 
 interface SnakePlotProps {
   svgPath: string | null;
@@ -36,7 +37,7 @@ export default function SnakePlot({ svgPath, conservationFile, onLoaded }: Snake
 
   // Reset function for colors
   const resetColors = () => {
-    setFillColor('#B7B7EB');
+    setFillColor(CONSERVED_COLOR);
     setTextColor('#000000');
   };
 
