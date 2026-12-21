@@ -47,12 +47,12 @@ With [Node.js](https://nodejs.org) installed (the deployment uses version 24):
 
 ```bash
 npm install
-npx next dev
+npm run dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000). (`npm run dev` uses Turbopack, which in Next.js 15.3 fails
-to load the site's Google font; `npx next dev` does not.) The live site is a static export deployed to GitHub Pages
-on every push to `main` (`.github/workflows/deploy.yml`).
+Then open [http://localhost:3000](http://localhost:3000). The live site is a static export deployed to GitHub Pages
+on every push to `main` (`.github/workflows/deploy.yml`). The conventions for changing the site are in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Updating the data
 
@@ -67,10 +67,11 @@ analysis (`GPCR_Superfamily`) and write into `public/`. Steps that run here:
   (`public/phyletic-distribution/taxonomy_eukaryotes_filtered.nwk` and `.tree-order.json`) from
   `taxonomy_eukaryotes_filtered.json`. The Open Tree of Life files are built in the superfamily analysis.
 - **Sitemap:** `node scripts/build-sitemap.mjs` writes `public/sitemap.xml` and `public/robots.txt`.
-- **Site updates:** add a line for each change visitors would notice to `src/data/updates.ts`; the home page and
-  `/updates` show them.
+- **Site updates:** add a line for new content or features to `src/data/updates.ts`; the home page and `/updates`
+  show them. Bug fixes and clean-up are not listed there.
 
-Google Analytics is used when `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set (e.g. in `.env.local`).
+Google Analytics reports from the production build only, with the measurement ID in `src/lib/gtag.ts` (or
+`NEXT_PUBLIC_GA_MEASUREMENT_ID`, e.g. in `.env.local`, if set).
 
 ## Feature requests and contact
 
