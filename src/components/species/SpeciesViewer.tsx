@@ -28,7 +28,7 @@ const OUTCOMES: [string, string, (r: GpcrRow) => boolean][] = [
   ['core', 'No seven-helix core', r => r[4] === 'core'],
   ['topology', `Poor structural fit (topology score < ${CUTOFF})`, r => r[4] === 'topology'],
   ['claimed', 'Found by two families', r => r[8].length > 0],
-  ['overlap', 'Given to the other family', r => r[4] === 'overlap'],
+  ['overlap', 'Counted in the other family', r => r[4] === 'overlap'],
   ['dikarya', 'Fungal, moved from Class A to GPR1', r => r[4] === 'dikarya'],
 ];
 
@@ -381,12 +381,10 @@ export function SpeciesViewer() {
     () => (index && data ? index.families.filter(f => data.gpcr.some(r => listedFamily(r) === f.key)) : []),
     [index, data]);
 
-  const overlapText = (r: GpcrRow) => {
-    if (r[4] === 'dikarya') return `fungal sequence moved from Class A to ${name(r[5])}`;
-    if (!r[8].length) return '';
-    const others = r[8].map(name).join(', ');
-    return r[4] === 'overlap' ? `also found by ${others}; given to ${name(r[5])}` : `also found by ${others}; kept here`;
-  };
+  // the other families whose searches found the sequence (Class A for the fungal sequences moved to GPR1)
+  const otherFamilies = (r: GpcrRow) => (r[4] === 'dikarya' ? [r[1]] : r[8]).map(name).join(', ');
+  // most genomes have no sequence found by two families: the column is then left out of the table (not of the TSV)
+  const hasOverlaps = !!data && data.gpcr.some(r => otherFamilies(r) !== '');
   const finalText = (r: GpcrRow) => {
     if (r[4] === 'core' || r[4] === 'topology') return 'removed';
     if (r[4] === 'dikarya') return `${name(r[5])} (from Class A)`;
@@ -405,7 +403,7 @@ export function SpeciesViewer() {
         case 'evalue': return evalueNumber(r[2]);
         case 'core': return r[4] === 'control' ? 2 : passedCore(r) ? 1 : 0;
         case 'topology': return r[3] ?? Infinity;
-        case 'overlap': return overlapText(r);
+        case 'overlap': return otherFamilies(r);
         case 'final': return finalText(r);
       }
     };
@@ -499,38 +497,36 @@ export function SpeciesViewer() {
                 ['accession', 'gene', 'protein', 'family', 'search', 'search_evalue', 'single_7TM_core',
                  'topology_score', 'overlap', 'final_family'],
                 sortedRows.map(r => [r[0], r[7], r[6], name(listedFamily(r)), name(r[1]), r[2], passedCore(r) ? 'yes' : 'no',
-                               r[3], overlapText(r), finalText(r)]))}>
+                               r[3], otherFamilies(r), finalText(r)]))}>
                 <Download className="mr-1 h-4 w-4" /> TSV
               </Button>
             </div>
             <div className="max-h-[640px] overflow-auto rounded-lg border">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 z-10 bg-muted text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <thead className="sticky top-0 z-10 bg-muted text-center text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
                     <SortTh col="accession" sort={sort} onSort={onSort}>Accession</SortTh>
                     <SortTh col="gene" sort={sort} onSort={onSort}>Gene</SortTh>
                     <SortTh col="protein" sort={sort} onSort={onSort}>Protein</SortTh>
                     <SortTh col="family" sort={sort} onSort={onSort}>Family</SortTh>
-                    <SortTh col="evalue" sort={sort} onSort={onSort} className="text-right" hint={
-                      <ControlHint id="hint-evalue" label="About the E-value">
-                        How strongly the sequence matched the family&apos;s search; the lower, the stronger the match.
-                      </ControlHint>}>Search E-value</SortTh>
-                    <SortTh col="core" sort={sort} onSort={onSort} className="text-center">Seven-helix core</SortTh>
-                    <SortTh col="topology" sort={sort} onSort={onSort} className="text-right" hint={
-                      <ControlHint id="hint-topology" label="About the topology score">
-                        A score we devised for how well the sequence fits its family structurally: in the
-                        family&apos;s alignment, how closely the sequence&apos;s predicted transmembrane helices
-                        overlap the family&apos;s consensus helices, averaged over the helices (0, no overlap; 1,
-                        complete). We removed sequences scoring below {CUTOFF}. Only sequences with a seven-helix
-                        core are scored.
-                      </ControlHint>}>Topology score</SortTh>
-                    <SortTh col="overlap" sort={sort} onSort={onSort}>Overlap</SortTh>
+                    <SortTh col="evalue" sort={sort} onSort={onSort} title={<>
+                      How strongly the sequence matched the family&apos;s search; the lower, the stronger the match.</>}>Search E-value</SortTh>
+                    <SortTh col="core" sort={sort} onSort={onSort}>Seven-helix core</SortTh>
+                    <SortTh col="topology" sort={sort} onSort={onSort} title={<>
+                      A score we devised for how well the sequence fits its family structurally: in the
+                      family&apos;s alignment, how closely the sequence&apos;s predicted transmembrane helices
+                      overlap the family&apos;s consensus helices, averaged over the helices (0, no overlap; 1,
+                      complete). We removed sequences scoring below {CUTOFF}. Only sequences with a seven-helix
+                      core are scored.</>}>Topology score</SortTh>
+                    {hasOverlaps && <SortTh col="overlap" sort={sort} onSort={onSort} title={<>
+                      Other families whose search also found this sequence. It is listed once for each family but counted
+                      only in its final family.</>}>Other families</SortTh>}
                     <SortTh col="final" sort={sort} onSort={onSort}>Final family</SortTh>
                   </tr>
                 </thead>
                 <tbody>
                   {sortedRows.map(r => (
-                    <tr key={r[0] + r[1]} className="border-t">
+                    <tr key={r[0] + r[1]} className="border-t text-center">
                       <td className="px-3 py-1 text-xs">
                         <a className="underline decoration-dotted" target="_blank" rel="noreferrer"
                            href={`https://www.uniprot.org/uniprotkb/${r[0]}/entry`}>{r[0]}</a>
@@ -538,19 +534,19 @@ export function SpeciesViewer() {
                       <td className="px-3 py-1 text-xs">{r[7]}</td>
                       <td className="max-w-[280px] truncate px-3 py-1 text-xs" title={r[6]}>{r[6]}</td>
                       <td className="px-3 py-1">{name(listedFamily(r))}</td>
-                      <td className="px-3 py-1 text-right text-xs tabular-nums"
+                      <td className="px-3 py-1 text-xs tabular-nums"
                           title={`E-value in the ${name(r[1])} search`}>
                         {r[2]}{r[4] === 'dikarya' ? <span className="ml-1 font-sans text-muted-foreground">(Class A)</span> : null}
                       </td>
-                      <td className="px-3 py-1 text-center">
+                      <td className="px-3 py-1">
                         {r[4] === 'control' ? <span className="text-muted-foreground">–</span> : <Mark ok={passedCore(r)} />}
                       </td>
-                      <td className={`px-3 py-1 text-right tabular-nums ${r[4] === 'topology' ? `font-semibold ${RED}` : ''}`}>
+                      <td className={`px-3 py-1 tabular-nums ${r[4] === 'topology' ? `font-semibold ${RED}` : ''}`}>
                         {r[3] === null ? '–' : r[3].toFixed(3)}
                       </td>
-                      <td className={`px-3 py-1 text-xs ${r[4] === 'overlap' || r[4] === 'dikarya' ? AMBER : 'text-muted-foreground'}`}>
-                        {overlapText(r)}
-                      </td>
+                      {hasOverlaps && (
+                        <td className="px-3 py-1 text-xs">{otherFamilies(r)}</td>
+                      )}
                       <td className={`px-3 py-1 text-xs ${r[4] === 'core' || r[4] === 'topology' ? RED
                         : r[4] === 'kept' ? '' : r[4] === 'control' ? 'text-muted-foreground' : AMBER}`}>{finalText(r)}</td>
                     </tr>

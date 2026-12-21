@@ -137,26 +137,24 @@ export function TipCell({ tip, className = '', children }: {
 }
 
 /** A column header that sorts the table: first click ascending, second descending, third back to the default. */
-export function SortTh<C extends string = string>({ col, sort, onSort, className = '', hint, title, children }: {
+export function SortTh<C extends string = string>({ col, sort, onSort, className = '', title, children }: {
   col: C; sort: { col: C; dir: 1 | -1 } | null; onSort: (col: C) => void; className?: string;
-  /** an info icon beside the title; `title` instead shows its text in the same box on hovering the header */
-  hint?: React.ReactNode; title?: React.ReactNode; children: React.ReactNode;
+  /** explains the column in the info box on hovering the header */
+  title?: React.ReactNode; children: React.ReactNode;
 }) {
   const on = sort?.col === col;
   const Icon = !on ? ArrowUpDown : sort.dir === 1 ? ArrowUp : ArrowDown;
   const { ref, handlers, box } = useHoverTip<HTMLTableCellElement>(title);
   return (
-    <th ref={ref} className={`px-3 py-2 ${className}`} aria-sort={on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
+    <th ref={ref} className={`px-4 py-2 ${className}`} aria-sort={on ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
         {...handlers}>
       {box}
-      <span className="inline-flex items-center gap-1">
-        <button type="button" onClick={() => onSort(col)}
-                className={`inline-flex cursor-pointer items-center gap-1 uppercase tracking-wide hover:text-foreground ${on ? 'text-foreground' : ''}`}>
-          {children}
-          <Icon className={`h-3 w-3 ${on ? '' : 'opacity-40'}`} aria-hidden />
-        </button>
-        {hint}
-      </span>
+      {/* the arrow is outside the flow, so that the title alone is centered over the column */}
+      <button type="button" onClick={() => onSort(col)}
+              className={`relative cursor-pointer uppercase tracking-wide hover:text-foreground ${on ? 'text-foreground' : ''}`}>
+        {children}
+        <Icon className={`absolute left-full top-1/2 ml-1 h-3 w-3 -translate-y-1/2 ${on ? '' : 'opacity-40'}`} aria-hidden />
+      </button>
     </th>
   );
 }
