@@ -15,7 +15,9 @@ export function trackPageview(url: string): void {
   if (typeof window === 'undefined') return;
   if (typeof window.gtag !== 'function') return;
 
-  window.gtag('config', GA_MEASUREMENT_ID, {
+  // GA4 page view with the full address, so reports can split /receptor?gene=... by receptor
+  window.gtag('event', 'page_view', {
+    page_location: `${window.location.origin}${url}`,
     page_path: url,
   });
 }
