@@ -4,10 +4,7 @@ import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react'
 import { createPortal } from 'react-dom';
 import * as d3 from 'd3';
 import { Download } from 'lucide-react';
-
-interface ResidueMapping {
-  [key: string]: string;
-}
+import type { ResidueMapping } from '@/types/comparison';
 
 interface PositionLogoData {
   position: number;

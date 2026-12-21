@@ -21,7 +21,9 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { useState, useEffect } from 'react';
-import receptors from '../../../../public/receptors.json';
+import { receptors } from '@/lib/receptors';
+import type { Receptor } from '@/types/receptor';
+import type { IdentifiedSequence, SequencesByGene } from '@/types/sequence';
 import { useFastaSequences } from '@/hooks/useFastaSequences';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Download } from 'lucide-react';
@@ -37,29 +39,6 @@ const formSchema = z.object({
 });
 
 type FormValues = z.infer<typeof formSchema>;
-
-interface Receptor {
-  geneName: string;
-  class: string;
-  numOrthologs: number;
-  lca: string;
-  gpcrdbId: string;
-  name: string;
-  alignment?: string;
-}
-
-interface Sequence {
-  id: string;
-  header: string;
-  sequence: string;
-}
-
-interface FastaSequences {
-  [geneName: string]: {
-    header: string;
-    sequence: string;
-  };
-}
 
 interface ReceptorOption {
   geneName: string;
@@ -203,7 +182,7 @@ export default function CombineOrthologsPage() {
       if (!response.ok) throw new Error(`Failed to fetch ${fastaFilePath}`);
       const fastaData = await response.text();
 
-      const sequences = filterFastaByGenes(fastaData, values.receptorNames) as FastaSequences;
+      const sequences = filterFastaByGenes(fastaData, values.receptorNames) as SequencesByGene;
       const missing = values.receptorNames.filter(name => !sequences[name]);
       if (missing.length > 0) {
         throw new Error(notInAlignment(missing));
@@ -218,7 +197,7 @@ export default function CombineOrthologsPage() {
 
       const trimmedSequences = trimGapsInAllSequences(receptorSequences);
 
-      const combinedSequences: Sequence[] = [];
+      const combinedSequences: IdentifiedSequence[] = [];
       const visualizationData: AlignedSequence[] = [];
 
       for (const receptor of trimmedSequences) {
@@ -240,7 +219,7 @@ export default function CombineOrthologsPage() {
         }
 
         const orthologData = await orthologResponse.text();
-        const orthologSequences = parseFastaContent(orthologData) as Sequence[];
+        const orthologSequences = parseFastaContent(orthologData) as IdentifiedSequence[];
 
         const humanOrtholog = orthologSequences.find(seq => seq.header === receptor.header);
         if (!humanOrtholog) continue;
@@ -250,7 +229,7 @@ export default function CombineOrthologsPage() {
           .map((char: string, i: number) => (char !== '-' ? i : -1))
           .filter((pos: number) => pos !== -1);
 
-        const trimmedOrthologs = orthologSequences.map((seq: Sequence) => ({
+        const trimmedOrthologs = orthologSequences.map(seq => ({
           ...seq,
           sequence: nonGapPositions.map((pos: number) => seq.sequence[pos] || '-').join(''),
         }));

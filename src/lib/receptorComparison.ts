@@ -1,28 +1,5 @@
+import type { CategorizedResidue, ConservationData } from '@/types/comparison';
 // Data processing utilities for receptor comparison
-
-interface ConservationData {
-  conservation: number;
-  conservedAA: string;
-  aa: string;
-  region: string;
-  gpcrdb: string;
-}
-
-interface CategorizedResidue {
-  category: string;
-  resNum1: string;
-  humanAa1: string;
-  conservedAa1: string;
-  perc1: number;
-  resNum2: string;
-  humanAa2: string;
-  conservedAa2: string;
-  perc2: number;
-  region1: string;
-  region2: string;
-  gpcrdb1: string;
-  gpcrdb2: string;
-}
 
 // High-scoring amino acid pairs for BLOSUM80 scoring
 const highScorePairs = new Set([

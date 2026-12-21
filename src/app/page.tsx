@@ -3,7 +3,7 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import receptors from '../../public/receptors.json';
+import { receptors } from '@/lib/receptors';
 import RootContainer from '@/components/RootContainer';
 import { SiteSearch, type SearchScope } from '@/components/SiteSearch';
 import { BarChart3, Table, Combine, Type, Globe, Network, type LucideIcon } from 'lucide-react';

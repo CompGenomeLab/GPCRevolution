@@ -11,7 +11,9 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import receptors from '../../../../public/receptors.json';
+import { receptors } from '@/lib/receptors';
+import type { Receptor } from '@/types/receptor';
+import type { CategorizedResidue, ColumnMeta, ComparisonResult } from '@/types/comparison';
 
 import {
   useReactTable,
@@ -43,40 +45,6 @@ interface FormData {
   threshold: number;
 }
 
-interface Receptor {
-  geneName: string;
-  class: string;
-  numOrthologs: number;
-  lca: string;
-  gpcrdbId: string;
-  snakePlot: string;
-  name: string;
-  accession: string;
-  conservationFile: string;
-}
-
-interface CategorizedResidue {
-  category: string;
-  resNum1: string;
-  humanAa1: string;
-  conservedAa1: string;
-  perc1: number;
-  resNum2: string;
-  humanAa2: string;
-  conservedAa2: string;
-  perc2: number;
-  region1: string;
-  region2: string;
-  gpcrdb1: string;
-  gpcrdb2: string;
-}
-
-interface ComparisonResult {
-  receptor1: Receptor;
-  receptor2: Receptor;
-  categorizedResidues: CategorizedResidue[];
-}
-
 const getCategoryLabels = (receptor1Name?: string, receptor2Name?: string) => ({
   common: 'Common Residues',
   specific_both: 'Specifically Conserved for Both',
@@ -92,10 +60,6 @@ const categoryOrder = {
 };
 
 const columnHelper = createColumnHelper<CategorizedResidue>();
-
-interface ColumnMeta {
-  parentColumn?: string;
-}
 
 interface ResultsTableProps {
   fetchData: (values: FormData) => Promise<void>;

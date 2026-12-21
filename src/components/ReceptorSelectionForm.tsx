@@ -23,7 +23,8 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Loader2 } from 'lucide-react';
-import receptors from '../../public/receptors.json';
+import { receptors } from '@/lib/receptors';
+import type { Receptor } from '@/types/receptor';
 import { receptorFamily } from '@/lib/receptor-family';
 
 const formSchema = z.object({
@@ -31,17 +32,6 @@ const formSchema = z.object({
   receptor2: z.string().min(1, 'Required'),
   threshold: z.number().min(0).max(100),
 });
-
-interface Receptor {
-  geneName: string;
-  class: string;
-  numOrthologs: number;
-  lca: string;
-  gpcrdbId: string;
-  snakePlot: string;
-  name: string;
-  conservationFile: string;
-}
 
 interface ReceptorSelectionFormProps {
   onSubmit: (values: z.infer<typeof formSchema>) => Promise<void>;

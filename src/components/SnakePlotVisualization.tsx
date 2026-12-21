@@ -4,39 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { fitSnakePlotCanvas } from '@/lib/snake-plot';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-
-interface CategorizedResidue {
-  category: string;
-  resNum1: string;
-  humanAa1: string;
-  conservedAa1: string;
-  perc1: number;
-  resNum2: string;
-  humanAa2: string;
-  conservedAa2: string;
-  perc2: number;
-  region1: string;
-  region2: string;
-  gpcrdb1: string;
-  gpcrdb2: string;
-}
-
-interface Receptor {
-  geneName: string;
-  class: string;
-  numOrthologs: number;
-  lca: string;
-  gpcrdbId: string;
-  snakePlot: string;
-  name: string;
-  conservationFile: string;
-}
-
-interface ComparisonResult {
-  receptor1: Receptor;
-  receptor2: Receptor;
-  categorizedResidues: CategorizedResidue[];
-}
+import type { ComparisonResult } from '@/types/comparison';
 
 const getCategoryLabels = (receptor1Name?: string, receptor2Name?: string) => ({
   common: 'Common Residues',

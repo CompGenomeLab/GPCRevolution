@@ -4,22 +4,7 @@ import React, { useRef, useEffect, useState, useCallback } from 'react';
 import * as d3 from 'd3';
 import { Download } from 'lucide-react';
 import useCleanedSequences from '@/hooks/useCleanedSequence';
-
-interface CategorizedResidue {
-  category: string;
-  resNum1: string;
-  humanAa1: string;
-  conservedAa1: string;
-  perc1: number;
-  resNum2: string;
-  humanAa2: string;
-  conservedAa2: string;
-  perc2: number;
-  region1: string;
-  region2: string;
-  gpcrdb1: string;
-  gpcrdb2: string;
-}
+import type { CategorizedResidue } from '@/types/comparison';
 
 interface Position {
   residue1: CategorizedResidue | null;

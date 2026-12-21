@@ -6,15 +6,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import dynamic from 'next/dynamic';
 import { toast } from 'sonner';
+import type { ResidueMapping } from '@/types/comparison';
 
 const CustomMultiReceptorLogo = dynamic(
   () => import('@/components/CustomMultiReceptorLogo'),
   { ssr: false }
 );
-
-interface ResidueMapping {
-  [key: string]: string;
-}
 
 interface ParsedAlignment {
   receptorName: string;

@@ -3,19 +3,8 @@
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import * as d3 from 'd3';
+import type { ConservationData, ResidueMapping } from '@/types/comparison';
 
-
-interface ResidueMapping {
-  [key: string]: string;
-}
-
-interface ConservationData {
-  conservation: number;
-  conservedAA: string;
-  aa: string;
-  region: string;
-  gpcrdb: string;
-}
 
 interface PositionLogoData {
   position: number; // Reference receptor position for alignment

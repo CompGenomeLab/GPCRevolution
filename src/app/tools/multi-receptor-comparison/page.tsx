@@ -21,7 +21,9 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { useState, useRef } from 'react';
-import receptors from '../../../../public/receptors.json';
+import { receptors } from '@/lib/receptors';
+import type { Receptor } from '@/types/receptor';
+import type { ColumnMeta, ConservationData, ResidueMapping } from '@/types/comparison';
 import {
   useReactTable,
   getCoreRowModel,
@@ -57,31 +59,6 @@ const formSchema = z.object({
   minOrthologs: z.array(z.string()).min(1, 'Required'),
   maxOrthologs: z.string().optional(),
 });
-
-interface Receptor {
-  geneName: string;
-  class: string;
-  numOrthologs: number;
-  lca: string;
-  gpcrdbId: string;
-  name: string;
-}
-
-interface ConservationData {
-  conservation: number;
-  conservedAA: string;
-  aa: string;
-  region: string;
-  gpcrdb: string;
-}
-
-interface ResidueMapping {
-  [key: string]: string;
-}
-
-interface ColumnMeta {
-  parentColumn?: string;
-}
 
 const columnHelper = createColumnHelper<ResidueMapping>();
 

@@ -1,31 +1,15 @@
 import { useState, useCallback } from 'react';
+import type { IdentifiedSequence, SequencesByGene } from '@/types/sequence';
 
-interface Sequence {
-  id: string;
-  header: string;
-  sequence: string;
-}
-
-interface Receptor extends Sequence {
+interface ReceptorSequence extends IdentifiedSequence {
   geneName: string;
 }
 
-interface OrthologSequence extends Sequence {
-  id: string;
-}
-
-interface FastaSequences {
-  [geneName: string]: {
-    header: string;
-    sequence: string;
-  };
-}
-
 export function useFastaSequences() {
-  const [sequences, setSequences] = useState<Sequence[]>([]);
-  const [filteredSequences, setFilteredSequences] = useState<FastaSequences>({});
+  const [sequences, setSequences] = useState<IdentifiedSequence[]>([]);
+  const [filteredSequences, setFilteredSequences] = useState<SequencesByGene>({});
 
-  const trimGapsInAllSequences = useCallback((receptors: Receptor[]) => {
+  const trimGapsInAllSequences = useCallback((receptors: ReceptorSequence[]) => {
     if (receptors.length === 0) return receptors;
 
     const sequenceLength = receptors[0].sequence.length;
@@ -54,7 +38,7 @@ export function useFastaSequences() {
   }, []);
 
   const adjustOrthologSequences = useCallback(
-    (mainTrimmedSeq: string, orthologSequences: OrthologSequence[]) => {
+    (mainTrimmedSeq: string, orthologSequences: IdentifiedSequence[]) => {
       return orthologSequences.map(ortholog => {
         let adjustedSeq = '';
         let orthologIndex = 0;
@@ -74,12 +58,12 @@ export function useFastaSequences() {
     []
   );
 
-  const generateFastaString = useCallback((sequences: Sequence[]) => {
+  const generateFastaString = useCallback((sequences: IdentifiedSequence[]) => {
     return sequences.map(seq => `>${seq.header}\n${seq.sequence}`).join('\n');
   }, []);
 
   const parseFastaContent = useCallback((fastaData: string) => {
-    const parsedSequences: Sequence[] = [];
+    const parsedSequences: IdentifiedSequence[] = [];
     let currentId = '';
     let currentHeader = '';
     let currentSeq = '';
@@ -110,7 +94,7 @@ export function useFastaSequences() {
   }, []);
 
   const filterFastaByGenes = useCallback((fastaData: string, receptorList: string[]) => {
-    const filtered: FastaSequences = {};
+    const filtered: SequencesByGene = {};
     let currentGeneName: string | null = null;
     let fullHeader = '';
 

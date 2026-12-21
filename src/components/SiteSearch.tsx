@@ -7,17 +7,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { cn } from '@/lib/utils';
 import { PageBadge } from '@/components/species/parts';
 import { BetaBadge } from '@/components/BetaBadge';
-import receptors from '../../public/receptors.json';
+import { receptors } from '@/lib/receptors';
+import type { Receptor } from '@/types/receptor';
 import { receptorFamily } from '@/lib/receptor-family';
-
-interface Receptor {
-  geneName: string;
-  class: string;
-  numOrthologs: number;
-  lca: string;
-  gpcrdbId: string;
-  name: string;
-}
 
 /** taxID, scientific name, NCBI common name, lineage, GPCRs (public/species/search.json); a genome known only
  * from published studies has a sixth field, 1, and counts its literature sequences instead

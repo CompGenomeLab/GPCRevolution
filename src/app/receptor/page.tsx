@@ -8,8 +8,9 @@ import { toast } from 'sonner';
 
 import RootContainer from '@/components/RootContainer';
 
-import receptors from '../../../public/receptors.json';
+import { receptors } from '@/lib/receptors';
 import { receptorFamily } from '@/lib/receptor-family';
+import type { Receptor } from '@/types/receptor';
 import { createEmbeddedFontCss } from '@/lib/svg-fonts';
 
 const ConservationChart = lazy(() => import('@/components/ConservationChart'));
@@ -33,23 +34,6 @@ export default function ReceptorPage() {
 /* ------------------------------------------------------------------------- */
 /*  ↓↓↓ 2.  The full Client Component that builds the receptor page ↓↓↓      */
 /* ------------------------------------------------------------------------- */
-
-interface Receptor {
-  geneName: string;
-  class: string;
-  numOrthologs: number;
-  lca: string;
-  gpcrdbId: string;
-  /** UniProt accession of the human sequence */
-  accession: string;
-  tree: string;
-  alignment: string;
-  conservationFile: string;
-  snakePlot: string;
-  name: string;
-  /** UniProt release of the orthologs, when it is not 2021_03 */
-  release?: string;
-}
 
 type ManualCurationPayload = {
   receptors?: Array<{
