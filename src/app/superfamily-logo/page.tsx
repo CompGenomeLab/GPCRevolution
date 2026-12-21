@@ -31,6 +31,26 @@ const guideTreeOptions = {
 } as const;
 type GuideTree = keyof typeof guideTreeOptions;
 
+const mappingsFolder = (set: SequenceSet, gap: GapPenalty, tree: GuideTree) =>
+  `superfamily_logo_mappings${sequenceSetOptions[set].suffix}${gapPenaltyOptions[gap].suffix}${guideTreeOptions[tree].suffix}`;
+
+// The mapping folders that exist in public/. Not every combination of the three controls was computed (the ML-tree
+// alignments only for All families), so the controls offer only these. Add a folder here when one is built.
+const availableMappings = new Set([
+  'superfamily_logo_mappings',
+  'superfamily_logo_mappings_lower_gap',
+  'superfamily_logo_mappings_treein',
+  'superfamily_logo_mappings_lower_gap_treein',
+  'superfamily_logo_mappings_no_ste2',
+  'superfamily_logo_mappings_no_ste2_lower_gap',
+  'superfamily_logo_mappings_no_ste2ste3classCV2',
+  'superfamily_logo_mappings_no_ste2ste3classCV2_lower_gap',
+  'superfamily_logo_mappings_and_literature',
+  'superfamily_logo_mappings_and_literature_lower_gap',
+]);
+const hasMappings = (set: SequenceSet, gap: GapPenalty, tree: GuideTree) =>
+  availableMappings.has(mappingsFolder(set, gap, tree));
+
 // Family selection IDs. Runtime logo/scatter data comes from public/superfamily_logo_mappings/*.json.
 const fastaNames = [
   'classA_genes_filtered_db_FAMSA.ref_trimmed',
@@ -103,9 +123,16 @@ export default function SuperfamilyLogoPage() {
   const [gapPenalty, setGapPenalty] = useState<GapPenalty>('higher');
   const [sequenceSet, setSequenceSet] = useState<SequenceSet>('all');
   const [guideTree, setGuideTree] = useState<GuideTree>('default');
-  const mappingsDir =
-    `superfamily_logo_mappings${sequenceSetOptions[sequenceSet].suffix}${gapPenaltyOptions[gapPenalty].suffix}` +
-    guideTreeOptions[guideTree].suffix;
+  const mappingsDir = mappingsFolder(sequenceSet, gapPenalty, guideTree);
+  // When a new set or gap penalty has no folder for the chosen guide tree, fall back to MAFFT default (always computed).
+  const chooseSet = (set: SequenceSet) => {
+    setSequenceSet(set);
+    if (!hasMappings(set, gapPenalty, guideTree)) setGuideTree('default');
+  };
+  const chooseGap = (gap: GapPenalty) => {
+    setGapPenalty(gap);
+    if (!hasMappings(sequenceSet, gap, guideTree)) setGuideTree('default');
+  };
   // Background families are shown but not counted towards the families-above-threshold filter.
   const coreSelectedCount = selectedAlignments.filter((name) => !isBackgroundFamily(name)).length;
 
@@ -240,7 +267,7 @@ export default function SuperfamilyLogoPage() {
                   value={sequenceSet}
                   onChange={(e) => {
                     // the scatter plot re-applies its brushed value ranges to the new alignment's positions
-                    setSequenceSet(e.target.value as SequenceSet);
+                    chooseSet(e.target.value as SequenceSet);
                   }}
                   className="h-8 rounded border bg-background px-2 text-sm text-foreground"
                 >
@@ -267,7 +294,7 @@ export default function SuperfamilyLogoPage() {
                   value={gapPenalty}
                   onChange={(e) => {
                     // the scatter plot re-applies its brushed value ranges to the new alignment's positions
-                    setGapPenalty(e.target.value as GapPenalty);
+                    chooseGap(e.target.value as GapPenalty);
                   }}
                   className="h-8 rounded border bg-background px-2 text-sm text-foreground"
                 >
@@ -299,15 +326,19 @@ export default function SuperfamilyLogoPage() {
                   className="h-8 rounded border bg-background px-2 text-sm text-foreground"
                 >
                   {(Object.keys(guideTreeOptions) as GuideTree[]).map((key) => (
-                    <option key={key} value={key}>{guideTreeOptions[key].label}</option>
+                    <option key={key} value={key} disabled={!hasMappings(sequenceSet, gapPenalty, key)}>
+                      {guideTreeOptions[key].label}
+                      {hasMappings(sequenceSet, gapPenalty, key) ? '' : ' (All families only)'}
+                    </option>
                   ))}
                 </select>
                 <ControlHint id="guide-tree-hint" label="About the alignment guide tree">
                   <strong>MAFFT default</strong> lets G-INS-i build its own guide tree.{' '}
                   <strong>ML tree</strong> aligns the families in the order of the maximum-likelihood tree
                   of the representatives, rooted between the Glutamate-related families and the rest, with
-                  STE2 merged last against the whole superfamily. Column numbers differ between the
-                  alignments, so switching clears the scatter-plot selection.
+                  STE2 merged last against the whole superfamily. The ML-tree alignment was made for{' '}
+                  <strong>All families</strong> only, so it cannot be chosen with the other sequence sets.
+                  Column numbers differ between the alignments, so switching clears the scatter-plot selection.
                 </ControlHint>
               </div>
 

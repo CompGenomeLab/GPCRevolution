@@ -1,12 +1,7 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  // the taxonomic-distribution page was called phyletic-distribution; keep old links working
-  async redirects() {
-    return [
-      { source: "/phyletic-distribution", destination: "/taxonomic-distribution", permanent: true },
-    ];
-  },
-};
+// The old address /phyletic-distribution is forwarded by the page src/app/phyletic-distribution/: the site is a static
+// export on GitHub Pages, which ignores redirects set here.
+const nextConfig: NextConfig = {};
 
 export default nextConfig;

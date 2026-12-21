@@ -186,6 +186,22 @@ function ReceptorContent() {
     );
   }
 
+  // receptors.json is bundled with the page, so an unknown gene is known at once: say so instead of waiting forever.
+  if (!receptors.some((r: Receptor) => r.geneName === gene)) {
+    return (
+      <RootContainer>
+        <h1 className="text-3xl font-bold text-foreground">Receptor Not Found</h1>
+        <p className="text-lg text-muted-foreground">
+          No receptor named &ldquo;{gene}&rdquo; is in the database. Please search for it on the{' '}
+          <Link href="/" className="text-foreground underline hover:text-foreground/80">
+            search page
+          </Link>
+          .
+        </p>
+      </RootContainer>
+    );
+  }
+
   if (!receptor) {
     return (
       <RootContainer>
@@ -217,7 +233,7 @@ function ReceptorContent() {
               <InfoItem label="Family"                value={receptorFamily(receptor.class)} />
               <InfoItem label="Number of Orthologs"  value={receptor.numOrthologs} />
               <InfoItem label="Last Common Ancestor" value={receptor.lca} />
-              <InfoItem label="UniProt ID"           value={receptor.gpcrdbId} />
+              <InfoItem label="UniProt Entry"        value={receptor.gpcrdbId} />
               {curationNote ? (
                 <div className="col-span-2">
                   <p className="text-base text-muted-foreground flex items-start gap-2">

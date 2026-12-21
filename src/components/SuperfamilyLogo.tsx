@@ -920,48 +920,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
     URL.revokeObjectURL(url);
   };
 
-  // Download EPS function
-  const downloadEPS = () => {
-    const yAxisContainer = yAxisContainerRef.current;
-    const chartContainer = chartContainerRef.current;
-    if (!yAxisContainer || !chartContainer) return;
-    const yAxisSvg = yAxisContainer.querySelector('svg');
-    const chartSvg = chartContainer.querySelector('svg');
-    if (!yAxisSvg || !chartSvg) return;
-
-    const yAxisW = parseInt(yAxisSvg.getAttribute('width') || '80', 10);
-    const chartW = parseInt(chartSvg.getAttribute('width') || '800', 10);
-    const totalW = yAxisW + chartW;
-    const totalH = parseInt(chartSvg.getAttribute('height') || '400', 10);
-
-    // build combined <svg> exactly as in downloadSVG()
-    const combined = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    combined.setAttribute('width', totalW.toString());
-    combined.setAttribute('height', totalH.toString());
-    combined.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
-    combined.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    const yClone = yAxisSvg.cloneNode(true) as SVGElement;
-    combined.appendChild(yClone);
-    const cClone = (chartSvg.cloneNode(true) as SVGElement);
-    cClone.setAttribute('x', yAxisW.toString());
-    combined.appendChild(cClone);
-
-    const svgStr = new XMLSerializer().serializeToString(combined);
-
-    // simple EPS wrapper
-    const header = 
-      '%!PS-Adobe-3.0 EPSF-3.0\n' +
-      `%%BoundingBox: 0 0 ${totalW} ${totalH}\n`;
-    const epsBlob = new Blob([ header + svgStr ], { type: 'application/postscript' });
-    const url = URL.createObjectURL(epsBlob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'superfamily_logo.eps';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
 
   // Track previous data without triggering a render-effect cleanup cycle.
   const previousDataHashRef = useRef('');
@@ -2093,14 +2051,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
           >
             <Download className="h-4 w-4" />
             Download SVG
-          </button>
-          <button
-            type="button"
-            onClick={downloadEPS}
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border text-sm hover:bg-accent"
-          >
-            <Download className="h-4 w-4" />
-            Download EPS
           </button>
         </div>
       </div>

@@ -77,6 +77,11 @@ export default function CombineOrthologsPage() {
   const [error, setError] = useState<string | null>(null);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadFilename, setDownloadFilename] = useState<string | null>(null);
+
+  // Free the FASTA download link when it is replaced or the page is left.
+  useEffect(() => () => {
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+  }, [downloadUrl]);
   const [visualizationSequences, setVisualizationSequences] = useState<VisualizationSequence[]>([]);
   const [result, setResult] = useState<{ family?: string; genes: string[] }>();
   const [isLoading, setIsLoading] = useState(false);
@@ -273,14 +278,9 @@ export default function CombineOrthologsPage() {
         });
         const url = URL.createObjectURL(blob);
 
+        // Kept as long as this result is on screen: freed when a new combination replaces it or the page is left.
         setDownloadUrl(url);
         setDownloadFilename(filename);
-
-        setTimeout(() => {
-          URL.revokeObjectURL(url);
-          setDownloadUrl(null);
-          setDownloadFilename(null);
-        }, 60000);
       } catch (err) {
         throw new Error(err instanceof Error ? err.message : 'Failed to create download file');
       }

@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const SITE = 'https://gpcrevolution.org';
 const PAGES = [
-  '/', '/faq', '/cite-us', '/contact', '/database-curation',
+  '/', '/faq', '/cite-us', '/contact',
   '/tools/receptor-comparison', '/tools/multi-receptor-comparison', '/tools/combine-orthologs',
   '/superfamily-logo', '/taxonomic-distribution', '/superfamily-trees',
   '/transparency/family-assignment', '/transparency/topology-filter',

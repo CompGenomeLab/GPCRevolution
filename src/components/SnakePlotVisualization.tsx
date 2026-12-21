@@ -51,13 +51,18 @@ interface SnakePlotVisualizationProps {
   setColorMap: React.Dispatch<React.SetStateAction<Record<string, string>>>;
 }
 
-// Function to reset category colors to defaults
-const resetCategoryColors = (setColorMap: React.Dispatch<React.SetStateAction<Record<string, string>>>) => {
+// Function to reset category colors to defaults. The keys carry the gene names, as the plot and the logo look them up.
+const resetCategoryColors = (
+  setColorMap: React.Dispatch<React.SetStateAction<Record<string, string>>>,
+  receptor1Name: string,
+  receptor2Name: string,
+) => {
+  const categoryLabels = getCategoryLabels(receptor1Name, receptor2Name);
   const defaultCategoryColors = {
-    'Common Residues': '#E6E6FA',
-    'Specifically Conserved for Both': '#A85638',
-    'Specifically Conserved for Receptor 1': '#FFF9C2',
-    'Specifically Conserved for Receptor 2': '#8F9871',
+    [categoryLabels.common]: '#E6E6FA',
+    [categoryLabels.specific_both]: '#A85638',
+    [categoryLabels.specific1]: '#FFF9C2',
+    [categoryLabels.specific2]: '#8F9871',
   };
   setColorMap(defaultCategoryColors);
 };
@@ -393,7 +398,7 @@ export default function SnakePlotVisualization({
             <div className="flex items-center gap-3 mb-3">
               <h3 className="text-base font-semibold text-foreground">Category Colors</h3>
               <button
-                onClick={() => resetCategoryColors(setColorMap)}
+                onClick={() => resetCategoryColors(setColorMap, result.receptor1.geneName, result.receptor2.geneName)}
                 className="px-3 py-1 text-xs bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground rounded border transition-colors"
                 title="Reset category colors to default"
               >

@@ -698,15 +698,8 @@ export default function ReceptorTablePage() {
           <div className="flex flex-col sm:flex-row sm:justify-between gap-2">
             <div>
               <span className="text-sm text-muted-foreground">
-                Showing{' '}
-                {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1}{' '}
-                to{' '}
-                {Math.min(
-                  (table.getState().pagination.pageIndex + 1) *
-                    table.getState().pagination.pageSize,
-                  table.getFilteredRowModel().rows.length
-                )}{' '}
-                of {table.getFilteredRowModel().rows.length} entries
+                {/* The table has no paging: every row is listed. */}
+                Showing {table.getFilteredRowModel().rows.length} entries
               </span>
             </div>
             <button
