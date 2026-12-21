@@ -531,14 +531,14 @@ export function SpeciesViewer() {
                 <tbody>
                   {sortedRows.map(r => (
                     <tr key={r[0] + r[1]} className="border-t">
-                      <td className="px-3 py-1 font-mono text-xs">
+                      <td className="px-3 py-1 text-xs">
                         <a className="underline decoration-dotted" target="_blank" rel="noreferrer"
                            href={`https://www.uniprot.org/uniprotkb/${r[0]}/entry`}>{r[0]}</a>
                       </td>
                       <td className="px-3 py-1 text-xs">{r[7]}</td>
                       <td className="max-w-[280px] truncate px-3 py-1 text-xs" title={r[6]}>{r[6]}</td>
                       <td className="px-3 py-1">{name(listedFamily(r))}</td>
-                      <td className="px-3 py-1 text-right font-mono text-xs tabular-nums"
+                      <td className="px-3 py-1 text-right text-xs tabular-nums"
                           title={`E-value in the ${name(r[1])} search`}>
                         {r[2]}{r[4] === 'dikarya' ? <span className="ml-1 font-sans text-muted-foreground">(Class A)</span> : null}
                       </td>

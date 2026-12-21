@@ -496,7 +496,7 @@ export default function ReceptorTablePage() {
         ),
         cell: info => {
           const value = info.getValue();
-          return <div className="text-center font-mono">{value}</div>;
+          return <div className="text-center">{value}</div>;
         },
         meta: { parentColumn: receptorName } as ColumnMeta,
       });

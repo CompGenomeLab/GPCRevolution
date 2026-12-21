@@ -321,7 +321,7 @@ export function TopologyFilterViewer() {
                   return (
                     <tr key={i} className="border-t">
                       <td className="px-3 py-1 text-right tabular-nums">{rank + 1}</td>
-                      <td className="px-3 py-1 font-mono text-xs" title={map.D.descriptions[i]}>{map.D.ids[i]}</td>
+                      <td className="px-3 py-1 text-xs" title={map.D.descriptions[i]}>{map.D.ids[i]}</td>
                       <td className={`px-3 py-1 text-right tabular-nums ${removed ? 'font-semibold text-[#b3261e]' : ''}`}>
                         {fmtScore(map.scores[i])}</td>
                       <td className="px-3 py-1 text-right tabular-nums">{pct(map.coverage[i])}</td>

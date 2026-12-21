@@ -313,12 +313,12 @@ export function LiteratureSection({ index, data, familyName }: {
                   <td className="text-center px-3 py-1 text-xs">
                     {literatureFamily(r[1])}
                   </td>
-                  <td className="text-center max-w-[220px] break-all px-3 py-1 font-mono text-xs">
+                  <td className="text-center max-w-[220px] break-all px-3 py-1 text-xs">
                     {(({ id, href }) => (href
                       ? <a className="underline decoration-dotted" target="_blank" rel="noreferrer" href={href}>{id}</a>
                       : id))(literatureId(r[3]))}
                   </td>
-                  <td className="text-center px-3 py-1 font-mono text-xs">
+                  <td className="text-center px-3 py-1 text-xs">
                     {ours ? (
                       <a className="underline decoration-dotted"
                          target="_blank" rel="noreferrer" href={`https://www.uniprot.org/uniprotkb/${ours}/entry`}>
@@ -343,7 +343,7 @@ export function LiteratureSection({ index, data, familyName }: {
                       style={heat(r[8] || (r[6] === 'm' ? '1' : ''), IDENTITY_CUTOFF)}>
                     {r[8] || (r[6] === 'm' ? '1.0' : <span className="text-muted-foreground">–</span>)}
                   </td>
-                  <td className="text-center px-3 py-1 font-mono tabular-nums text-xs">
+                  <td className="text-center px-3 py-1 tabular-nums text-xs">
                     {r[9] || (r[6] === 'm' ? '0' : <span className="font-sans text-muted-foreground">–</span>)}
                   </td>
                   <td className="text-center whitespace-nowrap px-3 py-1 tabular-nums text-xs" style={heat(r[10] || (r[6] === 'm' ? '1' : ''), COVERAGE_CUTOFF)}>

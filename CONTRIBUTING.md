@@ -22,8 +22,8 @@ maintainer first. This holds most of all for clean-up and refactoring: same outp
 
 ## How the site runs
 
-- **Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4.** `tailwind.config.ts` is not read by Tailwind v4;
-  the theme lives in `src/app/globals.css`.
+- **Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4.** The theme lives in
+  `src/app/globals.css`; there is no `tailwind.config.ts` (Tailwind v4 does not read one by default).
 - **Static export to GitHub Pages.** Every push to `main` builds the site (`next build`, output in `out/`) and
   publishes it (`.github/workflows/deploy.yml`, Node 24). There is no server:
   - API routes do not work online. The only one, `src/app/api/curation-masks/`, is local-only.
@@ -92,11 +92,13 @@ New pages get a kebab-case address that describes them, an entry in this table, 
   color must stay exactly as it is because figures or data depend on it (the superfamily tree family colors, the
   comparison category colors, the amino-acid colors), keep the exact value.
 - **Fonts.** Open Sans is the site font, stored in the repository (`src/app/fonts/`), never fetched from Google at build
-  time. A monospace font (Source Code Pro, also stored in the repository) is to be added for sequences and number
-  columns; until then `font-mono` has no real font behind it. Deliberate exceptions: the Superfamily Trees figures and
-  the receptor page's tree + alignment view use Arial (the trees match Figure 3 of the superfamily manuscript, and both
-  views measure text to lay out labels); the sequence logos draw letters from the glyph files in `public/tight_caps/`,
-  with Helvetica only as a fallback. Change fonts one visualization at a time and check the screen and the download.
+  time. Source Code Pro, stored the same way, is the monospace font (`font-mono`, `<code>`, `<pre>`): use it for
+  sequence alignments and for citation or code text, not for tables, which stay in Open Sans (numbers, accessions and
+  residue columns too). The alignment views still name their own monospace fonts and are being moved to it.
+  Deliberate exceptions: the Superfamily Trees figures and the receptor page's tree + alignment view use Arial (the
+  trees match Figure 3 of the superfamily manuscript, and both views measure text to lay out labels); the sequence logos
+  draw letters from the glyph files in `public/tight_caps/`, with Helvetica only as a fallback. Change fonts one
+  visualization at a time and check the screen and the download.
 - **Tooltips, info hints and downloads.** Use the existing components and helpers (`ControlHint` for the (i) hints,
   `src/lib/sequence-download.ts` for FASTA downloads, the TSV download of `src/components/species/parts.tsx`) instead of
   writing new ones. A shared download helper is planned.

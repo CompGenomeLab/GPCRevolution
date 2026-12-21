@@ -16,6 +16,17 @@ const openSans = localFont({
   variable: '--font-open-sans',
 });
 
+// The monospace font (Tailwind's font-mono, <code> and <pre>), stored the same way. Only a few pages use it, so it is not
+// preloaded on every page.
+const sourceCodePro = localFont({
+  src: './fonts/SourceCodePro-latin-wght.woff2',
+  weight: '200 900',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
+  variable: '--font-source-code-pro',
+});
+
 export const metadata: Metadata = {
   title: 'GPCR Evolution DB',
   description: 'Comprehensive database for evolution of human G-protein-coupled receptors',
@@ -27,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={sourceCodePro.variable} suppressHydrationWarning>
       <body
         className={`${openSans.className} ${openSans.variable} bg-background text-foreground flex flex-col min-h-screen relative`}
       >

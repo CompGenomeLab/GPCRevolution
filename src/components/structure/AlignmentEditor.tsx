@@ -14,7 +14,7 @@ interface AlignmentEditorProps {
   structureName: string;
 }
 
-// the theme's font-mono names a font that the site does not load
+// to be replaced by the theme's font-mono (Source Code Pro)
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
 const ROW = 80;
 /** Longer stretches that only one of the two sequences has are written out when the reader asks for them. */

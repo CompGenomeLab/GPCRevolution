@@ -250,8 +250,8 @@ export function ControlPanel({
 
       <div className={controlClass}>
         <ControlHeading title="User Data" hintId="phyletic-hint-user" hintLabel="About User Data">
-          Add a tab-separated table with one row per taxon, a <span className="font-mono">taxID</span>{' '}
-          column, and numeric family columns ending in <span className="font-mono">_count</span>.
+          Add a tab-separated table with one row per taxon, a taxID
+          column, and numeric family columns ending in _count.
           User tracks are added alongside the selected GPCR table rather than replacing it. A
           column whose name matches one in the source table is kept as its own track and marked
           with an asterisk (*).

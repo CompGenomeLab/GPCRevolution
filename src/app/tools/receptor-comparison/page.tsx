@@ -119,7 +119,7 @@ const ResultsTable = memo(function ResultsTable({ initialResult }: ResultsTableP
     columnHelper.accessor('region1', {
       header: () => <div className="text-center font-medium">Region</div>,
       cell: info => (
-        <div className="font-mono text-center">
+        <div className="text-center">
           {info.row.original.resNum1 !== 'gap' ? info.getValue() : '-'}
         </div>
       ),
@@ -130,7 +130,7 @@ const ResultsTable = memo(function ResultsTable({ initialResult }: ResultsTableP
     columnHelper.accessor('gpcrdb1', {
       header: () => <div className="text-center font-medium">GPCRdb #</div>,
       cell: info => (
-        <div className="font-mono text-center">
+        <div className="text-center">
           {info.row.original.resNum1 !== 'gap' ? info.getValue() : '-'}
         </div>
       ),
@@ -141,7 +141,7 @@ const ResultsTable = memo(function ResultsTable({ initialResult }: ResultsTableP
     columnHelper.accessor('resNum1', {
       header: () => <div className="text-center font-medium">Residue</div>,
       cell: info => (
-        <div className="font-mono">
+        <div>
           {info.row.original.resNum1 !== 'gap'
             ? `${info.row.original.resNum1}`
             : '-'}
@@ -169,7 +169,7 @@ const ResultsTable = memo(function ResultsTable({ initialResult }: ResultsTableP
     columnHelper.accessor('humanAa1', {
       header: () => <div className="text-center font-medium">Human AA</div>,
       cell: info => (
-        <div className="font-mono text-center">
+        <div className="text-center">
           {info.row.original.resNum1 !== 'gap' ? info.getValue() : '-'}
         </div>
       ),
@@ -180,7 +180,7 @@ const ResultsTable = memo(function ResultsTable({ initialResult }: ResultsTableP
     columnHelper.accessor('conservedAa1', {
       header: () => <div className="text-center font-medium">Conserved AA</div>,
       cell: info => (
-        <div className="font-mono text-center">
+        <div className="text-center">
           {info.row.original.resNum1 !== 'gap' ? info.getValue() : '-'}
         </div>
       ),
@@ -198,7 +198,7 @@ const ResultsTable = memo(function ResultsTable({ initialResult }: ResultsTableP
     columnHelper.accessor('region2', {
       header: () => <div className="text-center font-medium">Region</div>,
       cell: info => (
-        <div className="font-mono text-center">
+        <div className="text-center">
           {info.row.original.resNum2 !== 'gap' ? info.getValue() : '-'}
         </div>
       ),
@@ -209,7 +209,7 @@ const ResultsTable = memo(function ResultsTable({ initialResult }: ResultsTableP
     columnHelper.accessor('gpcrdb2', {
       header: () => <div className="text-center font-medium">GPCRdb #</div>,
       cell: info => (
-        <div className="font-mono text-center">
+        <div className="text-center">
           {info.row.original.resNum2 !== 'gap' ? info.getValue() : '-'}
         </div>
       ),
@@ -220,7 +220,7 @@ const ResultsTable = memo(function ResultsTable({ initialResult }: ResultsTableP
     columnHelper.accessor('resNum2', {
       header: () => <div className="text-center font-medium">Residue</div>,
       cell: info => (
-        <div className="font-mono">
+        <div>
           {info.row.original.resNum2 !== 'gap'
             ? `${info.row.original.resNum2}`
             : '-'}
@@ -233,7 +233,7 @@ const ResultsTable = memo(function ResultsTable({ initialResult }: ResultsTableP
     columnHelper.accessor('humanAa2', {
       header: () => <div className="text-center font-medium">Human AA</div>,
       cell: info => (
-        <div className="font-mono text-center">
+        <div className="text-center">
           {info.row.original.resNum2 !== 'gap' ? info.getValue() : '-'}
         </div>
       ),
@@ -244,7 +244,7 @@ const ResultsTable = memo(function ResultsTable({ initialResult }: ResultsTableP
     columnHelper.accessor('conservedAa2', {
       header: () => <div className="text-center font-medium">Conserved AA</div>,
       cell: info => (
-        <div className="font-mono text-center">
+        <div className="text-center">
           {info.row.original.resNum2 !== 'gap' ? info.getValue() : '-'}
         </div>
       ),
