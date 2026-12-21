@@ -18,7 +18,7 @@ Everything the site shows is in `public/`, as plain files:
 |---|---|
 | `receptors.json` | The human receptors: gene name, family, number of orthologs and the paths of their files |
 | `alignments/` | Ortholog alignments per receptor (`<gene>_orthologs_MSA.fasta`) and the human alignment of each family (`class<family>_humans_MSA.fasta`) |
-| `receptor_trees/` | Ortholog trees per receptor (Newick, and an SVG drawing) |
+| `receptor_trees/` | Ortholog trees per receptor (Newick) |
 | `conservation_files/` | Residue conservation per receptor |
 | `snakeplots/` | Snake plots per receptor (HTML) |
 | `species/` | One JSON file per genome (`species/<taxID>.json`): every candidate GPCR, its family and filter outcome, and the control proteins; `index.json` and `search.json` list the genomes; `literature/` holds the GPCRs reported by published studies |
