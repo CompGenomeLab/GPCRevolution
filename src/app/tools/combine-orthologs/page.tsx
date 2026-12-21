@@ -25,7 +25,8 @@ import receptors from '../../../../public/receptors.json';
 import { useFastaSequences } from '@/hooks/useFastaSequences';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Download } from 'lucide-react';
-import MSAVisualization from '@/components/MSAVisualization_CO';
+import { AlignmentViewer } from '@/components/combine-orthologs/AlignmentViewer';
+import type { AlignedSequence } from '@/types/combine-orthologs';
 import { toast } from 'sonner';
 import { receptorFamily } from '@/lib/receptor-family';
 import AlignmentWarning from '@/components/AlignmentWarning';
@@ -49,11 +50,6 @@ interface Receptor {
 
 interface Sequence {
   id: string;
-  header: string;
-  sequence: string;
-}
-
-interface VisualizationSequence {
   header: string;
   sequence: string;
 }
@@ -82,7 +78,7 @@ export default function CombineOrthologsPage() {
   useEffect(() => () => {
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
   }, [downloadUrl]);
-  const [visualizationSequences, setVisualizationSequences] = useState<VisualizationSequence[]>([]);
+  const [visualizationSequences, setVisualizationSequences] = useState<AlignedSequence[]>([]);
   const [result, setResult] = useState<{ family?: string; genes: string[] }>();
   const [isLoading, setIsLoading] = useState(false);
   const [inputValue, setInputValue] = useState('');
@@ -223,6 +219,7 @@ export default function CombineOrthologsPage() {
       const trimmedSequences = trimGapsInAllSequences(receptorSequences);
 
       const combinedSequences: Sequence[] = [];
+      const visualizationData: AlignedSequence[] = [];
 
       for (const receptor of trimmedSequences) {
         const receptorData = receptors.find(r => r.geneName === receptor.geneName);
@@ -260,12 +257,11 @@ export default function CombineOrthologsPage() {
 
         const adjustedOrthologs = adjustOrthologSequences(receptor.sequence, trimmedOrthologs);
         combinedSequences.push(...adjustedOrthologs);
+        visualizationData.push(...adjustedOrthologs.map(({ header, sequence }) => ({
+          receptor: receptor.geneName, header, sequence,
+        })));
       }
 
-      const visualizationData = combinedSequences.map(seq => ({
-        header: seq.header,
-        sequence: seq.sequence,
-      }));
       setVisualizationSequences(visualizationData);
       setResult({ family: receptorClass, genes: values.receptorNames });
 
@@ -413,10 +409,7 @@ export default function CombineOrthologsPage() {
         <div className="space-y-4">
           <AlignmentWarning family={result?.family} genes={result?.genes ?? []} />
           <div className="border rounded-lg p-4">
-            <p className="text-sm text-muted-foreground mb-2">
-              Showing {visualizationSequences.length} sequences
-            </p>
-            <MSAVisualization sequences={visualizationSequences} className="border-0" />
+            <AlignmentViewer sequences={visualizationSequences} />
           </div>
         </div>
       )}

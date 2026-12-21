@@ -43,7 +43,7 @@ maintainer first. This holds most of all for clean-up and refactoring: same outp
 | Folder | What is in it |
 |---|---|
 | `src/app/` | One folder per page (route). `layout.tsx` is the frame of every page. |
-| `src/components/` | Page sections and shared widgets. Newer features have their own folder (`structure/`, `species/`, `superfamily-trees/`, `topology-filter/`, `family-assignment/`, `phyletic-distribution/`); `ui/` holds the basic shadcn components. |
+| `src/components/` | Page sections and shared widgets. Newer features have their own folder (`structure/`, `species/`, `superfamily-trees/`, `topology-filter/`, `family-assignment/`, `phyletic-distribution/`, `combine-orthologs/`); `ui/` holds the basic shadcn components. |
 | `src/lib/` | Logic without UI: parsing, calculations, drawing code, colors. Feature folders mirror `components/`. |
 | `src/hooks/` | React hooks (`useX.ts`). |
 | `src/types/` | Shared TypeScript types, one file per feature. |
@@ -88,7 +88,8 @@ New pages get a kebab-case address that describes them, an entry in this table, 
   (there are several FASTA and conservation-file readers today; they are being merged).
 - **Colors.** Interface colors are the theme variables in `src/app/globals.css`, with light and dark versions; use the
   Tailwind theme classes (`bg-card`, `text-muted-foreground`, `bg-primary`, ...) rather than raw colors such as
-  `bg-white` or `#424874`. Scientific color scales live in one module each (e.g. `src/lib/entropy-color.ts`). When a
+  `bg-white` or `#424874`. Scientific color scales live in one module each. The amino-acid group colors are in
+  `src/lib/amino-acid-colors.ts`; the older copies in the logos and other alignments are to be replaced by it. When a
   color must stay exactly as it is because figures or data depend on it (the superfamily tree family colors, the
   comparison category colors, the amino-acid colors), keep the exact value.
 - **Fonts.** Open Sans is the site font, stored in the repository (`src/app/fonts/`), never fetched from Google at build
