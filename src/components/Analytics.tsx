@@ -1,23 +1,15 @@
 'use client';
 
 import Script from 'next/script';
-import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
-import { GA_MEASUREMENT_ID, trackPageview } from '@/lib/gtag';
+import { GA_MEASUREMENT_ID } from '@/lib/gtag';
 
 // only the production build reports to Google Analytics, so local dev-server visits are not counted
 const ENABLED = process.env.NODE_ENV === 'production' && !!GA_MEASUREMENT_ID;
 
+// Page views: gtag('config') counts the first page of a visit, and GA4 enhanced measurement ("Page changes based on
+// browser history events", on for this stream) counts every move inside the site, including a change of the query alone
+// (/receptor?gene=5HT1A to ?gene=5HT1B). The site sends no page views of its own, which would count those moves twice.
 export function Analytics() {
-  const pathname = usePathname();
-
-  useEffect(() => {
-    if (!ENABLED) return;
-    const search = typeof window !== 'undefined' ? window.location.search : '';
-    const url = `${pathname}${search}`;
-    trackPageview(url);
-  }, [pathname]);
-
   if (!ENABLED) return null;
 
   return (
@@ -37,5 +29,3 @@ export function Analytics() {
     </>
   );
 }
-
-
