@@ -210,7 +210,20 @@ export default function StructurePanel({
               {structure.source === 'alphafold'
                 ? `(version ${structure.version}, average pLDDT ${structure.confidence?.toFixed(1)}) from AlphaFold DB, CC BY 4.0.`
                 : structure.source === 'gpcrdb'
-                  ? 'from GPCRdb.'
+                  ? (
+                    // GPCRdb data are CC BY 4.0 and GPCRdb asks for this acknowledgment (docs.gpcrdb.org/legal_notice.html)
+                    <>
+                      from GPCRdb,{' '}
+                      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">
+                        CC BY 4.0
+                      </a>
+                      . We acknowledge the use of the GPCRdb database (
+                      <a href="https://www.gpcrdb.org" target="_blank" rel="noopener noreferrer" className="underline">
+                        https://www.gpcrdb.org
+                      </a>
+                      ).
+                    </>
+                  )
                   : 'from the Protein Data Bank (RCSB PDB).'}{' '}
               Shown with Mol*.
             </>
