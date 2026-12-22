@@ -42,6 +42,10 @@ The outputs of the analysis are then copied over the folders here. Running step 
 replace the logos with different values, so the script stops when the folder holds finished data; `--overwrite` skips
 that check, for when steps 2 and 3 will follow.
 
+Class C has 17,609 sequences. The Class C alignments in `step11_motif_detection/` and in
+`public/superfamily_logo_source_files/` still hold one more, A0A8C6WFI5, which is not a final member: leave it out before
+rerunning the steps.
+
 Step 1 for each set (`--alignment` and `--helix-columns` are files in `public/superfamily_logo_source_files/`; most of
 those FASTA files are too large for the repository and exist only on the computer of the analysis):
 
