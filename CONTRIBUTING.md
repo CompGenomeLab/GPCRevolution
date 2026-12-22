@@ -4,8 +4,8 @@ How this repository is organized and the rules for changing it. It is written fo
 and AI coding agents (agent-specific files such as `CLAUDE.md` only point here). For what the database is, how to
 download the data and how to cite it, see [README.md](README.md).
 
-The site was built over time by several people and agents, so parts of it still do the same thing in different ways.
-Older code that does not follow these rules is being brought in line step by step; new code follows them from the start.
+The site was built over time by several people and agents. In December 2026 it was reviewed as a whole, so that each thing
+is done in one way and in one place; new code keeps it so.
 
 ## The most important rule
 
@@ -43,7 +43,7 @@ maintainer first. This holds most of all for clean-up and refactoring: same outp
 | Folder | What is in it |
 |---|---|
 | `src/app/` | One folder per page (route). `layout.tsx` is the frame of every page. |
-| `src/components/` | Page sections and shared widgets. Newer features have their own folder (`structure/`, `species/`, `superfamily-trees/`, `topology-filter/`, `family-assignment/`, `phyletic-distribution/`, `combine-orthologs/`); `ui/` holds the basic shadcn components. |
+| `src/components/` | Page sections and shared widgets. Newer features have their own folder (`structure/`, `species/`, `superfamily-trees/`, `topology-filter/`, `family-assignment/`, `phyletic-distribution/`, `combine-orthologs/`, `logo/`); `ui/` holds the basic shadcn components. |
 | `src/lib/` | Logic without UI: parsing, calculations, drawing code, colors. Feature folders mirror `components/`. |
 | `src/hooks/` | React hooks (`useX.ts`). |
 | `src/types/` | Shared TypeScript types, one file per feature. |
@@ -80,30 +80,39 @@ New pages get a kebab-case address that describes them, an entry in this table, 
 
 ## Where things live
 
-- **Types.** Types used by more than one file go in `src/types/`. The core receptor data (`receptors.json`, the
-  conservation files, the comparison results) have no shared types yet and are still defined inside several pages;
-  when you touch them, move them to `src/types/` rather than adding another copy.
-- **Data loading.** Pages load data from `public/` with `fetch`. `receptors.json` is imported at build time. Put
-  reading and parsing code in `src/lib/`, not inside a page, and reuse what is there before writing a new parser
-  (there are several FASTA and conservation-file readers today; they are being merged).
+One place for each thing. Look here before writing something new:
+
+| For | Use |
+|---|---|
+| Receptors (`receptors.json`) and their type | `src/lib/receptors.ts`, `src/types/receptor.ts` |
+| Comparison results, sequences | `src/types/comparison.ts`, `src/types/sequence.ts` |
+| Reading a FASTA or a conservation file | `src/lib/fasta.ts`, `src/lib/conservation.ts` |
+| Saving a file or a chart | `src/lib/download.ts`; sequence FASTA files: `src/lib/sequence-download.ts` |
+| Sequence logos | `src/lib/logo/` (information content, letters, drawing), `src/components/logo/`, `src/hooks/useResidueColors.ts` |
+| A tooltip that follows the pointer | `src/hooks/useHoverTooltip.ts` with `src/components/HoverTooltip.tsx` |
+| An (i) hint | `ControlHint` |
+| Colors | `src/lib/amino-acid-colors.ts`, `comparison-categories.ts`, `figure-colors.ts`; the theme in `src/app/globals.css` |
+| Dark mode in a drawing | `src/hooks/useIsDark.ts` |
+| Fonts in a drawing | `src/lib/fonts.ts`, `src/lib/svg-fonts.ts`, `src/hooks/useMonoFont.ts` |
+
+- **Types.** Types used by more than one file go in `src/types/`.
+- **Data loading.** Pages load data from `public/` with `fetch`; `receptors.json` is imported at build time. Reading and
+  parsing code goes in `src/lib/`, not inside a page.
 - **Colors.** Interface colors are the theme variables in `src/app/globals.css`, with light and dark versions; use the
   Tailwind theme classes (`bg-card`, `text-muted-foreground`, `bg-primary`, ...) rather than raw colors such as
-  `bg-white` or `#424874`. Scientific color scales live in one module each. The amino-acid group colors are in
-  `src/lib/amino-acid-colors.ts`; the older copies in the logos and other alignments are to be replaced by it. When a
+  `bg-white` or `#424874`. Scientific color scales live in one module each (table above); `npm run lint` reports an
+  amino-acid color, the site's navy or a conservation color typed anywhere else. When a
   color must stay exactly as it is because figures or data depend on it (the superfamily tree family colors, the
   comparison category colors, the amino-acid colors), keep the exact value.
 - **Fonts.** Open Sans is the site font, stored in the repository (`src/app/fonts/`), never fetched from Google at build
   time. Source Code Pro, stored the same way, is the monospace font (`font-mono`, `<code>`, `<pre>`): use it for
   sequence alignments and for citation or code text, not for tables, which stay in Open Sans (numbers, accessions and
-  residue columns too). Drawings that measure letters on a canvas get it from `src/hooks/useMonoFont.ts`, and a
-  downloaded SVG stores its font with `src/lib/svg-fonts.ts`. The topology viewer still names its own monospace fonts.
+  residue columns too). Text in a chart inherits the site font; a drawing that measures letters or draws on a canvas asks
+  `src/lib/fonts.ts` for the font by its role, and a downloaded SVG stores its font (`src/lib/svg-fonts.ts`).
   Deliberate exceptions: the Superfamily Trees figures and the labels of the receptor page's tree + alignment view use
-  Arial (the trees match Figure 3 of the superfamily manuscript, and both views measure text to lay out labels); the sequence logos
-  draw letters from the glyph files in `public/tight_caps/`, with Helvetica only as a fallback. Change fonts one
-  visualization at a time and check the screen and the download.
-- **Tooltips, info hints and downloads.** Use the existing components and helpers (`ControlHint` for the (i) hints,
-  `src/lib/sequence-download.ts` for FASTA downloads, the TSV download of `src/components/species/parts.tsx`) instead of
-  writing new ones. A shared download helper is planned.
+  Arial (the trees match Figure 3 of the superfamily manuscript, and both views measure text to lay out labels); the
+  sequence logos draw letters from the glyph files in `public/tight_caps/`, with Helvetica only as a fallback. Change
+  fonts one visualization at a time and check the screen and the download.
 
 ## Data in `public/`
 
@@ -111,6 +120,7 @@ New pages get a kebab-case address that describes them, an entry in this table, 
 - Each data folder is made by a script or copied from an analysis archive; see *Scripts* and README *Updating the
   data*.
 - Do not add backup copies (`.bak`), test files or build inputs to `public/`: everything there is published.
+  `node scripts/check-public-files.mjs` lists files that nothing reads.
 - Some files reach readers directly by their address (sequence FASTA downloads, structures). Removing or renaming one
   breaks those links.
 
@@ -135,6 +145,7 @@ made.
 - The resource is the **GPCR Evolution Database** in text. "GPCR Evolution DB" is the short form in the header and in
   browser tab titles. "GPCRevolution" is only the repository name.
 - Every page gets its own tab title: `<page name> | GPCR Evolution DB` (receptor and species pages: the gene or species).
+  A page sets only its name, as `metadata.title` in its `page.tsx` or, for a client page, in a `layout.tsx` next to it.
 - Headings, buttons and tab titles in **Title Case**.
 - Download buttons: "Download SVG", "Download PNG", "Download TSV", "Download FASTA".
 - "G protein-coupled receptor" (no hyphen after G). American spelling.
