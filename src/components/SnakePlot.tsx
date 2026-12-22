@@ -115,7 +115,7 @@ export default function SnakePlot({ svgPath, conservationFile, onLoaded }: Snake
             if (widthAttr) svgInContainer.style.maxWidth = `${widthAttr}px`;
             svgInContainer.style.height = 'auto';
 
-            svgInContainer.style.backgroundColor = '#FDFBF7';
+            svgInContainer.style.backgroundColor = 'var(--card)';
           }
 
           const reactElement = htmlToReactParser.parse(container.outerHTML);
@@ -136,7 +136,7 @@ export default function SnakePlot({ svgPath, conservationFile, onLoaded }: Snake
             if (widthAttr2) svgElement.style.maxWidth = `${widthAttr2}px`;
             svgElement.style.height = 'auto';
 
-            svgElement.setAttribute('style', 'background-color: #FDFBF7');
+            svgElement.setAttribute('style', 'background-color: var(--card)');
             const reactElement = htmlToReactParser.parse(svgElement.outerHTML);
             setSvgContent(reactElement);
             svgLoadedRef.current = true;
