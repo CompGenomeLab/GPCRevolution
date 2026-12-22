@@ -5,6 +5,9 @@ import path from 'path';
 //   node scripts/precompute-mappings.mjs --alignment <fasta> --helix-columns <tsv> --out <dir>
 // (file names relative to public/superfamily_logo_source_files, --out relative to public).
 // Without them the default alignment is built into public/superfamily_logo_mappings.
+//
+// This is only the first of the three steps behind the published folders (scripts/README.md, "Superfamily Logo data"),
+// so it stops when the folder holds finished data, unless --overwrite is given.
 function argValue(name) {
   const i = process.argv.indexOf(name);
   return i > -1 ? process.argv[i + 1] : undefined;
@@ -341,7 +344,19 @@ function precomputeForFamily({ familyKey, acc1, acc2, supRepMap, supRepSeqs, hel
   };
 }
 
+function holdsFinishedData(folder) {
+  if (!fs.existsSync(folder)) return false;
+  return fs.readdirSync(folder)
+    .filter((fileName) => fileName.endsWith('.json') && fileName !== 'index.json')
+    .some((fileName) => JSON.parse(readText(path.join(folder, fileName))).mapping === 'consensus');
+}
+
 function main() {
+  if (holdsFinishedData(SUPERFAMILY_LOGO_MAPPINGS_DIR) && !process.argv.includes('--overwrite')) {
+    console.error(`${path.relative(ROOT, SUPERFAMILY_LOGO_MAPPINGS_DIR)} holds the finished logo data, which this script alone `
+      + 'does not make (see scripts/README.md, "Superfamily Logo data"). Nothing was written.');
+    process.exit(1);
+  }
   fs.mkdirSync(SUPERFAMILY_LOGO_MAPPINGS_DIR, { recursive: true });
 
   console.log(`Using representative alignment: ${path.relative(ROOT, SUP_REPS)}`);

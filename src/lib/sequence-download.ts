@@ -2,7 +2,7 @@ import { zip } from 'fflate';
 import { saveFile } from '@/lib/download';
 
 /**
- * FASTA downloads (public/sequences/, README "Sequence downloads"): the final family members, and in removed/ and
+ * FASTA downloads (public/sequences/, README "Downloading the data"): the final family members, and in removed/ and
  * controls/ the sequences the filters removed and the control clades. Each file set's index
  * (scripts/index-sequence-fasta.mjs) gives, per taxID, the file, byte offset, byte length and number of sequences
  * of that genome's block, so only the requested genomes are fetched (HTTP range requests).

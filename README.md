@@ -57,7 +57,8 @@ on every push to `main` (`.github/workflows/deploy.yml`). The conventions for ch
 ## Updating the data
 
 The superfamily data are built from the analysis archive of the GPCR superfamily study; the builders live in that
-analysis (`GPCR_Superfamily`) and write into `public/`. Steps that run here:
+analysis (`GPCR_Superfamily`) and write into `public/`. [scripts/README.md](scripts/README.md) lists every script of
+this repository and when to run it. The most common steps:
 
 - **Sequences:** after any change to `public/sequences/`, rebuild the byte-position indexes with
   `node scripts/index-sequence-fasta.mjs`. A FASTA replaced without it leaves stale offsets and the downloads

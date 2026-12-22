@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "generate:phyletic-tree": "node scripts/generate-ncbi-taxonomy-newick.mjs",
-    "precompute:mappings": "node --experimental-modules scripts/precompute-mappings.mjs",
+    "precompute:mappings": "node scripts/precompute-mappings.mjs",
     "precompute:identical-sequences": "node scripts/precompute-identical-sequences.mjs"
   },
   "dependencies": {

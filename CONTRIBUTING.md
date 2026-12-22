@@ -116,6 +116,9 @@ New pages get a kebab-case address that describes them, an entry in this table, 
 
 ## Scripts
 
+[scripts/README.md](scripts/README.md) says which script to run after which change, and how the Superfamily Logo data are
+made.
+
 - **Python** for scripts that read data from outside this repository or need bioinformatics libraries (the superfamily
   analysis archive, `ortholog_pipeline/`, GPCRdb, PyMOL): `build_receptor_page.py`, `draw_snake_plot.py`,
   `vote_gpcrdb_numbers.py`, `use_alignment_sequence.py`, `build_literature_species.py`, `add_guide_markers.py`,

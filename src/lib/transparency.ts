@@ -1,5 +1,5 @@
 /**
- * Transparency pages: hidden pages (not in the header, not indexed) that show how the data of the
+ * Transparency pages: pages outside the header menu that show how the data of the
  * site were produced. Each entry becomes a question on the FAQ page, which is how readers reach it.
  *
  * To add a page, create it under src/app/transparency/<slug>/page.tsx and add an entry here:

@@ -525,12 +525,6 @@ def build_full_json(order_taxids: List[int],
 # ---------------- CLI ----------------
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_TAXID_TSV_PATH = (
-    PROJECT_ROOT
-    / "public"
-    / "phyletic-distribution"
-    / "tax_counts_per_family_topology0.8_Sep24.tsv"
-)
 DEFAULT_OUTPUT_JSON = (
     PROJECT_ROOT
     / "public"
@@ -560,12 +554,11 @@ def parse_args():
     )
     parser.add_argument(
         "--taxids",
+        required=True,
         type=Path,
-        default=DEFAULT_TAXID_TSV_PATH,
         help=(
-            "TSV/CSV containing the taxIDs to retain. Defaults to the "
-            "current GPCR-family count table; the published taxonomy was built "
-            "from the full list of searched taxIDs, passed with --taxids."
+            "TSV/CSV containing the taxIDs to retain. The published taxonomy "
+            "was built from the full list of searched taxIDs."
         ),
     )
     parser.add_argument(
