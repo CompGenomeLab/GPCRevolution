@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { createEmbeddedFontCss } from '@/lib/svg-fonts';
 import { saveSvg } from '@/lib/download';
-import { formatPhyleticGeneLabel } from '@/lib/phyletic-distribution-families';
+import { formatPhyleticGeneLabel, phyleticCountLabel } from '@/lib/phyletic-distribution-families';
 import { Badge } from '@/components/ui/badge';
 import type { TaxonomyRecord, TaxonomicLevel } from '@/types/phyletic-distribution';
 
@@ -586,7 +586,7 @@ ref
               x: e.clientX - containerRect.left,
               y: e.clientY - containerRect.top,
               level: 'domain',
-              label: '#',
+              label: '# of Genomes',
               category: 'Eukaryota',
               count: data.length,
             });
@@ -997,7 +997,7 @@ ref
         x: event.clientX - containerRect.left,
         y: event.clientY - containerRect.top,
         level: rectangle.dataset.taxonomyLevel || '',
-        label: '#',
+        label: '# of Genomes',
         category: rectangle.dataset.category || '',
         count: Number(rectangle.dataset.count) || 0,
       });
@@ -1076,7 +1076,7 @@ ref
           x: mouseX,
           y: mouseY,
           level: 'Family',
-          label: '#',
+          label: phyleticCountLabel(hoveredFamily),
           category: formatPhyleticGeneLabel(hoveredFamily),
           count,
           genome: genomeName.get(hoveredTaxon) || hoveredTaxon,

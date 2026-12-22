@@ -96,6 +96,12 @@ export function formatPhyleticGeneLabel(gene: string) {
   return (GENE_LABELS[base] || base.replace(/_count$/, '')) + suffix
 }
 
+/** What a count of this column is, for the tooltip. The content of an uploaded column is not known. */
+export function phyleticCountLabel(gene: string) {
+  if (!(gene in GENE_LABELS)) return '#'
+  return isHousekeepingControl(gene) || isGProteinSignalingControl(gene) ? '# of Proteins' : '# of Receptors'
+}
+
 export function formatPhyleticGeneMenuLabel(gene: string) {
   const [base, suffix] = splitPhyleticUserSuffix(gene)
   if (base === 'Vomeronasal1_count') return `V1R${suffix}`
