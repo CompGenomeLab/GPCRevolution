@@ -181,6 +181,9 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
     }
   }, [minFamiliesCountExternal]);
 
+  // Width of the fixed column with the row and lineage names, set when the chart is drawn.
+  const [labelColumnWidth, setLabelColumnWidth] = useState(172);
+
   // Define receptor groupings
   const receptorGroups = useMemo<{ name: string; lines?: string[]; members: string[] }[]>(() => [
     {
@@ -576,14 +579,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
       if (!yAxisContainer || !chartContainer) return;
 
       const margin = { top: 20, right: 20, bottom: 20, left: 20 };
-      const groupLabelWidth = 56;
-      const rowLabelWidth = 92;
-      const axisGutter = 24;
-      const yAxisWidth = groupLabelWidth + rowLabelWidth + axisGutter;
-      // Keep logo row labels and reference row labels aligned to the same right edge.
-      const rowLabelX = yAxisWidth - 10;
-      // Per-row axis line should sit exactly at the start of the logo chart.
-      const axisX = yAxisWidth - 1;
       const barWidthEstimate = 18;
 
       // Collect all positions with their MSA column information
@@ -814,8 +809,46 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
       const yAxisSvg = d3
         .select(yAxisContainer)
         .append('svg')
-        .attr('width', yAxisWidth)
         .attr('height', totalHeight);
+
+      // Lineages in view and the rows they span; one whose rows are interrupted gets no label.
+      const lineages = receptorGroups.flatMap(group => {
+        const rows = data.flatMap((d, i) => (group.members.includes(splitKingdomRow(d.receptorName).parent) ? [i] : []));
+        if (rows.length === 0 || rows[rows.length - 1] - rows[0] !== rows.length - 1) return [];
+        const last = rows[rows.length - 1];
+        return [{ ...group, startY: rowTops[rows[0]], endY: rowTops[last] + rowHeights[last] }];
+      });
+
+      // Lineage names run along their rows. Where that makes them overlap or leaves them cut off,
+      // all of them are written horizontally, in a wider column.
+      const labelLength = (text: string) => {
+        const node = yAxisSvg.append('text').style('font-size', '14px').text(text);
+        const length = node.node()?.getComputedTextLength() ?? 0;
+        node.remove();
+        return length;
+      };
+      const labelSpans = lineages
+        .map(({ name, lines, startY, endY }) => {
+          const half = Math.max(...(lines ?? [name]).map(labelLength)) / 2;
+          return { top: (startY + endY) / 2 - half, bottom: (startY + endY) / 2 + half };
+        })
+        .sort((a, b) => a.top - b.top);
+      const horizontalLineages = labelSpans.some(
+        (span, i) => span.top < 0 || span.bottom > totalHeight || (i > 0 && span.top < labelSpans[i - 1].bottom)
+      );
+
+      const groupLabelWidth = horizontalLineages
+        ? Math.ceil(Math.max(...lineages.map(({ name }) => labelLength(name)))) + 6
+        : 56;
+      const rowLabelWidth = 92;
+      const axisGutter = 24;
+      const yAxisWidth = groupLabelWidth + rowLabelWidth + axisGutter;
+      // Keep logo row labels and reference row labels aligned to the same right edge.
+      const rowLabelX = yAxisWidth - 10;
+      // Per-row axis line should sit exactly at the start of the logo chart.
+      const axisX = yAxisWidth - 1;
+      yAxisSvg.attr('width', yAxisWidth);
+      setLabelColumnWidth(yAxisWidth);
 
       const chartSvg = d3
         .select(chartContainer)
@@ -957,67 +990,48 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
           .on('mouseout', hideTooltip);
       });
 
-      // Draw group annotations
-      receptorGroups.forEach(group => {
-        // Find which selected receptors belong to this group
-        const groupReceptorIndices: number[] = [];
-        data.forEach((receptorData, index) => {
-          if (group.members.includes(splitKingdomRow(receptorData.receptorName).parent)) {
-            groupReceptorIndices.push(index);
-          }
-        });
+      // Draw lineage annotations: a line spanning the rows, with the name beside it.
+      lineages.forEach(({ name, lines, startY, endY }) => {
+        const centerY = (startY + endY) / 2;
+        const lineX = groupLabelWidth + 6;
+        yAxisSvg.append('line')
+          .attr('x1', lineX)
+          .attr('y1', startY)
+          .attr('x2', lineX)
+          .attr('y2', endY)
+          .attr('stroke', '#666')
+          .attr('stroke-width', 2)
+          .attr('class', 'text-foreground stroke-current');
 
-        // Only draw if group has members in current selection
-        if (groupReceptorIndices.length > 0) {
-          const sortedIndices = [...groupReceptorIndices].sort((a, b) => a - b);
-          const isContiguous = sortedIndices.every((idx, i) => idx === sortedIndices[0] + i);
-          // Skip annotation when members are split into interrupted segments.
-          if (!isContiguous) {
-            return;
-          }
+        const label = yAxisSvg.append('text')
+          .attr('class', 'text-foreground fill-current')
+          .style('font-size', '14px');
+        if (horizontalLineages) {
+          label
+            .attr('x', lineX - 8)
+            .attr('y', centerY + 5)
+            .attr('text-anchor', 'end')
+            .text(name);
+          return;
+        }
 
-          const firstIndex = Math.min(...groupReceptorIndices);
-          const lastIndex = Math.max(...groupReceptorIndices);
-          
-          // Calculate Y positions to span the full height of the group rows
-          const groupStartY = rowTops[firstIndex];
-          const groupEndY = rowTops[lastIndex] + rowHeights[lastIndex];
-          const groupCenterY = (groupStartY + groupEndY) / 2;
-          
-          // Draw vertical line spanning the full height of the group rows
-          // Position group annotation closer to row labels/axis to reduce left whitespace.
-          const lineX = groupLabelWidth + 6;
-          yAxisSvg.append('line')
-            .attr('x1', lineX)
-            .attr('y1', groupStartY)
-            .attr('x2', lineX)
-            .attr('y2', groupEndY)
-            .attr('stroke', '#666')
-            .attr('stroke-width', 2)
-            .attr('class', 'text-foreground stroke-current');
-          
-          // Draw vertical text label (larger than row labels, positioned near the line)
-          const textX = lineX - 14;
-          const label = yAxisSvg.append('text')
-            .attr('x', textX)
-            .attr('y', groupCenterY)
-            .attr('text-anchor', 'middle')
-            .attr('transform', `rotate(-90, ${textX}, ${groupCenterY})`)
-            .attr('class', 'text-foreground fill-current')
-            .style('font-size', '14px');
-          const lines = group.lines;
-          if (lines) {
-            // Rotated text stacks its lines horizontally; the last line keeps the
-            // single-line position beside the bracket and earlier ones sit to its left.
-            lines.forEach((line, i) => {
-              label.append('tspan')
-                .attr('x', textX)
-                .attr('dy', i === 0 ? `${-(lines.length - 1) * 1.15}em` : '1.15em')
-                .text(line);
-            });
-          } else {
-            label.text(group.name);
-          }
+        const textX = lineX - 14;
+        label
+          .attr('x', textX)
+          .attr('y', centerY)
+          .attr('text-anchor', 'middle')
+          .attr('transform', `rotate(-90, ${textX}, ${centerY})`);
+        if (lines) {
+          // Rotated text stacks its lines horizontally; the last line keeps the
+          // single-line position beside the bracket and earlier ones sit to its left.
+          lines.forEach((line, i) => {
+            label.append('tspan')
+              .attr('x', textX)
+              .attr('dy', i === 0 ? `${-(lines.length - 1) * 1.15}em` : '1.15em')
+              .text(line);
+          });
+        } else {
+          label.text(name);
         }
       });
 
@@ -1333,9 +1347,10 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
         )}
         <div
           ref={yAxisContainerRef}
-          className="absolute left-0 top-0 z-20 h-full w-[172px] overflow-hidden bg-background"
+          className="absolute left-0 top-0 z-20 h-full overflow-hidden bg-background"
+          style={{ width: labelColumnWidth }}
         />
-        <div className="overflow-x-auto overflow-y-hidden pl-[172px] bg-background">
+        <div className="overflow-x-auto overflow-y-hidden bg-background" style={{ paddingLeft: labelColumnWidth }}>
           <div ref={chartContainerRef} className="h-full w-max min-w-full" />
         </div>
       </div>
