@@ -811,12 +811,21 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
         .append('svg')
         .attr('height', totalHeight);
 
-      // Lineages in view and the rows they span; one whose rows are interrupted gets no label.
+      // Lineages in view and the rows they span. A lineage whose rows are interrupted by others is
+      // named again at each stretch.
       const lineages = receptorGroups.flatMap(group => {
-        const rows = data.flatMap((d, i) => (group.members.includes(splitKingdomRow(d.receptorName).parent) ? [i] : []));
-        if (rows.length === 0 || rows[rows.length - 1] - rows[0] !== rows.length - 1) return [];
-        const last = rows[rows.length - 1];
-        return [{ ...group, startY: rowTops[rows[0]], endY: rowTops[last] + rowHeights[last] }];
+        const stretches: Array<{ first: number; last: number }> = [];
+        data.forEach((d, i) => {
+          if (!group.members.includes(splitKingdomRow(d.receptorName).parent)) return;
+          const current = stretches[stretches.length - 1];
+          if (current && current.last === i - 1) current.last = i;
+          else stretches.push({ first: i, last: i });
+        });
+        return stretches.map(({ first, last }) => ({
+          ...group,
+          startY: rowTops[first],
+          endY: rowTops[last] + rowHeights[last],
+        }));
       });
 
       // Lineage names run along their rows. Where that makes them overlap or leaves them cut off,
