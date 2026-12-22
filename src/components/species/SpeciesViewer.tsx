@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AlertTriangle, Check, Download, Loader2, X } from 'lucide-react';
+import usePageTitle from '@/hooks/usePageTitle';
 import { FastaDownloadButton } from '@/components/FastaDownloadButton';
 import { downloadSequencesZip, type SequenceRef } from '@/lib/sequence-download';
 import { Button } from '@/components/ui/button';
@@ -323,17 +324,17 @@ export function SpeciesViewer() {
     return () => { cancelled = true; };
   }, [taxID, searchParams, litIndex]);
 
+  usePageTitle(data ? `${data.name} GPCRs (Beta)` : litData ? `${litData.name} GPCRs (Literature)` : undefined);
+
   // Each species gets its own title and description in the browser, so search engines list it by name; the
   // route stays one static page and no page per species is built.
   useEffect(() => {
     if (!data && !litData) return;
     let desc: string;
     if (data) {
-      document.title = `${data.name} GPCRs (Beta) | GPCR Evolution DB`;
       desc = `${data.total.toLocaleString('en-US')} GPCRs in ${Object.keys(data.counts).length} families ` +
         `in the ${data.name} proteome, with every potential GPCR and the filtering step that kept or removed it.`;
     } else {
-      document.title = `${litData!.name} GPCRs (Literature) | GPCR Evolution DB`;
       desc = `${litData!.rows.length.toLocaleString('en-US')} GPCRs reported for ${litData!.name} in published ` +
         'studies, with their family labels and our matching proteins and families.';
     }

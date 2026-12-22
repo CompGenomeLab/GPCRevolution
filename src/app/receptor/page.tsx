@@ -15,6 +15,7 @@ import type { SequenceRecord } from '@/types/sequence';
 import { saveSvg } from '@/lib/download';
 import { parseFasta } from '@/lib/fasta';
 import { createEmbeddedFontCss } from '@/lib/svg-fonts';
+import usePageTitle from '@/hooks/usePageTitle';
 
 const ConservationChart = lazy(() => import('@/components/ConservationChart'));
 const SnakePlot   = lazy(() => import('@/components/SnakePlot'));
@@ -100,9 +101,7 @@ function ReceptorContent() {
   }, [gene]);
 
   // One static page shows every receptor: it names the tab here, over the name in layout.tsx
-  useEffect(() => {
-    if (receptor) document.title = `${receptor.geneName} | GPCR Evolution DB`;
-  }, [receptor]);
+  usePageTitle(receptor?.geneName);
 
   /* --- scroll to top whenever a new receptor loads --- */
   useEffect(() => {
