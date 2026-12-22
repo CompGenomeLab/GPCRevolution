@@ -356,12 +356,14 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
       yAxisSvg.append('g')
         .attr('transform', `translate(${yAxisWidth - 1},0)`)
         .attr('class', 'axis text-foreground')
-        .call(yAxis1);
+        .call(yAxis1)
+        .attr('font-family', null);
 
       yAxisSvg.append('g')
         .attr('transform', `translate(${yAxisWidth - 1},0)`)
         .attr('class', 'axis text-foreground')
-        .call(yAxis2);
+        .call(yAxis2)
+        .attr('font-family', null);
 
       // Y-axis labels (moved slightly to the right)
       const yLabel1 = yAxisSvg.append('text')

@@ -172,6 +172,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
       .attr('transform', `translate(${yAxisWidth - 1},0)`) // +1 to cover bar edge
       .attr('class', 'axis text-foreground')
       .call(yAxis)
+      .attr('font-family', null)
       .selectAll('text')
       .style('font-size', '12px');
 

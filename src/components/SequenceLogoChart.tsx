@@ -405,6 +405,7 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
         .attr('transform', `translate(${yAxisWidth - 1},0)`)
         .attr('class', 'axis text-foreground')
         .call(yAxis)
+        .attr('font-family', null)
         .selectAll('text')
         .style('font-size', '12px');
 

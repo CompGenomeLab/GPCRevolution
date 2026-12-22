@@ -541,6 +541,7 @@ const MultiReceptorLogoChart: React.FC<MultiReceptorLogoChartProps> = ({
           .attr('transform', `translate(${yAxisWidth - 1}, ${receptorY})`)
           .attr('class', 'axis text-foreground')
           .call(yAxis)
+          .attr('font-family', null)
           .selectAll('text')
           .style('font-size', '12px');
 

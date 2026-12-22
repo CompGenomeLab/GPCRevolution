@@ -7,7 +7,7 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BACKGROUND_FAMILIES } from '@/lib/superfamilyBackground';
 import useIsDark from '@/hooks/useIsDark';
-import { saveSvg } from '@/lib/download';
+import { saveChart } from '@/lib/download';
 
 type MappingPosition = {
   residueCounts?: Record<string, number>;
@@ -299,6 +299,7 @@ const FamilyScatterPlot: React.FC<Props> = ({ fastaNames, onSelectionChange, hei
     const xAxisGroup = g.append('g')
       .attr('transform', `translate(0,${innerHeight})`)
       .call(xAxis)
+      .attr('font-family', null)
       .call((g) => g.select('.domain').attr('stroke-width', 2)) // Thicker axis line
       .call((g) => g.selectAll('.tick line').attr('stroke-width', 1.5)) // Thicker tick lines
       .call((g) => g.selectAll('.tick text').style('font-size', '13px')); // Larger tick labels
@@ -324,6 +325,7 @@ const FamilyScatterPlot: React.FC<Props> = ({ fastaNames, onSelectionChange, hei
 
     g.append('g')
       .call(yAxis)
+      .attr('font-family', null)
       .call((g) => g.select('.domain').attr('stroke-width', 2)) // Thicker axis line
       .call((g) => g.selectAll('.tick line').attr('stroke-width', 1.5)) // Thicker tick lines
       .call((g) => g.selectAll('.tick text').style('font-size', '13px')) // Larger tick labels
@@ -407,7 +409,7 @@ const FamilyScatterPlot: React.FC<Props> = ({ fastaNames, onSelectionChange, hei
 
   const downloadSVG = () => {
     const svgElement = svgRef.current;
-    if (svgElement) saveSvg(`scatter-plot-${Date.now()}.svg`, svgElement);
+    if (svgElement) void saveChart(`scatter-plot-${Date.now()}.svg`, svgElement);
   };
 
   return (

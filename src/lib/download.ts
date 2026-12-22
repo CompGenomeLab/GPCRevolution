@@ -1,5 +1,8 @@
 /** Downloads made in the browser: every "Download" button of the site saves its file through this module. */
 
+import { sansFont } from '@/lib/fonts';
+import { createEmbeddedFontCss } from '@/lib/svg-fonts';
+
 /** How long the browser may take to start saving before the file is freed. */
 const FREE_AFTER_MS = 10_000;
 
@@ -17,6 +20,16 @@ export function saveFile(fileName: string, content: BlobPart, type: string) {
 export function saveSvg(fileName: string, svg: Element) {
   const text = `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(svg)}`;
   saveFile(fileName, text, 'image/svg+xml');
+}
+
+/** A chart that takes the font of the page: the file gets the font too, stored in it. */
+export async function saveChart(fileName: string, chart: SVGSVGElement) {
+  const svg = chart.cloneNode(true) as SVGSVGElement;
+  svg.setAttribute('font-family', sansFont());
+  const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  style.textContent = await createEmbeddedFontCss(sansFont(), new Set([400, 600, 700]));
+  svg.insertBefore(style, svg.firstChild);
+  saveSvg(fileName, svg);
 }
 
 /** The charts whose y axis stays in place while the chart scrolls are two SVGs on the page. They are saved as one. */
@@ -39,5 +52,5 @@ export function saveAxisAndChart(fileName: string, axisContainer: Element | null
     copy.setAttribute('y', '0');
     svg.appendChild(copy);
   }
-  saveSvg(fileName, svg);
+  void saveChart(fileName, svg);
 }

@@ -1221,8 +1221,7 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
           .attr('x', rowLabelX)
           .attr('y', receptorY + rowH / 2 + 5)
           .attr('class', rowKingdom ? 'text-muted-foreground fill-current' : 'text-foreground fill-current')
-          .style('font-size', rowKingdom ? '11px' : '12px')
-          .style('font-family', 'Helvetica');
+          .style('font-size', rowKingdom ? '11px' : '12px');
 
         // Format receptor name: ClassX -> Class X, except ClassOlf -> Olfactory.
         // Kingdom rows are labelled by their kingdom alone, under their family's row.
@@ -1263,6 +1262,7 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
           .attr('transform', `translate(${axisX}, ${receptorY})`)
           .attr('class', 'axis')
           .call(yAxis)
+          .attr('font-family', null)
           .call(g => g.select('.domain')
                          .attr('stroke', '#888')
                          .attr('stroke-width', 2));
@@ -1302,7 +1302,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
           .attr('class', 'text-foreground fill-current')
           .style('font-size', '12px')
           .style('font-weight', 'bold')
-          .style('font-family', 'Helvetica')
           .style('cursor', 'pointer')
           .style('user-select', 'none')
           .text(getPlotDisplayName ? getPlotDisplayName(parent) : parent.split('_')[0])
@@ -1359,8 +1358,7 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
             .attr('text-anchor', 'middle')
             .attr('transform', `rotate(-90, ${textX}, ${groupCenterY})`)
             .attr('class', 'text-foreground fill-current')
-            .style('font-size', '14px')
-            .style('font-family', 'Helvetica');
+            .style('font-size', '14px');
           const lines = group.lines;
           if (lines) {
             // Rotated text stacks its lines horizontally; the last line keeps the
@@ -1658,18 +1656,17 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
           .attr('transform', `translate(${axisX}, ${barTop})`)
           .attr('class', 'axis')
           .call(confidenceAxis)
+          .attr('font-family', null)
           .call(g => g.select('.domain').attr('stroke', '#888').attr('stroke-width', 2))
           .selectAll('text')
           .attr('class', 'text-foreground fill-current')
-          .style('font-size', '10px')
-          .style('font-family', 'Helvetica');
+          .style('font-size', '10px');
         yAxisSvg.append('text')
           .attr('text-anchor', 'end')
           .attr('x', rowLabelX - 8)
           .attr('y', barTop + confidenceBarHeight / 2 + 4)
           .attr('class', 'text-foreground fill-current')
-          .style('font-size', '12px')
-          .style('font-family', 'Helvetica')
+          .style('font-size', '11px')
           .text('Mapping confidence');
       }
 
@@ -1703,7 +1700,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
             .attr('y', rowCenterY + 4)
             .attr('class', 'text-foreground fill-current')
             .style('font-size', '12px')
-            .style('font-family', 'Helvetica')
             .text(refDisplayName);
 
           // Get the first receptor's logo data to access msaColumn information
@@ -1721,7 +1717,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
                 chartSvg.append('text')
                   .attr('class', 'text-foreground fill-current')
                   .style('font-size', '10px')
-                  .style('font-family', 'Helvetica')
                   .attr('text-anchor', 'middle')
                   .attr('dominant-baseline', 'middle')
                   .attr('transform', `translate(${cx}, ${rowCenterY}) rotate(-90)`)
@@ -1786,7 +1781,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
               .attr('dominant-baseline', 'middle')
               .attr('fill', textColor)
               .attr('font-size', '11px')
-              .attr('font-family', 'Helvetica')
               .attr('font-weight', 'bold')
               .style('fill', textColor) // Also set as inline style
               .text(region.label);
@@ -1865,7 +1859,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
             .attr('y', thresholdY - 5)
             .attr('class', 'text-foreground fill-current')
             .style('font-size', '12px')
-            .style('font-family', 'Helvetica')
             .text(`Threshold: ${conservationThreshold}%`);
         }
         
@@ -1882,12 +1875,12 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
           .attr('transform', `translate(${yAxisWidth - 1}, ${barChartY})`)
           .attr('class', 'axis')
           .call(conservationAxis)
+          .attr('font-family', null)
           .call(g => g.select('.domain')
                          .attr('stroke', '#888')
                          .attr('stroke-width', 2))
           .selectAll('text')
-          .style('font-size', '12px')
-          .style('font-family', 'Helvetica');
+          .style('font-size', '12px');
         
         // Conservation chart label
         yAxisSvg
@@ -1896,7 +1889,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
           .attr('transform', `translate(15, ${barChartY + conservationBarHeight / 2}) rotate(-90)`)
           .attr('class', 'text-foreground fill-current')
           .style('font-size', '12px')
-          .style('font-family', 'Helvetica')
           .text('Conservation %');
       }
 
