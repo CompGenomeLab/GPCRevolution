@@ -1,15 +1,22 @@
 'use client';
 
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import * as d3 from 'd3';
 import { Download } from 'lucide-react';
+import HoverTooltip from '@/components/HoverTooltip';
+import ResetColorsButton from '@/components/logo/ResetColorsButton';
+import ResidueColorPickers from '@/components/logo/ResidueColorPickers';
 import useCleanedSequences from '@/hooks/useCleanedSequence';
-import type { CategorizedResidue } from '@/types/comparison';
-import { aminoAcidGroups } from '@/lib/amino-acid-colors';
-import useIsDark from '@/hooks/useIsDark';
+import useHoverTooltip from '@/hooks/useHoverTooltip';
+import useResidueColors from '@/hooks/useResidueColors';
+import { defaultCategoryColors, getCategoryLabels } from '@/lib/comparison-categories';
 import { saveAxisAndChart } from '@/lib/download';
 import { parseFasta } from '@/lib/fasta';
-import { defaultCategoryColors, getCategoryLabels } from '@/lib/comparison-categories';
+import { drawLetterStack } from '@/lib/logo/draw';
+import { loadGlyphs } from '@/lib/logo/glyphs';
+import { logoColumn } from '@/lib/logo/information';
+import type { CategorizedResidue } from '@/types/comparison';
+import type { SequenceRecord } from '@/types/sequence';
 
 interface Position {
   residue1: CategorizedResidue | null;
@@ -19,13 +26,6 @@ interface Position {
   gpcrdb2: string;
   receptor1Column: number;
   receptor2Column: number;
-}
-
-interface LogoData {
-  informationContent: number;
-  letterHeights: Record<string, number>;
-  residueCounts: Record<string, number>;
-  totalSequences: number;
 }
 
 interface DualSequenceLogoChartProps {
@@ -53,29 +53,11 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
 }) => {
   const yAxisContainerRef = useRef<HTMLDivElement>(null);
   const chartContainerRef = useRef<HTMLDivElement>(null);
-  const isDarkMode = useIsDark();
-  
-  // State for customizable amino acid colors
-  const [groupColors, setGroupColors] = useState(() => {
-    const colors: Record<string, string> = {};
-    Object.entries(aminoAcidGroups).forEach(([key, group]) => {
-      colors[key] = group.color;
-    });
-    return colors;
-  });
-  
-  // State for loaded sequences
-  const [receptor1Sequences, setReceptor1Sequences] = useState<{ header: string; sequence: string }[]>([]);
-  const [receptor2Sequences, setReceptor2Sequences] = useState<{ header: string; sequence: string }[]>([]);
-  
-  // State for tooltip
-  const [tooltip, setTooltip] = useState<{
-    visible: boolean;
-    x: number;
-    y: number;
-    content: string;
-  }>({ visible: false, x: 0, y: 0, content: '' });
-  
+  const { tooltip, actions } = useHoverTooltip();
+  const { residueColor, resetColors, ...pickers } = useResidueColors();
+  const [receptor1Sequences, setReceptor1Sequences] = useState<SequenceRecord[]>([]);
+  const [receptor2Sequences, setReceptor2Sequences] = useState<SequenceRecord[]>([]);
+
   // Cleaned sequences using the hook
   const cleanedReceptor1Sequences = useCleanedSequences(receptor1Sequences);
   const cleanedReceptor2Sequences = useCleanedSequences(receptor2Sequences);
@@ -107,142 +89,11 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
     }
   }, [receptor1Alignment, receptor2Alignment]);
 
-  // Cache for loaded SVG paths
-  const svgPathCache = useRef<Record<string, { path: string; viewBox: string; transformAttr?: string }>>({});
-
-  // Function to get residue color based on amino acid groups
-  const getResidueColor = useCallback((residue: string): string => {
-    const char = residue.toUpperCase();
-    for (const [groupKey, group] of Object.entries(aminoAcidGroups)) {
-      if (group.residues.includes(char)) {
-        if (groupKey === 'small' && groupColors[groupKey] === '#231F20') {
-          return isDarkMode ? '#FFFFFF' : '#231F20';
-        }
-        return groupColors[groupKey];
-      }
-    }
-    return '#000000';
-  }, [groupColors, isDarkMode]);
-
-  // Function to handle color changes
-  const handleColorChange = (groupKey: string, newColor: string) => {
-    setGroupColors(prev => ({
-      ...prev,
-      [groupKey]: newColor
-    }));
-  };
-
-  // Function to reset colors to defaults
-  const resetColors = () => {
-    const defaultColors: Record<string, string> = {};
-    Object.entries(aminoAcidGroups).forEach(([key, group]) => {
-      defaultColors[key] = group.color;
-    });
-    setGroupColors(defaultColors);
-  };
-
   // Function to reset category colors to defaults
   const resetCategoryColors = () => {
     if (onColorMapChange) {
       onColorMapChange(defaultCategoryColors(receptor1Name, receptor2Name));
     }
-  };
-
-  // Function to load custom SVG letter
-  const loadCustomSvgLetter = async (letter: string) => {
-    if (svgPathCache.current[letter]) {
-      return svgPathCache.current[letter];
-    }
-
-    try {
-      const response = await fetch(`/tight_caps/${letter}.svg`);
-      if (!response.ok) throw new Error(`Failed to load ${letter}.svg`);
-
-      const svgContent = await response.text();
-      const parser = new DOMParser();
-      const svgDoc = parser.parseFromString(svgContent, 'image/svg+xml');
-      const originalSvg = svgDoc.querySelector('svg');
-      const pathElement = svgDoc.querySelector('path');
-
-      if (!originalSvg || !pathElement) throw new Error(`Invalid SVG structure for ${letter}.svg`);
-
-      const viewBox = originalSvg.getAttribute('viewBox') || '0 0 100 100';
-      const pathData = pathElement.getAttribute('d') || '';
-      const transformAttr = pathElement.getAttribute('transform') || undefined;
-
-      const result = { path: pathData, viewBox, transformAttr };
-      svgPathCache.current[letter] = result;
-      return result;
-    } catch (error) {
-      console.error(`Error loading custom SVG for ${letter}:`, error);
-      return null;
-    }
-  };
-
-  // Calculate logo data for a position (similar to original SequenceLogoChart)
-  const calculatePositionLogoData = (position: number, sequences: string[]): {
-    informationContent: number;
-    letterHeights: Record<string, number>;
-    residueCounts: Record<string, number>;
-    totalSequences: number;
-  } => {
-    const residueCounts: Record<string, number> = {};
-    let gapCount = 0;
-    let nonGapSequences = 0;
-    
-    // Count residues at this position (including gaps)
-    const standardAA = 'ACDEFGHIKLMNPQRSTVWY';
-    const totalSequencesInAlignment = sequences.length;
-    
-    sequences.forEach(seq => {
-      const residue = seq[position]?.toUpperCase();
-      if (residue && standardAA.includes(residue)) {
-        residueCounts[residue] = (residueCounts[residue] || 0) + 1;
-        nonGapSequences++;
-      } else {
-        // Count as gap (dash, missing, or non-standard)
-        gapCount++;
-      }
-    });
-    
-    // Skip positions with no amino acids at all
-    if (nonGapSequences === 0) return { 
-      informationContent: 0, 
-      letterHeights: {}, 
-      residueCounts: {},
-      totalSequences: totalSequencesInAlignment
-    };
-    
-    // Calculate frequencies against ALL sequences (including gaps)
-    const frequencies: Record<string, number> = {};
-    Object.keys(residueCounts).forEach(residue => {
-      frequencies[residue] = residueCounts[residue] / totalSequencesInAlignment;
-    });
-    
-    // Add gap frequency for entropy calculation (but don't render gaps)
-    if (gapCount > 0) {
-      frequencies['-'] = gapCount / totalSequencesInAlignment;
-    }
-    
-    // Calculate Shannon entropy (including gaps)
-    let entropy = 0;
-    Object.values(frequencies).forEach(freq => {
-      if (freq > 0) {
-        entropy -= freq * Math.log2(freq);
-      }
-    });
-    
-    // Calculate information content (max bits for 21 characters: 20 AA + gaps)
-    const maxBits = Math.log2(21);
-    const informationContent = Math.max(0, maxBits - entropy);
-    
-    // Calculate letter heights (only for amino acids, not gaps)
-    const letterHeights: Record<string, number> = {};
-    Object.keys(residueCounts).forEach(residue => {
-      letterHeights[residue] = frequencies[residue] * informationContent;
-    });
-    
-    return { informationContent, letterHeights, residueCounts, totalSequences: totalSequencesInAlignment };
   };
 
   // Download SVG function
@@ -279,7 +130,12 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
       receptor2Column: residue.resNum2 !== 'gap' ? parseInt(residue.resNum2) - 1 : -1
     }));
 
-    Promise.all('ACDEFGHIKLMNPQRSTVWY'.split('').map(residue => loadCustomSvgLetter(residue))).then(() => {
+    const sequences1 = cleanedReceptor1Sequences.map(record => record.sequence);
+    const sequences2 = cleanedReceptor2Sequences.map(record => record.sequence);
+    const columns1 = positions.map(({ receptor1Column: i }) => (i >= 0 && i < sequences1[0].length ? logoColumn(sequences1, i) : null));
+    const columns2 = positions.map(({ receptor2Column: i }) => (i >= 0 && i < sequences2[0].length ? logoColumn(sequences2, i) : null));
+
+    loadGlyphs([...columns1, ...columns2].filter(column => column !== null)).then(() => {
       if (cancelled) return;
       renderChart(positions);
     });
@@ -315,24 +171,6 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
         .attr('height', totalHeight)
         .attr('viewBox', `0 0 ${totalWidth} ${totalHeight}`)
         .style('max-height', `${totalHeight}px`);
-
-      // Tooltip helper functions
-      const showTooltip = (event: MouseEvent, content: string) => {
-        setTooltip({
-          visible: true,
-          x: event.clientX,
-          y: event.clientY,
-          content
-        });
-      };
-
-      const hideTooltip = () => {
-        setTooltip(prev => ({ ...prev, visible: false }));
-      };
-
-      const updateTooltipPosition = (event: MouseEvent) => {
-        setTooltip(prev => ({ ...prev, x: event.clientX, y: event.clientY }));
-      };
 
       // Scales
       const x = d3.scaleBand<string>()
@@ -419,132 +257,33 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
         .attr('dominant-baseline', 'middle')
         .text('Category:');
 
-      // Render sequence logos
+      // The two logos of each position
       positions.forEach((pos, index) => {
-        const positionX = x(index.toString())!;
-        const positionWidth = x.bandwidth();
-
-        // Calculate logo data for receptor 1 and receptor 2 separately
-        let receptor1LogoData = null;
-        let receptor2LogoData = null;
-
-        if (pos.receptor1Column >= 0 && pos.receptor1Column < cleanedReceptor1Sequences[0]?.sequence.length) {
-          receptor1LogoData = calculatePositionLogoData(pos.receptor1Column, cleanedReceptor1Sequences.map(s => s.sequence));
-        }
-
-        if (pos.receptor2Column >= 0 && pos.receptor2Column < cleanedReceptor2Sequences[0]?.sequence.length) {
-          receptor2LogoData = calculatePositionLogoData(pos.receptor2Column, cleanedReceptor2Sequences.map(s => s.sequence));
-        }
-        
-        // Render receptor 1 logo (all residues stacked) - only if this position is relevant
-        if (pos.residue1 && pos.residue1.humanAa1 !== '-' && receptor1LogoData) {
-          renderPositionLogo(
-            receptor1LogoData,
-            positionX + positionWidth / 2,
-            y1(0),
-            positionWidth * 0.9,
-            y1,
-            pos.residue1,
-            'receptor1'
-          );
-        }
-
-        // Render receptor 2 logo (all residues stacked) - only if this position is relevant  
-        if (pos.residue2 && pos.residue2.humanAa2 !== '-' && receptor2LogoData) {
-          renderPositionLogo(
-            receptor2LogoData,
-            positionX + positionWidth / 2,
-            y2(0),
-            positionWidth * 0.9,
-            y2,
-            pos.residue2,
-            'receptor2'
-          );
-        }
+        [
+          { name: receptor1Name, column: columns1[index], shown: pos.residue1 && pos.residue1.humanAa1 !== '-', y: y1, number: pos.residue1?.resNum1, gpcrdb: pos.gpcrdb1 },
+          { name: receptor2Name, column: columns2[index], shown: pos.residue2 && pos.residue2.humanAa2 !== '-', y: y2, number: pos.residue2?.resNum2, gpcrdb: pos.gpcrdb2 },
+        ].forEach(({ name, column, shown, y, number, gpcrdb }) => {
+          if (!column || !shown) return;
+          drawLetterStack(chartSvg, {
+            letterHeights: column.letterHeights,
+            x: x(index.toString())!,
+            width: x.bandwidth(),
+            baseline: y(0),
+            scale: bits => y(0) - y(bits),
+            color: residueColor,
+            tooltip: actions,
+            cancelled: () => cancelled,
+            narrowWidth: 0.18,
+            tooltipHtml: (residue, bits) =>
+              `<strong>${name}</strong><br/>` +
+              `<strong>Position:</strong> ${number}<br/>` +
+              `<strong>Residue:</strong> ${residue}<br/>` +
+              `<strong>Frequency:</strong> ${((column.residueCounts[residue] / column.totalSequences) * 100).toFixed(1)}%<br/>` +
+              `<strong>Conservation:</strong> ${bits.toFixed(2)} bits<br/>` +
+              `<strong>GPCRdb #:</strong> ${gpcrdb}`,
+          });
+        });
       });
-
-      async function renderPositionLogo(
-        logoData: LogoData,
-        centerX: number,
-        baselineY: number,
-        width: number,
-        yScale: d3.ScaleLinear<number, number>,
-        residueData: CategorizedResidue,
-        receptor: string
-      ) {
-        // Sort residues by frequency (smallest to largest for stacking)
-        const sortedResidues = Object.entries(logoData.letterHeights)
-          .sort(([,a], [,b]) => (a as number) - (b as number));
-
-        let stackY = baselineY; // Start from bottom
-
-        for (const [residue, heightValue] of sortedResidues) {
-          if (cancelled) return;
-          const height = heightValue as number;
-          if (height > 0) {
-            const letterHeightPx = baselineY - yScale(height);
-            const svgData = await loadCustomSvgLetter(residue);
-            
-            if (svgData) {
-              const vbParts = svgData.viewBox.split(" ").map(Number);
-              const [, , vbWidth, vbHeight] = vbParts;
-
-              let targetWidth = width;
-              let preserveAspectRatio = 'none';
-              
-              if (residue === 'I') {
-                targetWidth = width * 0.2;
-                preserveAspectRatio = 'none';
-              }
-
-              const nestedSvg = chartSvg
-                .append('svg')
-                .attr('x', centerX - targetWidth / 2)
-                .attr('y', stackY - letterHeightPx)
-                .attr('width', targetWidth)
-                .attr('height', letterHeightPx)
-                .attr('viewBox', `0 0 ${vbWidth} ${vbHeight}`)
-                .attr('preserveAspectRatio', preserveAspectRatio)
-                .style('cursor', 'pointer');
-
-              const path = nestedSvg
-                .append('path')
-                .attr('d', svgData.path)
-                .attr('fill', getResidueColor(residue));
-
-              if (svgData.transformAttr) {
-                path.attr('transform', svgData.transformAttr);
-              }
-
-              // Add hover interactions with React state-based tooltip
-              const createTooltipContent = () => {
-                const frequency = logoData.residueCounts[residue] / logoData.totalSequences;
-                const resNum = receptor === 'receptor1' ? residueData.resNum1 : residueData.resNum2;
-                const gpcrdb = receptor === 'receptor1' ? residueData.gpcrdb1 : residueData.gpcrdb2;
-                
-                return `<strong>${receptor === 'receptor1' ? receptor1Name : receptor2Name}</strong><br/>` +
-                       `<strong>Position:</strong> ${resNum}<br/>` +
-                       `<strong>Residue:</strong> ${residue}<br/>` +
-                       `<strong>Frequency:</strong> ${(frequency * 100).toFixed(1)}%<br/>` +
-                       `<strong>Conservation:</strong> ${height.toFixed(2)} bits<br/>` +
-                       `<strong>GPCRdb #:</strong> ${gpcrdb}`;
-              };
-
-              nestedSvg
-                .on('mouseover', (event) => {
-                  showTooltip(event, createTooltipContent());
-                })
-                .on('mousemove', updateTooltipPosition)
-                .on('mouseout', hideTooltip);
-            }
-
-            // Update stack position for next letter
-            stackY -= letterHeightPx;
-          }
-        }
-      }
-
-      // GPCRdb numbering rows (reuse variables from above)
 
       // GPCRdb numbers for receptor 1
       chartSvg.selectAll('text.gpcrdb1')
@@ -619,22 +358,19 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
         .on('mouseover', (event, d) => {
           const categoryLabels = getCategoryLabels(receptor1Name, receptor2Name);
           const content = `<strong>Category:</strong> ${categoryLabels[d.category as keyof typeof categoryLabels]}`;
-          showTooltip(event, content);
+          actions.showTooltip(event, content);
         })
-        .on('mousemove', updateTooltipPosition)
-        .on('mouseout', hideTooltip);
-
-
+        .on('mousemove', actions.moveTooltip)
+        .on('mouseout', actions.hideTooltip);
     }
 
     return () => {
       cancelled = true;
       yAxisContainer.innerHTML = '';
       chartContainer.innerHTML = '';
-      // Cleanup - hide tooltip if component unmounts
-      setTooltip(prev => ({ ...prev, visible: false }));
+      actions.hideTooltip();
     };
-  }, [categorizedResidues, receptor1Name, receptor2Name, colorMap, cleanedReceptor1Sequences, cleanedReceptor2Sequences, isDarkMode, groupColors, getResidueColor, height, onLoaded]);
+  }, [categorizedResidues, receptor1Name, receptor2Name, colorMap, cleanedReceptor1Sequences, cleanedReceptor2Sequences, residueColor, actions, height, onLoaded]);
 
   return (
     <div className="bg-card text-card-foreground rounded-lg shadow-md">
@@ -672,51 +408,16 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
           <div>
             <div className="flex items-center gap-3 mb-3">
               <h3 className="text-base font-semibold text-foreground">Amino Acid Group Colors</h3>
-              <button
-                onClick={resetColors}
-                className="px-3 py-1 text-xs bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground rounded border transition-colors"
-                title="Reset amino acid colors to default"
-              >
-                Reset
-              </button>
+              <ResetColorsButton onClick={resetColors} title="Reset amino acid colors to default" />
             </div>
-            <div className="flex flex-wrap gap-4 items-center justify-center">
-              {Object.entries(aminoAcidGroups).map(([groupKey, group]) => {
-                // Get the actual display color (considering dark mode for small group)
-                const getDisplayColor = () => {
-                  if (groupKey === 'small' && groupColors[groupKey] === '#231F20') {
-                    return isDarkMode ? '#FFFFFF' : '#231F20';
-                  }
-                  return groupColors[groupKey];
-                };
-                
-                return (
-                  <div key={groupKey} className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={getDisplayColor()}
-                      onChange={(e) => handleColorChange(groupKey, e.target.value)}
-                      className="w-5 h-5 rounded cursor-pointer border"
-                      title={`Color for ${group.label}`}
-                    />
-                    <span className="text-base text-foreground">{group.label}</span>
-                  </div>
-                );
-              })}
-            </div>
+            <ResidueColorPickers {...pickers} />
           </div>
           
           {/* Category colors */}
           <div>
             <div className="flex items-center gap-3 mb-3">
               <h3 className="text-base font-semibold text-foreground">Category Colors</h3>
-              <button
-                onClick={resetCategoryColors}
-                className="px-3 py-1 text-xs bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground rounded border transition-colors"
-                title="Reset category colors to default"
-              >
-                Reset
-              </button>
+              <ResetColorsButton onClick={resetCategoryColors} title="Reset category colors to default" />
             </div>
             <div className="flex flex-wrap gap-4 items-center justify-center">
               {Object.entries(getCategoryLabels(receptor1Name, receptor2Name)).map(([categoryKey, categoryLabel]) => (
@@ -741,18 +442,7 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
         </div>
       </div>
 
-      {/* Tooltip overlay */}
-      {tooltip.visible && (
-        <div
-          className="fixed z-40 pointer-events-none bg-white text-black dark:bg-black dark:text-white text-xs sm:text-sm rounded border border-gray-300 dark:border-gray-600 px-1 py-0.5 sm:px-2 sm:py-1 max-w-xs sm:max-w-sm break-words leading-tight sm:leading-normal shadow-lg"
-          style={{
-            left: Math.min(tooltip.x + 10, window.innerWidth - 200),
-            top: Math.max(tooltip.y - 40, 10),
-          }}
-        >
-          <div dangerouslySetInnerHTML={{ __html: tooltip.content }} />
-        </div>
-      )}
+      <HoverTooltip tooltip={tooltip} above={40} />
     </div>
   );
 };

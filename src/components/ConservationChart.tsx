@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import * as d3 from 'd3';
 import type { NumberValue } from 'd3';
 import { Download } from 'lucide-react';
+import HoverTooltip from '@/components/HoverTooltip';
+import useHoverTooltip from '@/hooks/useHoverTooltip';
 import { parseConservation, type ConservationRow } from '@/lib/conservation';
 import { saveAxisAndChart } from '@/lib/download';
 import { BRAND_NAVY, REGION_COLORS } from '@/lib/figure-colors';
@@ -73,23 +75,10 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
   }, [isLoading, conservationData, error, conservationFile, onLoaded]);
 
   /* ----------------------------------------------------------------------- */
-  /* 2. Tooltip helpers                                                      */
+  /* 2. Tooltip                                                              */
   /* ----------------------------------------------------------------------- */
-  const [tooltip, setTooltip] = useState<{ visible: boolean; x: number; y: number; content: string }>({
-    visible: false,
-    x: 0,
-    y: 0,
-    content: '',
-  });
-
-  const showTooltip = useCallback((event: PointerEvent, content: string) => {
-    setTooltip({ visible: true, x: event.clientX, y: event.clientY, content });
-  }, []);
-
-  const hideTooltip = useCallback(() => setTooltip(prev => ({ ...prev, visible: false })), []);
-  const updateTooltipPosition = useCallback((event: PointerEvent) => {
-    setTooltip(prev => ({ ...prev, x: event.clientX, y: event.clientY }));
-  }, []);
+  const { tooltip, actions } = useHoverTooltip();
+  const { showTooltip, moveTooltip, hideTooltip } = actions;
 
   /* ----------------------------------------------------------------------- */
   /* 3. Refs for D3 drawing containers                                       */
@@ -105,11 +94,9 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
     const chartContainer = chartContainerRef.current;
     if (!yAxisContainer || !chartContainer) return;
 
-    // Clear old content / tooltips
+    // Clear old content
     yAxisContainer.innerHTML = '';
     chartContainer.innerHTML = '';
-    const oldTooltips = document.querySelectorAll('.logo-tooltip, .conservation-tooltip');
-    oldTooltips.forEach(t => t.remove());
 
     if (!conservationData || conservationData.length === 0) return;
 
@@ -208,7 +195,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
             (d.newer && `<br/>${d.newer}`)
         );
       })
-      .on('mousemove', event => updateTooltipPosition(event as unknown as PointerEvent))
+      .on('mousemove', event => moveTooltip(event as unknown as PointerEvent))
       .on('mouseout', hideTooltip);
 
     /* ---------- Bar outlines (for dark mode) ---------- */
@@ -282,7 +269,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
         d3.select(event.currentTarget as SVGRectElement).style('stroke', '#000').style('stroke-width', 1);
         showTooltip(event as unknown as PointerEvent, `<strong>Region:</strong> ${d.region}<br/>Residues ${d.startResidue} – ${d.endResidue}`);
       })
-      .on('mousemove', event => updateTooltipPosition(event as unknown as PointerEvent))
+      .on('mousemove', event => moveTooltip(event as unknown as PointerEvent))
       .on('mouseout', event => {
         d3.select(event.currentTarget as SVGRectElement).style('stroke', 'none');
         hideTooltip();
@@ -326,14 +313,9 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
 
     /* Cleanup on unmount -------------------------------------------------- */
     return () => {
-      setTooltip(prev => ({ ...prev, visible: false }));
+      hideTooltip();
     };
-  }, [conservationData, height, showTooltip, hideTooltip, updateTooltipPosition]);
-
-  /* Remove lingering tooltips when component unmounts --------------------- */
-  useEffect(() => () => {
-    document.querySelectorAll('.logo-tooltip, .conservation-tooltip').forEach(t => t.remove());
-  }, []);
+  }, [conservationData, height, showTooltip, moveTooltip, hideTooltip]);
 
   /* ----------------------------------------------------------------------- */
   /* 5. Render states                                                        */
@@ -414,17 +396,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
         </div>
       </div>
 
-      {/* Tooltip */}
-      {tooltip.visible && (
-        <div
-          className="fixed z-40 pointer-events-none break-words rounded border border-gray-300 bg-white px-2 py-1 text-xs leading-tight shadow-lg dark:border-gray-600 dark:bg-black dark:text-white sm:max-w-sm sm:text-sm"
-          style={{
-            left: Math.min(tooltip.x + 10, window.innerWidth - 200),
-            top: Math.max(tooltip.y - 40, 10),
-          }}
-          dangerouslySetInnerHTML={{ __html: tooltip.content }}
-        />
-      )}
+      <HoverTooltip tooltip={tooltip} above={40} />
     </div>
   );
 };

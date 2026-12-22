@@ -1,24 +1,23 @@
 'use client';
 
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import * as d3 from 'd3';
 import { Download } from 'lucide-react';
 import { isBackgroundFamily } from '@/lib/superfamilyBackground';
-import { aminoAcidGroups } from '@/lib/amino-acid-colors';
+import HoverTooltip from '@/components/HoverTooltip';
+import ResetColorsButton from '@/components/logo/ResetColorsButton';
+import ResidueColorPickers from '@/components/logo/ResidueColorPickers';
+import useHoverTooltip from '@/hooks/useHoverTooltip';
 import useIsDark from '@/hooks/useIsDark';
+import useResidueColors from '@/hooks/useResidueColors';
 import { saveAxisAndChart } from '@/lib/download';
+import { drawLetterStack } from '@/lib/logo/draw';
+import { loadGlyphs } from '@/lib/logo/glyphs';
+import type { LogoColumn } from '@/lib/logo/information';
 
-interface PositionLogoData {
+interface PositionLogoData extends LogoColumn {
   position: number;
   msaColumn: number; // Original MSA column position (0-based)
-  residueCounts: Record<string, number>;
-  totalSequences: number;
-  informationContent: number;
-  letterHeights: Record<string, number>;
-  matchPercentage?: number;
-  mostConservedAA?: string;
-  matchCounts?: Record<string, number>;
   gpcrdb?: string; // GPCRdb numbering for class-wide alignments
   reference?: string; // e.g. 'HRH2_HUMAN (P25021) R116', for the hover text
   // Consensus mapping: share of the family's representatives agreeing on this column
@@ -26,13 +25,6 @@ interface PositionLogoData {
   votes?: number;
   nReps?: number;
   masked?: boolean; // below the minimum mapping confidence: drawn under a grey box
-  crossAlignmentData?: {
-    alignmentAAs: Record<string, string>;
-    matchCount: number;
-    totalAlignments: number;
-    conservationPercentage: number;
-    shouldBlur: boolean;
-  };
 }
 
 interface ReceptorLogoData {
@@ -149,7 +141,6 @@ const splitKingdomRow = (rowName: string): { parent: string; kingdom: string | n
 const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotDisplayName, filteredPositions, onSelectedAlignmentsChange, selectedAlignmentsExternal, showReferenceRowsExternal, showProteinRegionsExternal, regionSourceAlignmentExternal, rowHeightExternal, minConservationThresholdExternal, minFamiliesCountExternal, mappingsDir = 'superfamily_logo_mappings', minMappingConfidence = 0, showConfidenceBars = false }) => {
   const yAxisContainerRef = useRef<HTMLDivElement>(null);
   const chartContainerRef = useRef<HTMLDivElement>(null);
-  const isDarkMode = useIsDark();
   const [mappingsLoaded, setMappingsLoaded] = useState(false);
   const [mappingData, setMappingData] = useState<Record<string, FamilyMappingData>>({});
   
@@ -173,9 +164,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
     }
   }, [rowHeightExternal]);
   
-  // State for conservation threshold (as percentage) - FIXED VALUE
-  const conservationThreshold = 0;
-  
   // New conservation filtering controls
   const [minConservationThreshold, setMinConservationThreshold] = useState(0);
   const [minFamiliesCount, setMinFamiliesCount] = useState(0);
@@ -192,10 +180,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
       setMinFamiliesCount(minFamiliesCountExternal);
     }
   }, [minFamiliesCountExternal]);
-  
-  // Text input states removed - now controlled from parent
-  
-  // Hide masked columns functionality removed (was related to dot plots)
 
   // Define receptor groupings
   const receptorGroups = useMemo<{ name: string; lines?: string[]; members: string[] }[]>(() => [
@@ -235,10 +219,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
       ]
     }
   ], []);
-
-  // Selection order tracking removed - now handled by parent
-
-  // HRH2 residue filter removed
 
   /* ─── Reference GPCRdb info rows ─────────────────────────────── */
   const [showReferenceRows, setShowReferenceRows] = useState(false);
@@ -292,71 +272,13 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
       .filter((item): item is { alignmentName: string; label: string; gpcrdbMap: string[] } => Boolean(item));
   }, [mappingData, selectedAlignments]);
 
-  // (Column width slider removed – fixed width used)
-  
-  // State for conservation method
-  // Use Simple Conservation checkbox - FIXED VALUE
-  const useSimpleConservation = false;
-  
-  // State for tooltip
-  const [tooltip, setTooltip] = useState<{
-    visible: boolean;
-    x: number;
-    y: number;
-    content: string;
-  }>({ visible: false, x: 0, y: 0, content: '' });
-
-  // Overlap label functionality removed - hiddenPositions no longer used
+  const { tooltip, actions } = useHoverTooltip();
+  const { showTooltip, moveTooltip, hideTooltip } = actions;
+  const { residueColor, resetColors, ...pickers } = useResidueColors();
+  const isDarkMode = useIsDark();
 
   // State for processed receptor data
   const [processedReceptorData, setProcessedReceptorData] = useState<ReceptorLogoData[]>([]);
-  // Removed processing flag; we keep the plot mounted during processing
-  // const [isProcessing, setIsProcessing] = useState(false);
-
-  // State for customizable colors
-  const [groupColors, setGroupColors] = useState(() => {
-    const colors: Record<string, string> = {};
-    Object.entries(aminoAcidGroups).forEach(([key, group]) => {
-      colors[key] = group.color;
-    });
-    return colors;
-  });
-
-  /* ─── HRH2 residue→GPCRdb mapping ─────────────────────────────── */
-  // (moved above to avoid forward-reference linting error)
-
-  // Function to get residue color based on current group colors
-  const getResidueColor = useCallback((residue: string): string => {
-    const char = residue.toUpperCase();
-    for (const [groupKey, group] of Object.entries(aminoAcidGroups)) {
-      if (group.residues.includes(char)) {
-        if (groupKey === 'small' && groupColors[groupKey] === '#231F20') {
-          return isDarkMode ? '#FFFFFF' : '#231F20';
-        }
-        return groupColors[groupKey];
-      }
-    }
-    return '#000000';
-  }, [groupColors, isDarkMode]);
-
-  // Function to handle color changes
-  const handleColorChange = (groupKey: string, newColor: string) => {
-    setGroupColors(prev => ({
-      ...prev,
-      [groupKey]: newColor
-    }));
-  };
-
-  // Function to reset colors to defaults
-  const resetColors = () => {
-    const defaultColors: Record<string, string> = {};
-    Object.entries(aminoAcidGroups).forEach(([key, group]) => {
-      defaultColors[key] = group.color;
-    });
-    setGroupColors(defaultColors);
-  };
-
-  // Checkbox selection functions removed - now handled by parent
 
   // Propagate selected alignments to parent (only if not externally controlled)
   useEffect(() => {
@@ -364,75 +286,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
       onSelectedAlignmentsChange(selectedAlignments);
     }
   }, [selectedAlignments, onSelectedAlignmentsChange, selectedAlignmentsExternal]);
-
-  // Tooltip helper functions
-  const showTooltip = useCallback((event: Event, content: string) => {
-    const mouseEvent = event as MouseEvent;
-    setTooltip({
-      visible: true,
-      x: mouseEvent.clientX,
-      y: mouseEvent.clientY,
-      content
-    });
-  }, []);
-
-  const hideTooltip = useCallback(() => {
-    setTooltip(prev => ({ ...prev, visible: false }));
-  }, []);
-
-  const updateTooltipPosition = useCallback((event: Event) => {
-    const mouseEvent = event as MouseEvent;
-    setTooltip(prev => ({ ...prev, x: mouseEvent.clientX, y: mouseEvent.clientY }));
-  }, []);
-
-  // Cache for loaded SVG paths
-  const svgPathCache = useRef<Record<string, { path: string; viewBox: string; transformAttr?: string }>>({});
-
-  interface LetterSvgData { path: string; viewBox: string; transformAttr?: string }
-
-  // Function to load custom SVG letter
-  const loadCustomSvgLetter = useCallback(async (letter: string): Promise<LetterSvgData | null> => {
-    if (svgPathCache.current[letter]) {
-      return svgPathCache.current[letter];
-    }
-
-    try {
-      const response = await fetch(`/tight_caps/${letter}.svg`);
-      if (!response.ok) {
-        console.warn(`Failed to load ${letter}.svg: ${response.status}`);
-        return null;
-      }
-
-      const svgContent = await response.text();
-      const parser = new DOMParser();
-      const svgDoc = parser.parseFromString(svgContent, 'image/svg+xml');
-      
-      const parserError = svgDoc.querySelector('parsererror');
-      if (parserError) {
-        console.warn(`SVG parsing error for ${letter}.svg`);
-        return null;
-      }
-
-      const originalSvg = svgDoc.querySelector('svg');
-      const pathElement = svgDoc.querySelector('path');
-
-      if (!originalSvg || !pathElement) {
-        console.warn(`Invalid SVG structure for ${letter}.svg`);
-        return null;
-      }
-
-      const viewBox = originalSvg.getAttribute('viewBox') || '0 0 100 100';
-      const pathData = pathElement.getAttribute('d') || '';
-      const transformAttr = pathElement.getAttribute('transform') || undefined;
-
-      const result: LetterSvgData = { path: pathData, viewBox, transformAttr };
-      svgPathCache.current[letter] = result;
-      return result;
-    } catch (error) {
-      console.warn(`Error loading custom SVG for ${letter}:`, error);
-      return null;
-    }
-  }, []);
 
   // Load precomputed mapping JSON files once. Raw alignment FASTAs are build-time inputs only.
   useEffect(() => {
@@ -553,107 +406,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
     [selectedAlignments]
   );
 
-  // Calculate cross-alignment conservation for a specific position
-  const calculateCrossAlignmentConservation = useCallback((position: number, allAlignmentData: Record<string, Record<number, PositionLogoData>>): {
-    matchPercentage: number;
-    mostConservedAA: string;
-    alignmentAAs: Record<string, string>;
-    matchCount: number;
-    totalAlignments: number;
-  } => {
-    // Define matching groups
-    const matchingGroups = {
-      'acidic': ['E', 'D'],
-      'aromatic': ['W', 'Y', 'H', 'F'],
-      'basic': ['R', 'K'],
-      'polar': ['Q', 'N'],
-      'hydrophobic_vi': ['V', 'I'],
-      'hydrophobic_ml': ['M', 'L']
-    };
-
-    // Get amino acids from each alignment at this position
-    const alignmentAAs: Record<string, string> = {};
-    const aaFrequency: Record<string, number> = {};
-    let totalAlignments = 0;
-
-    coreAlignments.forEach(alignmentName => {
-      const positionData = allAlignmentData[alignmentName]?.[position];
-      if (positionData && positionData.residueCounts) {
-        // Get the most frequent amino acid in this alignment at this position
-        let mostFrequentAA = '';
-        let maxCount = 0;
-        Object.entries(positionData.residueCounts).forEach(([aa, count]) => {
-          if (count > maxCount) {
-            maxCount = count;
-            mostFrequentAA = aa;
-          }
-        });
-        
-        if (mostFrequentAA) {
-          alignmentAAs[alignmentName] = mostFrequentAA;
-          aaFrequency[mostFrequentAA] = (aaFrequency[mostFrequentAA] || 0) + 1;
-          totalAlignments++;
-        }
-      }
-    });
-
-    if (totalAlignments === 0) {
-      return {
-        matchPercentage: 0,
-        mostConservedAA: '',
-        alignmentAAs: {},
-        matchCount: 0,
-        totalAlignments: 0
-      };
-    }
-
-    // Find the most conserved amino acid across alignments
-    let mostConservedAA = '';
-    let maxFreq = 0;
-    Object.entries(aaFrequency).forEach(([aa, freq]) => {
-      if (freq > maxFreq) {
-        maxFreq = freq;
-        mostConservedAA = aa;
-      }
-    });
-
-    // Calculate matches using enhanced matching rules
-    let matchCount = 0;
-    const referenceAA = mostConservedAA;
-    
-    // Find which group the reference AA belongs to
-    let referenceGroup: string[] | null = null;
-    for (const [, groupResidues] of Object.entries(matchingGroups)) {
-      if (groupResidues.includes(referenceAA)) {
-        referenceGroup = groupResidues;
-        break;
-      }
-    }
-
-    // Count matches (exact + similar)
-    Object.values(alignmentAAs).forEach(aa => {
-      if (aa === referenceAA) {
-        matchCount++; // Exact match
-      } else if (referenceGroup && referenceGroup.includes(aa)) {
-        matchCount++; // Similar amino acid match
-      }
-    });
-
-    // Calculate percentage based on TOTAL selected non-background alignments (including gaps)
-    const totalSelectedAlignments = coreAlignments.length;
-    const matchPercentage = totalSelectedAlignments > 0 ? (matchCount / totalSelectedAlignments) * 100 : 0;
-
-    return {
-      matchPercentage,
-      mostConservedAA,
-      alignmentAAs,
-      matchCount,
-      totalAlignments: totalSelectedAlignments
-    };
-  }, [coreAlignments]);
-
-
-
   // Build logo rows from precomputed mapping JSONs.
   useEffect(() => {
     if (!mappingsLoaded || selectedAlignments.length === 0) {
@@ -703,19 +455,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
       alignmentPositionData[name] = positionData;
       globalMaxPosition = Math.max(globalMaxPosition, positions.length);
     });
-
-    const crossAlignmentConservation: Record<number, {
-      matchPercentage: number;
-      data: ReturnType<typeof calculateCrossAlignmentConservation>;
-    }> = {};
-
-    for (let pos = 0; pos < globalMaxPosition; pos++) {
-      const crossConservation = calculateCrossAlignmentConservation(pos, alignmentPositionData);
-      crossAlignmentConservation[pos] = {
-        matchPercentage: crossConservation.matchPercentage,
-        data: crossConservation
-      };
-    }
 
     // Positions are chosen from the GPCR families; background rows are shown at those
     // positions. Only when nothing but background is selected do they decide themselves.
@@ -777,22 +516,10 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
           const unmasked = positionData[pos];
           const masked = Boolean(unmasked && minMappingConfidence > 0 && (unmasked.confidence ?? 0) < minMappingConfidence);
           const currentPositionData = unmasked ? { ...unmasked, masked } : emptyPosition;
-          const crossConservation = crossAlignmentConservation[pos];
-          const shouldBlur = useSimpleConservation
-            ? (crossConservation?.matchPercentage || 0) < conservationThreshold
-            : false;
-
           logoData.push({
             ...currentPositionData,
             position: index + 1,
-            msaColumn: pos,
-            crossAlignmentData: {
-              alignmentAAs: crossConservation?.data.alignmentAAs || {},
-              matchCount: crossConservation?.data.matchCount || 0,
-              totalAlignments: crossConservation?.data.totalAlignments || coreAlignments.length,
-              conservationPercentage: crossConservation?.matchPercentage || 0,
-              shouldBlur
-            }
+            msaColumn: pos
           });
         });
 
@@ -807,24 +534,15 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
     displayRows,
     selectedAlignments,
     coreAlignments,
-    conservationThreshold,
-    useSimpleConservation,
-    calculateCrossAlignmentConservation,
     minConservationThreshold,
     minFamiliesCount,
     filteredPositions,
     minMappingConfidence
   ]);
 
-  // Display statistics function removed - no longer needed
-
   // Download SVG function
   const downloadSVG = () =>
     saveAxisAndChart('superfamily_logo.svg', yAxisContainerRef.current, chartContainerRef.current);
-
-
-  // Track previous data without triggering a render-effect cleanup cycle.
-  const previousDataHashRef = useRef('');
 
   // Render chart
   useEffect(() => {
@@ -835,71 +553,23 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
     let cancelled = false;
 
     if (!mappingsLoaded || selectedAlignments.length === 0) {
-      // Clear chart when no selections
-      const oldTooltips = document.querySelectorAll('.logo-tooltip');
-      oldTooltips.forEach(tooltip => tooltip.remove());
       yAxisContainer.innerHTML = '';
       chartContainer.innerHTML = '';
-      previousDataHashRef.current = '';
       return;
     }
 
     const receptorData = processedReceptorData;
     if (!receptorData.length || !receptorData.some(d => d.logoData.length > 0)) {
-      const oldTooltips = document.querySelectorAll('.logo-tooltip');
-      oldTooltips.forEach(tooltip => tooltip.remove());
       yAxisContainer.innerHTML = '';
       chartContainer.innerHTML = '';
-      previousDataHashRef.current = '';
       return;
     }
 
-    // Create a hash to detect if data actually changed
-    const currentDataHash = JSON.stringify({
-      receptorNames: receptorData.map(d => d.receptorName).sort(),
-      positionCount: receptorData[0]?.logoData.length || 0,
-      rowHeight,
-      minConservationThreshold,
-      minFamiliesCount,
-      showReferenceRows,
-      showProteinRegions,
-      showConfidenceBars,
-      // the expand toggles are drawn from these
-      expandedAlignments,
-      expandable: Object.keys(kingdomsByFamily).sort()
+    yAxisContainer.innerHTML = '';
+    chartContainer.innerHTML = '';
+    loadGlyphs(receptorData.flatMap(row => row.logoData)).then(() => {
+      if (!cancelled) renderChart(receptorData);
     });
-
-    // Only rebuild if data actually changed
-    if (currentDataHash !== previousDataHashRef.current) {
-      console.log('Data changed, rebuilding chart...');
-      
-      // Clean up
-      const oldTooltips = document.querySelectorAll('.logo-tooltip');
-      oldTooltips.forEach(tooltip => tooltip.remove());
-
-      yAxisContainer.innerHTML = '';
-      chartContainer.innerHTML = '';
-
-      renderChartAfterGlyphPreload(receptorData);
-      previousDataHashRef.current = currentDataHash;
-    } else {
-      console.log('Data unchanged, skipping chart rebuild');
-    }
-
-    function renderChartAfterGlyphPreload(data: ReceptorLogoData[]) {
-      const residuesToPreload = Array.from(
-        new Set(
-          data.flatMap(receptorData =>
-            receptorData.logoData.flatMap(positionData => Object.keys(positionData.letterHeights))
-          )
-        )
-      );
-
-      Promise.all(residuesToPreload.map(residue => loadCustomSvgLetter(residue))).then(() => {
-        if (cancelled) return;
-        renderChart(data);
-      });
-    }
 
     function renderChart(data: ReceptorLogoData[]) {
       if (cancelled) return;
@@ -916,18 +586,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
       const axisX = yAxisWidth - 1;
       const barWidthEstimate = 18;
 
-      // Map: position -> amino acid -> array of row indices (which receptor rows share that AA)
-      const overlapMap: Record<number, Record<string, number[]>> = {};
-
-      // Amino-acid similarity groups (shared across calculations)
-      const matchingGroups: Record<string, string[]> = {
-        acidic: ['E', 'D'],
-        aromatic: ['W', 'Y', 'H', 'F'],
-        basic: ['R', 'K'],
-        polar: ['Q', 'N'],
-        hydrophobic_vi: ['V', 'I'],
-        hydrophobic_ml: ['M', 'L']
-      };
       // Collect all positions with their MSA column information
       const allPositionsWithMsa = new Map<number, number>(); // position -> msaColumn
       data.forEach((d) => {
@@ -939,14 +597,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
       // Show all positions (masking disabled)
       const positionsWithData = Array.from(allPositionsWithMsa.keys()).sort((a:number, b:number) => a - b);
       
-      // Create mapping from display position to original alignment position
-      const displayToOriginalPos: Record<number, number> = {};
-      positionsWithData.forEach((originalPos, displayIndex) => {
-        displayToOriginalPos[displayIndex + 1] = originalPos; // displayIndex + 1 because positions are 1-based
-      });
-
-      // Removed HRH2-specific gap logic; using positional gaps instead
-
       // Build positions array with gap indicators for non-consecutive MSA columns
       const positionsWithGaps: Array<{ position: number; isGap: boolean }> = [];
       positionsWithData.forEach((pos, index) => {
@@ -958,7 +608,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
           const currentMsaCol = allPositionsWithMsa.get(pos) || pos;
           // Check if MSA columns are non-consecutive
           if (currentMsaCol - prevMsaCol > 1) {
-            console.log(`Gap detected: MSA col ${prevMsaCol} → ${currentMsaCol} (difference: ${currentMsaCol - prevMsaCol})`);
             positionsWithGaps.push({ position: -1, isGap: true }); // small gap separator
           }
           positionsWithGaps.push({ position: pos, isGap: false });
@@ -1156,7 +805,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
         proteinRegionAreaHeight = proteinRegions.length > 0 ? proteinRegionHeight + 8 : 0;
       }
 
-      // Evolutionary pattern row removed
       const evolutionaryPatternAreaHeight = 0;
 
       // Total chart height: logos + dot plot + optional reference rows + evolutionary pattern + protein regions + conservation bar + margins
@@ -1181,7 +829,7 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
         const positionToX: Record<string, number> = {};
         const bandwidth = barWidthEstimate * 0.95; // Account for padding
         
-        positionsWithGaps.forEach((item) => { // Removed unused 'index' parameter
+        positionsWithGaps.forEach((item) => {
           if (item.isGap) {
             currentX += gapWidth;
           } else {
@@ -1211,8 +859,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
         const receptorY = rowTops[receptorIndex];
         const rowH = rowHeights[receptorIndex];
         const yRow = d3.scaleLinear().domain([0, yDomainMax]).range([rowH, 0]);
-        
-
 
         const { parent: rowParent, kingdom: rowKingdom } = splitKingdomRow(receptorData.receptorName);
         const yLabel = yAxisSvg
@@ -1243,8 +889,8 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
             .style('user-select', 'none')
             .on('click', () => { hideTooltip(); toggleExpanded(rowParent); })
             .on('mouseover', (event) => showTooltip(event, hint))
-            .on('mousemove', (event) => updateTooltipPosition(event))
-            .on('mouseout', () => hideTooltip());
+            .on('mousemove', moveTooltip)
+            .on('mouseout', hideTooltip);
         }
         // yLabel.append('tspan').attr('x', 0).attr('dy', '1.2em').text('Information');
         // yLabel.append('tspan').attr('x', 0).attr('dy', '1.2em').text('Content (bits)');
@@ -1307,8 +953,8 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
           .text(getPlotDisplayName ? getPlotDisplayName(parent) : parent.split('_')[0])
           .on('click', () => { hideTooltip(); toggleExpanded(parent); })
           .on('mouseover', (event) => showTooltip(event, 'Click to show the combined family row'))
-          .on('mousemove', (event) => updateTooltipPosition(event))
-          .on('mouseout', () => hideTooltip());
+          .on('mousemove', moveTooltip)
+          .on('mouseout', hideTooltip);
       });
 
       // Draw group annotations
@@ -1375,7 +1021,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
         }
       });
 
-
       const letterPromises: Promise<void>[] = [];
       // Grey boxes over masked positions; raised above the letters once these are drawn.
       const maskLayer = chartSvg.append('g').attr('pointer-events', 'none');
@@ -1389,41 +1034,6 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
         receptorData.logoData.forEach((d) => {
           const positionX = x.getX(d.position.toString());
           const positionWidth = x.bandwidth();
-          
-          
-          // Determine most-conserved AA for this row at this position
-          let topAA = d.mostConservedAA;
-          if (!topAA) {
-            // fallback: choose residue with max count
-            let maxCount = 0;
-            Object.entries(d.residueCounts).forEach(([aa, cnt]) => {
-              if (cnt > maxCount) {
-                maxCount = cnt;
-                topAA = aa;
-              }
-            });
-          }
-
-          // Store into overlap map
-          if (topAA) {
-            // Find which similarity group this amino acid belongs to
-            let groupKey = topAA; // Default to the amino acid itself
-            for (const [groupName, groupResidues] of Object.entries(matchingGroups)) {
-              if (groupResidues.includes(topAA)) {
-                groupKey = groupName; // Use group name as key
-                break;
-              }
-            }
-            
-            if (!overlapMap[d.position]) overlapMap[d.position] = {};
-            if (!overlapMap[d.position][groupKey]) overlapMap[d.position][groupKey] = [];
-            overlapMap[d.position][groupKey].push(receptorIndex);
-          }
-
-          const sortedResidues = Object.entries(d.letterHeights)
-            .sort(([,a], [,b]) => a - b);
-
-          let stackY = receptorY + yRow(0);
 
           // Mapping confidence of this family position, in the tooltip wherever it is known.
           const confidenceLine = d.confidence !== undefined
@@ -1431,138 +1041,29 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
               (d.votes !== undefined && d.nReps !== undefined ? ` (${d.votes} of ${d.nReps} representatives)` : '') + '<br/>'
             : '';
 
-          const createCustomSvgLetters = async () => {
-            for (const [residue, height] of sortedResidues) {
-              if (cancelled) return;
-              if (height > 0) {
-                const letterHeightPx = yRow(0) - yRow(height);
-                const letterBaselineY = stackY;
-                const letterX = positionX + positionWidth / 2;
+          const { parent, kingdom } = splitKingdomRow(receptorData.receptorName);
+          const rowName = (getDisplayName ? getDisplayName(parent) : parent) + (kingdom ? ` (${kingdom})` : '');
 
-                let svgData = null;
-                try {
-                  svgData = await loadCustomSvgLetter(residue);
-                } catch (error) {
-                  console.error(`Error loading SVG for ${residue}:`, error);
-                  svgData = null;
-                }
+          letterPromises.push(drawLetterStack(chartSvg, {
+            letterHeights: d.letterHeights,
+            x: positionX,
+            width: positionWidth,
+            baseline: receptorY + yRow(0),
+            scale: bits => yRow(0) - yRow(bits),
+            color: residueColor,
+            tooltip: actions,
+            cancelled: () => cancelled,
+            tooltipHtml: (residue, bits) =>
+              `<strong>Alignment:</strong> ${rowName}<br/>` +
+              `<strong>Position:</strong> ${d.position} (superfamily column ${d.msaColumn + 1})<br/>` +
+              (d.reference ? `<strong>Reference:</strong> ${d.reference}<br/>` : '') +
+              `<strong>Residue:</strong> ${residue}<br/>` +
+              `<strong>Count:</strong> ${d.residueCounts[residue]} / ${d.totalSequences}<br/>` +
+              `<strong>Frequency:</strong> ${((d.residueCounts[residue] / d.totalSequences) * 100).toFixed(1)}%<br/>` +
+              confidenceLine +
+              `<strong>Conservation:</strong> ${bits.toFixed(2)} bits`,
+          }));
 
-                if (svgData) {
-                  const vbParts = svgData.viewBox.split(" ").map(Number);
-                  const [, , vbWidth, vbHeight] = vbParts;
-
-                  let targetWidth;
-                  let preserveAspectRatio;
-                  
-                  if (residue === 'I') {
-                    targetWidth = positionWidth * 0.2;
-                    preserveAspectRatio = 'none';
-                  } else {
-                    targetWidth = positionWidth * 0.9;
-                    preserveAspectRatio = 'none';
-                  }
-
-                  const nestedSvg = chartSvg
-                    .append('svg')
-                    .attr('x', letterX - targetWidth / 2)
-                    .attr('y', letterBaselineY - letterHeightPx)
-                    .attr('width', targetWidth)
-                    .attr('height', letterHeightPx)
-                    .attr('viewBox', `0 0 ${vbWidth} ${vbHeight}`)
-                    .attr('preserveAspectRatio', preserveAspectRatio)
-                    .style('overflow', 'visible')
-                    .style('cursor', 'pointer');
-
-                  const path = nestedSvg
-                    .append('path')
-                    .attr('d', svgData.path)
-                    .attr('fill', getResidueColor(residue));
-
-                  if (svgData.transformAttr) {
-                    path.attr('transform', svgData.transformAttr);
-                  }
-
-                  nestedSvg
-                    .on('mouseover', (event) => {
-                      const { parent: tipParent, kingdom: tipKingdom } = splitKingdomRow(receptorData.receptorName);
-                      const alignmentDisplayName = (getDisplayName ? getDisplayName(tipParent) : tipParent)
-                        + (tipKingdom ? ` (${tipKingdom})` : '');
-                      let tooltipContent = `<strong>Alignment:</strong> ${alignmentDisplayName}<br/>` +
-                        `<strong>Position:</strong> ${d.position} (superfamily column ${d.msaColumn + 1})<br/>` +
-                        (d.reference ? `<strong>Reference:</strong> ${d.reference}<br/>` : '') +
-                        `<strong>Residue:</strong> ${residue}<br/>` +
-                        `<strong>Count:</strong> ${d.residueCounts[residue]} / ${d.totalSequences}<br/>` +
-                        `<strong>Frequency:</strong> ${((d.residueCounts[residue] / d.totalSequences) * 100).toFixed(1)}%<br/>` +
-                        confidenceLine;
-
-
-                      tooltipContent += `<strong>Conservation:</strong> ${height.toFixed(2)} bits`;
-                      
-                      showTooltip(event, tooltipContent);
-                    })
-                    .on('mousemove', (event) => {
-                      updateTooltipPosition(event);
-                    })
-                    .on('mouseout', () => hideTooltip());
-
-                } else {
-                  const targetWidth = residue === 'I' ? positionWidth * 0.2 : positionWidth * 0.9;
-                  const fallbackSvg = chartSvg
-                    .append('svg')
-                    .attr('x', letterX - targetWidth / 2)
-                    .attr('y', letterBaselineY - letterHeightPx)
-                    .attr('width', targetWidth)
-                    .attr('height', letterHeightPx)
-                    .attr('viewBox', '0 0 100 100')
-                    .attr('preserveAspectRatio', 'none')
-                    .style('overflow', 'hidden')
-                    .style('cursor', 'pointer');
-
-                  fallbackSvg
-                    .append('text')
-                    .attr('x', 50)
-                    .attr('y', 88)
-                    .attr('text-anchor', 'middle')
-                    .attr('font-family', 'Helvetica')
-                    .attr('font-weight', 'bold')
-                    .attr('font-size', 100)
-                    .attr('fill', getResidueColor(residue))
-                    .text(residue);
-
-                  fallbackSvg
-                    .on('mouseover', (event) => {
-                      const { parent: tipParent, kingdom: tipKingdom } = splitKingdomRow(receptorData.receptorName);
-                      const alignmentDisplayName = (getDisplayName ? getDisplayName(tipParent) : tipParent)
-                        + (tipKingdom ? ` (${tipKingdom})` : '');
-                      let tooltipContent = `<strong>Alignment:</strong> ${alignmentDisplayName}<br/>` +
-                        `<strong>Position:</strong> ${d.position} (superfamily column ${d.msaColumn + 1})<br/>` +
-                        (d.reference ? `<strong>Reference:</strong> ${d.reference}<br/>` : '') +
-                        `<strong>Residue:</strong> ${residue}<br/>` +
-                        `<strong>Count:</strong> ${d.residueCounts[residue]} / ${d.totalSequences}<br/>` +
-                        `<strong>Frequency:</strong> ${((d.residueCounts[residue] / d.totalSequences) * 100).toFixed(1)}%<br/>` +
-                        confidenceLine;
-
-
-                      tooltipContent += `<strong>Conservation:</strong> ${height.toFixed(2)} bits`;
-                      
-                      showTooltip(event, tooltipContent);
-                    })
-                    .on('mousemove', (event) => {
-                      updateTooltipPosition(event);
-                    })
-                    .on('mouseout', () => hideTooltip());
-                }
-
-                stackY -= letterHeightPx;
-              }
-            }
-          };
-          
-          const letterPromise = createCustomSvgLetters().catch(error => {
-            console.error('Error in createCustomSvgLetters:', error);
-          });
-          letterPromises.push(letterPromise);
-          
           if (d.masked && Object.keys(d.residueCounts).length > 0) {
             maskLayer.append('rect')
               .attr('x', positionX)
@@ -1573,22 +1074,8 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
               .attr('opacity', 0.8);
           }
 
-          // Add blur overlay if needed
-          if (d.crossAlignmentData?.shouldBlur) {
-            chartSvg
-              .append('rect')
-              .attr('x', positionX)
-              .attr('y', receptorY)
-              .attr('width', positionWidth)
-              .attr('height', rowH)
-              .attr('fill', 'rgba(128, 128, 128, 0.7)')
-              .attr('pointer-events', 'none')
-              .style('mix-blend-mode', 'multiply');
-          }
         });
       });
-
-
 
       Promise.all(letterPromises).then(() => { if (!cancelled) maskLayer.raise(); });
 
@@ -1644,8 +1131,8 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
               `<strong>Position:</strong> ${pos}` + (msaCol !== undefined ? ` (superfamily column ${msaCol + 1})` : '') + '<br/>' +
               `<strong>Mean mapping confidence:</strong> ${mean.toFixed(2)}<br/>` +
               `<strong>Families mapped:</strong> ${n} of ${familyRows.size}`))
-            .on('mousemove', (event) => updateTooltipPosition(event))
-            .on('mouseout', () => hideTooltip());
+            .on('mousemove', moveTooltip)
+            .on('mouseout', hideTooltip);
         });
 
         const confidenceAxis = d3.axisLeft(d3.scaleLinear().domain(domain).range([confidenceBarHeight - 2, 0]))
@@ -1788,121 +1275,13 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
         });
       }
 
-      // Add conservation bar plot below the logos if using simple conservation
-      if (useSimpleConservation && data.length > 0 && data[0].logoData.length > 0) {
-        const conservationBarHeight = 60;
-        const barChartY = totalHeight - conservationBarHeight - margin.bottom;
-        
-        // Add conservation bar chart background
-        chartSvg
-          .append('rect')
-          .attr('x', 0)
-          .attr('y', barChartY)
-          .attr('width', chartContentWidth)
-          .attr('height', conservationBarHeight)
-          .attr('fill', 'rgba(240, 240, 240, 0.5)')
-          .attr('stroke', 'rgba(200, 200, 200, 0.8)')
-          .attr('stroke-width', 1);
-        
-        // Conservation bars
-        const maxConservation = 100;
-        const barScale = d3.scaleLinear()
-          .domain([0, maxConservation])
-          .range([0, conservationBarHeight - 20]);
-        
-        data[0].logoData.forEach((d) => {
-          if (d.crossAlignmentData) {
-            const barX = x.getX(d.position.toString());
-            const barWidth = x.bandwidth();
-            const barHeight = barScale(d.crossAlignmentData.conservationPercentage);
-            
-            // Conservation bar
-            chartSvg
-              .append('rect')
-              .attr('x', barX)
-              .attr('y', barChartY + conservationBarHeight - 10 - barHeight)
-              .attr('width', barWidth)
-              .attr('height', barHeight)
-              .attr('fill', d.crossAlignmentData.conservationPercentage >= conservationThreshold ? '#22c55e' : '#ef4444')
-              .attr('opacity', 0.8)
-              .on('mouseover', (event) => {
-                showTooltip(event,
-                  `<strong>Position:</strong> ${d.position} (superfamily column ${d.msaColumn + 1})<br/>` +
-                  `<strong>Conservation:</strong> ${d.crossAlignmentData!.conservationPercentage.toFixed(1)}%<br/>` +
-                  `<strong>Threshold:</strong> ${conservationThreshold}%`
-                );
-              })
-              .on('mousemove', (event) => {
-                updateTooltipPosition(event);
-              })
-              .on('mouseout', () => hideTooltip());
-          }
-        });
-        
-        // Add threshold line
-        if (conservationThreshold > 0) {
-          const thresholdY = barChartY + conservationBarHeight - 10 - barScale(conservationThreshold);
-          chartSvg
-            .append('line')
-            .attr('x1', 0)
-            .attr('x2', chartContentWidth)
-            .attr('y1', thresholdY)
-            .attr('y2', thresholdY)
-            .attr('stroke', '#dc2626')
-            .attr('stroke-width', 2)
-            .attr('stroke-dasharray', '5,5');
-          
-          // Threshold label
-          chartSvg
-            .append('text')
-            .attr('x', 5)
-            .attr('y', thresholdY - 5)
-            .attr('class', 'text-foreground fill-current')
-            .style('font-size', '12px')
-            .text(`Threshold: ${conservationThreshold}%`);
-        }
-        
-        // Y-axis for conservation
-        const conservationAxis = d3.axisLeft(d3.scaleLinear()
-          .domain([0, maxConservation])
-          .range([conservationBarHeight - 10, 10]))
-          .tickValues([0, maxConservation])
-          .tickFormat(d => `${d}%`)
-          .tickSize(0);
-        
-        yAxisSvg
-          .append('g')
-          .attr('transform', `translate(${yAxisWidth - 1}, ${barChartY})`)
-          .attr('class', 'axis')
-          .call(conservationAxis)
-          .attr('font-family', null)
-          .call(g => g.select('.domain')
-                         .attr('stroke', '#888')
-                         .attr('stroke-width', 2))
-          .selectAll('text')
-          .style('font-size', '12px');
-        
-        // Conservation chart label
-        yAxisSvg
-          .append('text')
-          .attr('text-anchor', 'middle')
-          .attr('transform', `translate(15, ${barChartY + conservationBarHeight / 2}) rotate(-90)`)
-          .attr('class', 'text-foreground fill-current')
-          .style('font-size', '12px')
-          .text('Conservation %');
-      }
-
-      // Removed column numbering on top
-      // ─────────────────────────────────────────────────────────────────────────
     }
 
     return () => {
       cancelled = true;
       yAxisContainer.innerHTML = '';
       chartContainer.innerHTML = '';
-      // The chart was just cleared, so the next run has to draw it again.
-      previousDataHashRef.current = '';
-      setTooltip(prev => ({ ...prev, visible: false }));
+      hideTooltip();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -1916,12 +1295,8 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
     showProteinRegions,
     showConfidenceBars,
     referenceInfo,
-    // Stable function references - these rarely change
-    getResidueColor, 
-    loadCustomSvgLetter, 
-    showTooltip, 
-    hideTooltip, 
-    updateTooltipPosition,
+    residueColor,
+    actions,
     getDisplayName,
     getPlotDisplayName,
     receptorGroups,
@@ -1965,51 +1340,10 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
         </div>
       </div>
 
-      {/* Color legend controls */}
-      <div className="flex flex-wrap gap-4 items-center justify-center">
-        {Object.entries(aminoAcidGroups).map(([groupKey, group]) => {
-          const getDisplayColor = () => {
-            if (groupKey === 'small' && groupColors[groupKey] === '#231F20') {
-              return isDarkMode ? '#FFFFFF' : '#231F20';
-            }
-            return groupColors[groupKey];
-          };
-
-          return (
-            <div key={groupKey} className="flex items-center gap-2">
-              <input
-                type="color"
-                value={getDisplayColor()}
-                onChange={(e) => handleColorChange(groupKey, e.target.value)}
-                className="w-5 h-5 rounded cursor-pointer border"
-                title={`Color for ${group.label}`}
-              />
-              <span className="text-base text-foreground">{group.label}</span>
-            </div>
-          );
-        })}
-        <button
-          onClick={resetColors}
-          className="ml-2 px-3 py-1 text-xs bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground rounded border transition-colors"
-          title="Reset colors to default"
-        >
-          Reset
-        </button>
-      </div>
-
-      {/* Tooltip via portal */}
-      {tooltip.visible && typeof window !== 'undefined' && createPortal(
-        <div
-          className="fixed z-50 pointer-events-none bg-white text-black dark:bg-black dark:text-white text-xs sm:text-sm rounded border border-gray-300 dark:border-gray-600 px-1 py-0.5 sm:px-2 sm:py-1 max-w-xs sm:max-w-sm break-words leading-tight sm:leading-normal shadow-lg"
-          style={{
-            left: Math.min(tooltip.x + 10, window.innerWidth - 200),
-            top: Math.max(tooltip.y - 60, 10),
-          }}
-        >
-          <div dangerouslySetInnerHTML={{ __html: tooltip.content }} />
-        </div>,
-        document.body
-      )}
+      <ResidueColorPickers {...pickers}>
+        <ResetColorsButton onClick={resetColors} className="ml-2" />
+      </ResidueColorPickers>
+      <HoverTooltip tooltip={tooltip} />
 
     </div>
   );
