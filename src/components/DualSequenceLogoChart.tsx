@@ -526,7 +526,7 @@ const DualSequenceLogoChart: React.FC<DualSequenceLogoChartProps> = ({
                        `<strong>Position:</strong> ${resNum}<br/>` +
                        `<strong>Residue:</strong> ${residue}<br/>` +
                        `<strong>Frequency:</strong> ${(frequency * 100).toFixed(1)}%<br/>` +
-                       `<strong>Information:</strong> ${height.toFixed(2)} bits<br/>` +
+                       `<strong>Conservation:</strong> ${height.toFixed(2)} bits<br/>` +
                        `<strong>GPCRdb #:</strong> ${gpcrdb}`;
               };
 

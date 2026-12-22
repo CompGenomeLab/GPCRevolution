@@ -502,7 +502,7 @@ const SequenceLogoChart: React.FC<SequenceLogoChartProps> = ({ sequences, conser
                       `<strong>Position:</strong> ${d.position}<br/>` +
                         `<strong>Residue:</strong> ${residue}<br/>` +
                         `<strong>Frequency:</strong> ${(frequency * 100).toFixed(1)}%<br/>` +
-                        `<strong>Information:</strong> ${height.toFixed(2)} bits<br/>` +
+                        `<strong>Conservation:</strong> ${height.toFixed(2)} bits<br/>` +
                         `<strong>Human AA:</strong> ${d.humanAA}<br/>` +
                         `<strong>GPCRdb #:</strong> ${d.gpcrdb}<br/>` +
                         `<strong>Region:</strong> ${d.region}` +

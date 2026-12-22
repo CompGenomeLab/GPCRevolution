@@ -1496,7 +1496,7 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
                         confidenceLine;
 
 
-                      tooltipContent += `<strong>Information:</strong> ${height.toFixed(2)} bits`;
+                      tooltipContent += `<strong>Conservation:</strong> ${height.toFixed(2)} bits`;
                       
                       showTooltip(event, tooltipContent);
                     })
@@ -1543,7 +1543,7 @@ const SuperfamilyLogo: React.FC<Props> = ({ fastaNames, getDisplayName, getPlotD
                         confidenceLine;
 
 
-                      tooltipContent += `<strong>Information:</strong> ${height.toFixed(2)} bits`;
+                      tooltipContent += `<strong>Conservation:</strong> ${height.toFixed(2)} bits`;
                       
                       showTooltip(event, tooltipContent);
                     })
