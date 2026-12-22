@@ -33,6 +33,13 @@ def load_drawing_code(folder):
     module('django.utils.safestring', mark_safe=lambda text: text)
     for name, file in (('common.diagrams', 'diagrams.py'), ('diagrams_gpcr', 'diagrams_gpcr.py')):
         code = (Path(folder) / file).read_text(encoding='utf-8-sig')
+        # ICL1 is drawn as a short helix, with any other residues in a straight line to it. A long one (CRFR1, 33 residues)
+        # would double the height of the plot, so it is drawn as a round loop, as ECL2 is.
+        if file == 'diagrams_gpcr.py':
+            short = 'if name=="ICL1" and len(res_helix)>3:'
+            if code.count(short) != 1:
+                sys.exit('The drawing code of GPCRdb has changed')
+            code = code.replace(short, 'if name=="ICL1" and len(res_helix)>3 and len(rs)<20:')
         exec(compile(code, file, 'exec'), module(name).__dict__)
     return sys.modules['diagrams_gpcr'].DrawSnakePlot
 

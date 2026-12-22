@@ -5,6 +5,8 @@ The conservation values are by residue number of the alignment sequence and stay
 numbers move to the rows of the same residues, found by aligning the two versions, and a last column gives the residue
 in UniProt 2025_02 for the tooltips of the page. The file ends with the newer version: the rows of the alignment residues
 after it, if any, are calculated from the alignment.
+CRFR1 (UniProt 2025_02 shows a shorter isoform) had the alignment sequence in its conservation file already, with numbers on
+the wrong residues: its regions and numbers are those of the plot.
 The snake plot gets the residues and numbers of the alignment sequence. It is drawn again with GPCRdb's code (see
 draw_snake_plot.py) when residues inside the sequence are added or removed. A curation note explains the change.
 
@@ -67,6 +69,11 @@ def replaced_letters(plot, changes):
     return ELEMENT.sub(relabel, plot)
 
 
+def with_residue_ids(plot):
+    """GPCRdb gives some loop residues a coordinate as id."""
+    return re.sub(r'\bid="-?\d+\.\d+(t?)"([^>]*?\btitle="[A-Z](\d+) )', r'id="\3\1"\2', plot)
+
+
 def span(numbers):
     return f'residue {numbers[0]}' if len(numbers) == 1 else f'residues {numbers[0]}-{numbers[-1]}'
 
@@ -98,18 +105,21 @@ def convert(gene, family, code):
     table_path = PUBLIC / 'conservation_files' / f'{gene}_conservation.txt'
     plot_path = PUBLIC / 'snakeplots' / f'{gene}_snakeplot.html'
     rows, plot = read_source(gene), plot_path.read_text(encoding='utf-8')
-    # GPCRdb gives some loop residues a coordinate as id.
-    plot = re.sub(r'\bid="-?\d+\.\d+(t?)"([^>]*?\btitle="[A-Z](\d+) )', r'id="\3\1"\2', plot)
+    plot = with_residue_ids(plot)
     if NEWER in rows[0]:
         sys.exit(f'{gene}: done already')
 
     # The newer version: the conservation file, and the plot for the residues after its last row.
     drawn = sorted((int(m[3]), m[2], m[1].split()[0], re.sub(r'\.\d+x', 'x', m[4])) for m in CIRCLE.finditer(plot))
     newer = ''.join(aa for _, aa, _, _ in drawn)
-    if not newer.startswith(''.join(row['aa'] for row in rows)):
+    shown = ''.join(row['aa'] for row in rows)
+    if newer.startswith(shown):
+        segment = [row['region'] for row in rows] + [region for _, _, region, _ in drawn[len(rows):]]
+        number = [row['gpcrdb'] for row in rows] + [label for _, _, _, label in drawn[len(rows):]]
+    elif shown == sequence:                     # only the plot holds the newer version
+        segment, number = [region for _, _, region, _ in drawn], [label for _, _, _, label in drawn]
+    else:
         sys.exit(f'{gene}: the conservation file and the snake plot differ')
-    segment = [row['region'] for row in rows] + [region for _, _, region, _ in drawn[len(rows):]]
-    number = [row['gpcrdb'] for row in rows] + [label for _, _, _, label in drawn[len(rows):]]
 
     shift = len(sequence) - len(newer)
     pairs = ({i: i - shift for i in range(shift, len(sequence))} if shift > 0 and sequence.endswith(newer) else
@@ -117,7 +127,12 @@ def convert(gene, family, code):
     regions, numbers, other = [], [], []
     for i in range(len(sequence)):
         j = pairs.get(i)
-        regions.append(segment[j] if j is not None else regions[-1] if regions else 'N-term')
+        if j is not None:
+            regions.append(segment[j])
+        else:                                   # residues added between a helix and a loop belong to the loop
+            following = next((segment[pairs[k]] for k in range(i, len(sequence)) if k in pairs), 'C-term')
+            before = regions[-1] if regions else 'N-term'
+            regions.append(following if before.startswith('TM') and not following.startswith('TM') else before)
         numbers.append(number[j] if j is not None and 'x' in number[j] else str(i + 1))
         other.append(f'{newer[j]}{j + 1}' if j is not None else '-')
 
@@ -136,7 +151,7 @@ def convert(gene, family, code):
     else:
         residues = [dict(residue_number=i + 1, aa=aa, region=region, gpcrdb=label)
                     for i, (aa, region, label) in enumerate(zip(sequence, regions, numbers)) if i not in left_out]
-        plot = draw(code, residues, gene, family)
+        plot = with_residue_ids(draw(code, residues, gene, family))
     check_plot(plot, sequence, regions, left_out)
 
     for path, content in ((table_path, '\n'.join(lines) + '\n'), (plot_path, plot)):

@@ -96,26 +96,9 @@ export function useSnakePlotTooltip() {
     try {
       const response = await fetch(conservationFilePath);
       const text = await response.text();
-      const conservationFileName = conservationFilePath.split('/').pop()?.toLowerCase() ?? '';
-      const isCrfr1DisplayRemap = conservationFileName === 'crfr1_conservation.txt';
-      const insertionStartResidue = 145;
-      const insertionShift = 29;
 
       const conservationMap: Record<string, ConservationRow> = {};
       for (const row of parseConservation(text)) conservationMap[String(row.residue)] = row;
-
-      // CRFR1 has an inserted 29-aa block in the conservation table that is absent
-      // from the snakeplot template. For display only, remap snakeplot residue ids
-      // >=145 to conservation rows shifted by +29.
-      const getConservationForSnakeResidue = (snakeResidue: string): ConservationRow | undefined => {
-        if (!isCrfr1DisplayRemap) return conservationMap[snakeResidue];
-        const n = Number(snakeResidue);
-        if (!Number.isFinite(n)) return conservationMap[snakeResidue];
-        if (n >= insertionStartResidue) {
-          return conservationMap[String(n + insertionShift)];
-        }
-        return conservationMap[snakeResidue];
-      };
 
       const elem = document.getElementById('snakeplot');
       if (!(elem instanceof SVGElement)) {
@@ -174,7 +157,7 @@ export function useSnakePlotTooltip() {
         if (!residueMatch) return;
 
         const residueNumber = residueMatch[0];
-        const consData = getConservationForSnakeResidue(residueNumber);
+        const consData = conservationMap[residueNumber];
         if (!consData) return;
 
         const consValue = consData.conservation;
@@ -231,7 +214,7 @@ export function useSnakePlotTooltip() {
         if (!residueMatch) return;
 
         const residueId = residueMatch[0];
-        const consData = getConservationForSnakeResidue(residueId);
+        const consData = conservationMap[residueId];
         if (!consData) return;
 
         const consValue = consData.conservation;

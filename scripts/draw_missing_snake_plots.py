@@ -1,5 +1,5 @@
-"""Snake plots of the human receptors that GPCRdb does not cover (38 receptors, December 2026), several of them
-pseudogenes with incomplete helices.
+"""Snake plots of the 38 human receptors that had none in December 2026, because GPCRdb does not cover them. Several are
+pseudogenes with incomplete helices. OR5BL is in GPCRdb under another entry name (RENAMED), and takes its data from there.
 
 1. A receptor whose ortholog alignment holds another human receptor with a plot takes the numbers of the most similar one,
    through that alignment, and its drawing with the residues replaced where the two have the same length (the N-terminus
@@ -26,10 +26,12 @@ import re
 from pathlib import Path
 
 import draw_snake_plot
-from build_receptor_page import PUBLIC, check_plot, parse_fasta, read_source, snake_plot, write
+from build_receptor_page import (PUBLIC, check_plot, gpcrdb, gpcrdb_numbers, parse_fasta, plot_page, read_source, snake_plot,
+                                 write)
 from vote_gpcrdb_numbers import label, region, vote
 
 REFERENCES = 15
+RENAMED = {'OR5BL': 'o5b21_human'}
 RECEPTORS = {
     'Olfactory': ('A0A286YEU6 A0A2R8Y4L6 A0A2R8YED5 A0A3B3IT45 O10D4 O10J6 O52A4 O52Z1 O56B2 O5AK3 O8G2P OR1F2 OR1FC OR2B8 '
                   'OR2I1 OR2W5 OR2W6 OR3A4 OR5BL OR7A2 OR83P OR9A1 A0A0G2JNH3 A0A126GWB0 A0A126GWI2 A0A2R8YEG4 '
@@ -107,8 +109,12 @@ def write_notes(notes):
     now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
     entries = {entry['geneName']: entry for entry in curation['receptors']}
     for gene, text in notes.items():
+        if gene in RENAMED:
+            text = None
         kept = (entries[gene]['curationNote'] or '').split(NOTE_START.format(gene=gene))[0].strip()
-        entries[gene].update(curationNote=f'{kept}\n{text}' if kept else text, updatedAt=now)
+        changed = '\n'.join(filter(None, (kept, text))) or None
+        if changed != entries[gene]['curationNote']:
+            entries[gene].update(curationNote=changed, updatedAt=now)
     path.write_text(json.dumps(curation, indent=2, ensure_ascii=False), encoding='utf-8', newline='\n')
 
 
@@ -224,6 +230,9 @@ def main():
                     for i, j in pairs.items():
                         name = labels[relative][j]
                         residues[i] = (residues[i][0], region(name), name if 'x' in name else '')
+            if gene in RENAMED:
+                residues = [(aa, segment, name if 'x' in name else '') for aa, name, segment in zip(
+                    rows[gene].replace('-', ''), *gpcrdb_numbers(RENAMED[gene], rows[gene].replace('-', '')))]
             used = relative if copied or gene not in PARTIAL else None
             notes[gene] = note(gene, args.note_date, used, copied, rows, closest(rows, labels, gene)[:REFERENCES])
             sequence = ''.join(aa for aa, *_ in residues)
@@ -235,7 +244,9 @@ def main():
                 raise SystemExit(f'{gene}: numbers twice or out of order')
             table = [{'residue_number': i, 'aa': aa, 'region': segment, 'gpcrdb': n if n in display else str(i)}
                      for i, (aa, segment, n) in enumerate(residues, 1)]
-            if copied:
+            if gene in RENAMED:
+                plot = plot_page(gene, ''.join(gpcrdb(f'plot/snake/{RENAMED[gene]}')))
+            elif copied:
                 plot = snake_plot(gene, sequence, relative, offset)
             else:
                 plot = draw_snake_plot.draw(args.gpcrdb_code, table, gene, family, FAMILY_NAMES[family])

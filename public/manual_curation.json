@@ -2303,8 +2303,8 @@
         "tr|A0A674CVN5|A0A674CVN5_SALTR|8032",
         "tr|A0A0P7WCQ9|A0A0P7WCQ9_SCLFO|113540"
       ],
-      "curationNote": "This CRFR1 page uses the older UniProt isoform P34998-1, whereas UniProt now lists P34998-2 as canonical. As a result, the human receptor sequence shown here contains an ICL1 insertion. We therefore adjusted the visualizations on this page to account for this mismatch.",
-      "updatedAt": "2026-03-15T20:53:27.177Z"
+      "curationNote": "This page uses the UniProt isoform P34998-1 (444 residues), as UniProt release 2021_03 did. UniProt 2025_02 and GPCRdb use the isoform P34998-2 (415 residues), which lacks 29 residues in ICL1 (residues 145-173 on this page), so their residue numbers after them are 29 lower. The GPCRdb numbers and the snake plot were adapted to the isoform on this page. The tooltips of the plots show these differences (2021_03 → 2025_02).",
+      "updatedAt": "2026-12-22T15:59:44.000Z"
     },
     {
       "geneName": "CRFR2",
@@ -10661,8 +10661,8 @@
         "tr|A0A2I3S719|A0A2I3S719_PANTR|9598",
         "tr|A0A2K5CYE4|A0A2K5CYE4_AOTNA|37293"
       ],
-      "curationNote": "GPCRdb did not cover OR5BL as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR5BC (71% identity).",
-      "updatedAt": "2026-12-22T15:46:33.000Z"
+      "curationNote": null,
+      "updatedAt": "2026-12-22T15:58:45.000Z"
     },
     {
       "geneName": "OR5C1",
