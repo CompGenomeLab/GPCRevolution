@@ -7,5 +7,6 @@ export const BRAND_NAVY = '#424874';
 /** The region blocks (N-term, TM1, ICL1, ...) under the logos and the conservation plot, in turn. */
 export const REGION_COLORS = ['#FFFACD', '#E6E6FA'];
 
-/** 100% conserved, on the snake plot and on the structure. */
+/** 100% conserved, on the snake plot and on the structure; the second on the structure in dark mode. */
 export const CONSERVED_COLOR = '#B7B7EB';
+export const CONSERVED_COLOR_DARK = '#FCB315';

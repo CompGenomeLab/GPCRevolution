@@ -14,6 +14,7 @@ script starts with a comment that explains its options.
 | A guide sequence is added to the family assignment trees | `python scripts/add_guide_markers.py <GPCR_Superfamily_data.zip>` | edits `public/family-assignment/*.json` |
 | A new species set | `python scripts/ncbi_taxonomy_create.py --taxids <table with a taxID column> ...`, then `npm run generate:phyletic-tree` | `public/phyletic-distribution/taxonomy_eukaryotes_filtered.json`, then its `.nwk` and `.tree-order.json` |
 | A new superfamily alignment or logo | see *Superfamily Logo data* | `public/superfamily_logo_mappings*/` |
+| Any file was added to or replaced in `public/` | `node scripts/check-public-files.mjs` | nothing: it lists files that no page reads, and receptor files that are missing |
 | `molstar` was updated | `node scripts/build_molstar_dark.mjs` | `src/components/structure/molstar-dark.css` |
 
 ## Human receptor pages
