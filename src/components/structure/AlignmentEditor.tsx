@@ -193,7 +193,7 @@ export default function AlignmentEditor({ human, chain, match, automatic, onChan
       open={open}
       onToggle={e => setOpen((e.target as HTMLDetailsElement).open)}
     >
-      <summary className="cursor-pointer px-4 py-3 font-medium">Compare and edit the alignment</summary>
+      <summary className="cursor-pointer px-4 py-3 font-medium">Compare and Edit the Alignment</summary>
       {open && (
         <div className="space-y-4 border-t border-border p-4">
           <dl className="space-y-1 text-sm">
@@ -266,7 +266,7 @@ export default function AlignmentEditor({ human, chain, match, automatic, onChan
                 Undo
               </button>
               <button type="button" className={BUTTON} disabled={match === automatic} onClick={() => commit(automatic)}>
-                Restore automatic alignment
+                Restore Automatic Alignment
               </button>
             </div>
             <p className="text-muted-foreground" aria-live="polite">

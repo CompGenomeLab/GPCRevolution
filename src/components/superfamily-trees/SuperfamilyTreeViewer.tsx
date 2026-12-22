@@ -16,8 +16,8 @@ import type { TreeData, TreeIndex, TreeNode } from '@/types/superfamily-trees';
 const DATA_DIR = '/superfamily-trees';
 type LabelMode = 'final' | 'trees';
 const LABELS: Record<LabelMode, string> = {
-  final: 'Final assignment',
-  trees: 'As labelled in the trees',
+  final: 'Final Assignment',
+  trees: 'As Labeled in the Trees',
 };
 const VIEWS: Record<TreeView, string> = {
   families: 'Simplified',
@@ -379,7 +379,7 @@ export function SuperfamilyTreeViewer() {
         </div>
         <div className="space-y-1 text-sm">
           <span className="flex items-center gap-1 text-muted-foreground">View
-            <ControlHint id="sft-view" label="About view">Simplified shows the tree with each single-family clade shaded and named, and the leaf tips coloured by lineage. Circular adds a family ring and a lineage ring around the tree and labels every sequence with its accession and species. Circular (Simplified) is the drawing of Figure 3: the tree as a cladogram (branch lengths not to scale), with a lineage ring next to the leaves and, outside it, a ring of grey blocks naming the family of each run of neighbouring sequences.</ControlHint>
+            <ControlHint id="sft-view" label="About view">Simplified shows the tree with each single-family clade shaded and named, and the leaf tips colored by lineage. Circular adds a family ring and a lineage ring around the tree and labels every sequence with its accession and species. Circular (Simplified) is the drawing of Figure 3: the tree as a cladogram (branch lengths not to scale), with a lineage ring next to the leaves and, outside it, a ring of grey blocks naming the family of each run of neighbouring sequences.</ControlHint>
           </span>
           <Select value={view} onValueChange={v => setParam('view', v)}>
             <SelectTrigger className="w-[200px]"><SelectValue /></SelectTrigger>
@@ -390,7 +390,7 @@ export function SuperfamilyTreeViewer() {
         </div>
         <div className="space-y-1 text-sm">
           <span className="flex items-center gap-1 text-muted-foreground">Family labels
-            <ControlHint id="sft-labels" label="About family labels">Final assignment labels as GPR1 the 21 Dikarya sequences that were labelled Class A when the trees were built and fall within the GPR1 clade, as in the final assignment of the paper. As labelled in the trees shows the families the sequences had when the trees were inferred.</ControlHint>
+            <ControlHint id="sft-labels" label="About family labels">Final assignment labels as GPR1 the 21 Dikarya sequences that were labeled Class A when the trees were built and fall within the GPR1 clade, as in the final assignment of the paper. As labelled in the trees shows the families the sequences had when the trees were inferred.</ControlHint>
           </span>
           <Select value={labels} onValueChange={v => setParam('labels', v)}>
             <SelectTrigger className="w-[205px]"><SelectValue /></SelectTrigger>
@@ -442,7 +442,7 @@ export function SuperfamilyTreeViewer() {
 
         <aside className="space-y-5 text-sm">
           <section className="space-y-2">
-            <h3 className="flex items-center gap-1 font-semibold">Branch support (TBE)
+            <h3 className="flex items-center gap-1 font-semibold">Branch Support (TBE)
               <ControlHint id="sft-tbe" label="About branch support">
                 Transfer bootstrap expectation of each branch, from up to 500 bootstrap trees; it suits deep splits
                 better than the standard bootstrap. Hover a branch for its value and the families in its clade.
@@ -499,9 +499,9 @@ export function SuperfamilyTreeViewer() {
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm"
                     onClick={() => (boxRef.current as (HTMLDivElement & { resetView?: () => void }) | null)?.resetView?.()}>
-              Reset view
+              Reset View
             </Button>
-            <Button variant="outline" size="sm" onClick={exportSvg}>Export SVG</Button>
+            <Button variant="outline" size="sm" onClick={exportSvg}>Download SVG</Button>
           </div>
         </aside>
       </div>

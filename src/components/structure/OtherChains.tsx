@@ -44,7 +44,7 @@ export default function OtherChains({ chains, styles, onChange, ligands, ligandS
             }
             className="rounded border bg-muted px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted/80 hover:text-foreground"
           >
-            {allShown ? 'Hide all chains' : 'Show all chains'}
+            {allShown ? 'Hide All Chains' : 'Show All Chains'}
           </button>
         )}
       </div>

@@ -354,7 +354,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
   if (error) {
     return (
       <div className="rounded-lg bg-card p-6 shadow-md">
-        <h2 className="mb-4 text-xl font-semibold text-foreground">Conservation Chart</h2>
+        <h2 className="mb-4 text-xl font-semibold text-foreground">Residue Conservation Bar Plot</h2>
         <div className="p-4 text-center text-muted-foreground">Failed to load conservation data: {error}</div>
       </div>
     );
@@ -363,7 +363,7 @@ const ConservationChart: React.FC<ConservationChartProps> = ({ conservationFile,
   if (!conservationData || conservationData.length === 0) {
     return (
       <div className="rounded-lg bg-card p-6 shadow-md">
-        <h2 className="mb-4 text-xl font-semibold text-foreground">Conservation Chart</h2>
+        <h2 className="mb-4 text-xl font-semibold text-foreground">Residue Conservation Bar Plot</h2>
         <div className="p-4 text-center text-muted-foreground">No conservation data available</div>
       </div>
     );

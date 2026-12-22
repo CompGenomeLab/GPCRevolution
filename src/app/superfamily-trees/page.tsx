@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { SuperfamilyTreeViewer } from '@/components/superfamily-trees/SuperfamilyTreeViewer';
 
 export const metadata: Metadata = {
-  title: 'Superfamily trees (Beta) | GPCR Evolution DB',
+  title: 'Superfamily Trees (Beta)',
   description: 'Maximum likelihood trees of representative sequences from the GPCR families of the superfamily study.',
 };
 
@@ -22,7 +22,7 @@ export default function SuperfamilyTreesPage() {
           gap penalty is the one shown in Figure 3 of the paper, and it opens by default. When the trees were built,
           the Dikarya (fungal) sequences of the GPR1 clade were still assigned to Class A. Because they fall within
           GPR1 in the trees, they were later reassigned to GPR1, and the trees label them as GPR1 by default. Choose
-          &ldquo;As labelled in the trees&rdquo; under family labels to see their original Class A label.
+          &ldquo;As Labeled in the Trees&rdquo; under family labels to see their original Class A label.
         </p>
       </div>
 
@@ -32,7 +32,7 @@ export default function SuperfamilyTreesPage() {
 
       <div className="grid gap-6 md:grid-cols-2 text-sm text-muted-foreground">
         <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">How the trees were made</h2>
+          <h2 className="text-base font-semibold text-foreground">How the Trees Were Made</h2>
           <p>
             The 7TM core of each representative (first to seventh transmembrane helix, with five flanking residues)
             was aligned with MAFFT G-INS-i, once with a higher gap extension penalty (--ep 0.123, used for the main
@@ -43,7 +43,7 @@ export default function SuperfamilyTreesPage() {
           </p>
         </section>
         <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">How to read them</h2>
+          <h2 className="text-base font-semibold text-foreground">How to Read Them</h2>
           <ul className="list-disc space-y-1 pl-5">
             <li>
               The trees are rooted for display between the clade holding Class A, its nested families, GPR1 and the
@@ -55,7 +55,7 @@ export default function SuperfamilyTreesPage() {
             </li>
             <li>
               Literature sequences are marked with a star; in the circular view their star and ring cells take the
-              colour of the family their study reported. The tooltip also gives the family of their closest
+              color of the family their study reported. The tooltip also gives the family of their closest
               sequence among our family members.
             </li>
             <li>
@@ -73,7 +73,7 @@ export default function SuperfamilyTreesPage() {
       </div>
 
       <section className="space-y-2 text-sm text-muted-foreground">
-        <h2 className="text-base font-semibold text-foreground">Literature sequences</h2>
+        <h2 className="text-base font-semibold text-foreground">Literature Sequences</h2>
         <p>The 18 literature sequences of the Core families + literature trees come from these studies.</p>
         <ul className="list-disc space-y-1 pl-5">
           {LITERATURE.map(({ text, doi, n }) => (

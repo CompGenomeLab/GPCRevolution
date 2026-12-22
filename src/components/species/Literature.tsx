@@ -265,7 +265,7 @@ export function LiteratureSection({ index, data, familyName }: {
            'query_coverage', 'outcome', 'explanation', 'note'],
           rows.map(r => [index.studies[r[0]].short, literatureFamily(r[1]), r[1], literatureId(r[3]).id, r[3], ourProtein(r), ourFamily(r), searchFamilies(r).join(', '), r[14] ? STEP[r[14]][1] : '',
                          MATCH_LABEL[r[6]], r[8], r[9], r[10], r[11], r[12], r[13]]))}>
-          <Download className="mr-1 h-4 w-4" /> TSV
+          <Download className="mr-1 h-4 w-4" /> Download TSV
         </Button>
         <span className="text-sm text-muted-foreground">showing {fmtInt(rows.length)} of {fmtInt(data.rows.length)}</span>
       </div>
@@ -292,13 +292,13 @@ export function LiteratureSection({ index, data, familyName }: {
                 Identity with our protein, from the MMseqs2 search of the literature sequences against our
                 proteomes: over the longer sequence for a direct match (a protein of ours in the same
                 species or genus), over the MMseqs2 alignment for a loose match (the best hit across all our
-                proteomes, an indicator of the family only). The colour turns from orange to blue at{' '}
+                proteomes, an indicator of the family only). The color turns from orange to blue at{' '}
                 {IDENTITY_CUTOFF} identity and deepens away from it; a direct match needs 0.9. 1.0 without
                 an alignment: the study&apos;s own accession is our protein.</>}>Identity</SortTh>
               <SortTh col="evalue" sort={sort} onSort={onSort} className="text-center" title="E-value of the hit to our protein in the MMseqs2 search of the literature sequences against our proteomes. 0 without an alignment: the study's own accession is our protein.">E-value</SortTh>
               <SortTh col="coverage" sort={sort} onSort={onSort} className="text-center" title={<>
                 Query coverage: the share of the literature sequence covered by its hit to our protein in the MMseqs2
-                search of the literature sequences against our proteomes. The colour turns from orange to blue at{' '}
+                search of the literature sequences against our proteomes. The color turns from orange to blue at{' '}
                 {COVERAGE_CUTOFF}, the coverage a hit needs to count, and deepens away from it. 1.0 without
                 an alignment: the study&apos;s own accession is our protein.</>}>Coverage</SortTh>
               <SortTh col="step" sort={sort} onSort={onSort} className="text-center" title="Where our protein stands in our pipeline. Passed: a final member of its family. Topology, 7TM: removed by that filter (its family is then the clade it was found in). Extraction: in none of our family clades. Search: hit by none of our family searches.">Filter</SortTh>

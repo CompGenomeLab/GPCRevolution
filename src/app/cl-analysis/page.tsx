@@ -351,7 +351,7 @@ export default function CustomLogoAnalysisPage() {
 
         {/* Instructions */}
         <div className="bg-muted/50 rounded-lg p-4 text-sm space-y-2">
-          <h3 className="font-semibold">Instructions:</h3>
+          <h3 className="font-semibold">Instructions</h3>
           <ol className="list-decimal list-inside space-y-1">
             <li>Upload a FASTA alignment file containing your sequences</li>
             <li>By default, sequences with <code>_HUMAN</code> in headers mark new receptor groups</li>

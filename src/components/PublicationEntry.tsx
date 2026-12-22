@@ -106,7 +106,7 @@ export default function PublicationEntry({ publication }: Props) {
       {hasCiteFor && (
         <div className="grid gap-4 border-t pt-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <h3 className="font-semibold text-foreground">Cite if you use</h3>
+            <h3 className="font-semibold text-foreground">Cite If You Use</h3>
           </div>
           {citeForData.length > 0 && <CiteForList heading="Data" items={citeForData} />}
           {citeForTools.length > 0 && <CiteForList heading="Tools" items={citeForTools} />}

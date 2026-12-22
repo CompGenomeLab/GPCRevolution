@@ -17,11 +17,11 @@ import type { FamilyBundle, FamilyIndexEntry, StageKey } from '@/types/family-as
 const DATA_DIR = '/family-assignment';
 
 const STAGE_LABELS: Record<StageKey, string> = {
-  initial: 'Clade extraction',
-  after_7tm: 'Single 7TM core',
-  after_topology: 'Topology score ≥ 0.8',
-  after_assignment: 'Overlaps resolved',
-  after_reassignment: 'GPR1 reassignment',
+  initial: 'Clade Extraction',
+  after_7tm: 'Single 7TM Core',
+  after_topology: 'Topology Score ≥ 0.8',
+  after_assignment: 'Overlaps Resolved',
+  after_reassignment: 'GPR1 Reassignment',
 };
 
 const MSA_LABELS: Record<string, string> = {
@@ -190,13 +190,13 @@ export function FamilyAssignmentViewer() {
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <Button variant={showHuman ? 'secondary' : 'outline'} size="sm" disabled={!humanAll.length}
                   onClick={() => setShowHuman(v => !v)}>
-            {(showHuman ? 'Hide ' : 'Show ') + humanNoun + ' sequences'}
+            {(showHuman ? 'Hide ' : 'Show ') + humanNoun[0].toUpperCase() + humanNoun.slice(1) + ' Sequences'}
           </Button>
           <Button variant="outline" size="sm" disabled={!data?.score} onClick={() => setSwapped(v => !v)}>
-            Swap MSA / search metrics
+            Swap MSA / Search Metrics
           </Button>
           <Button variant="outline" size="sm" disabled={!data} onClick={downloadSvg}>
-            <Download /> SVG
+            <Download /> Download SVG
           </Button>
         </div>
       </div>

@@ -286,7 +286,7 @@ export default function CombineOrthologsPage() {
             }}
           >
             <Download className="h-4 w-4" />
-            Download Combined Alignment
+            Download FASTA
           </Button>
         )}
       </div>

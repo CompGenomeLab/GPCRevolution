@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { GeneVisualization } from '@/components/phyletic-distribution/GeneVisualization';
 
 export const metadata: Metadata = {
-  title: 'Family Taxonomic Distribution (Beta) | GPCR Evolution DB',
+  title: 'Family Taxonomic Distribution (Beta)',
   description: 'Explore gene-family distributions across eukaryotic taxa in the NCBI and Open Tree taxonomies.',
 };
 

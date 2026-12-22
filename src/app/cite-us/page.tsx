@@ -1,7 +1,10 @@
+import type { Metadata } from 'next';
 import RootContainer from '@/components/RootContainer';
 import PublicationEntry from '@/components/PublicationEntry';
 import { publications } from '@/data/publications';
 import type { Publication } from '@/types/publication';
+
+export const metadata: Metadata = { title: 'Cite Us' };
 
 /** Publications bucketed by year, newest first, unpublished ones first within a year. */
 function groupByYear(entries: Publication[]): { heading: string; items: Publication[] }[] {

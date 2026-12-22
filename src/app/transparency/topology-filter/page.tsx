@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { TopologyFilterViewer } from '@/components/topology-filter/TopologyFilterViewer';
 
 export const metadata: Metadata = {
-  title: 'Topology filter | GPCR Evolution DB',
+  title: 'Topology Filter',
   description: 'The topology alignment of every GPCR family and what the 0.8 topology-score filter removed.',
 };
 

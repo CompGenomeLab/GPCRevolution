@@ -6,7 +6,7 @@ import ForwardToTaxonomicDistribution from './ForwardToTaxonomicDistribution';
 // The Family Taxonomic Distribution page was called Phyletic Distribution, at /phyletic-distribution. The site is a static
 // export (GitHub Pages), which ignores the redirects of next.config.ts, so this page forwards old links to the new address.
 export const metadata: Metadata = {
-  title: 'Family Taxonomic Distribution | GPCR Evolution DB',
+  title: 'Family Taxonomic Distribution',
   robots: { index: false, follow: true },
 };
 

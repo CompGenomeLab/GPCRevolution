@@ -203,7 +203,7 @@ function Summary({ index, data, family, outcome, onPick }: {
   const finals = new Set(data.gpcr.filter(keptAfterOverlap).map(r => r[0]));
   const removedOnly = [...removed].filter(a => !finals.has(a)).length;
   return (
-    <Section title="GPCR content" hint={<>
+    <Section title="GPCR Content" hint={<>
       The GPCR families are grouped into the three main GPCR lineages, the Glutamate-, cAMP- and Rhodopsin-related
       receptors. STE2 (Class D) is shown apart. The counts are from this genome&apos;s UniProtKB 2025_02 reference
       proteome, as searched for the GPCR superfamily study.</>}>
@@ -498,7 +498,7 @@ export function SpeciesViewer() {
                  'topology_score', 'overlap', 'final_family'],
                 sortedRows.map(r => [r[0], r[7], r[6], name(listedFamily(r)), name(r[1]), r[2], passedCore(r) ? 'yes' : 'no',
                                r[3], otherFamilies(r), finalText(r)]))}>
-                <Download className="mr-1 h-4 w-4" /> TSV
+                <Download className="mr-1 h-4 w-4" /> Download TSV
               </Button>
             </div>
             <div className="max-h-[640px] overflow-auto rounded-lg border">

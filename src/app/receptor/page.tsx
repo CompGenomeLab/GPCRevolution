@@ -99,6 +99,11 @@ function ReceptorContent() {
     }
   }, [gene]);
 
+  // One static page shows every receptor: it names the tab here, over the name in layout.tsx
+  useEffect(() => {
+    if (receptor) document.title = `${receptor.geneName} | GPCR Evolution DB`;
+  }, [receptor]);
+
   /* --- scroll to top whenever a new receptor loads --- */
   useEffect(() => {
     if (receptor) window.scrollTo({ top: 0 });

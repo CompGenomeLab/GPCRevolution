@@ -104,7 +104,7 @@ export default function StructurePanel({
                     stored ? fetchGpcrdbModel(accession, signal) : fetchAlphaFoldModel(accession, signal)
                   )
                 }
-                modelName={stored ? 'Load GPCRdb model' : 'Load AlphaFold model'}
+                modelName={stored ? 'Load GPCRdb Model' : 'Load AlphaFold Model'}
                 onPdb={id => state.load(signal => fetchPdbEntry(id, signal))}
                 onFile={file => state.load(() => readStructureFile(file))}
               />
@@ -136,7 +136,7 @@ export default function StructurePanel({
                   </label>
                 )}
                 <button type="button" onClick={() => state.unload()} className="rounded-md border px-3 py-1 hover:bg-accent">
-                  Change structure
+                  Change Structure
                 </button>
               </div>
             )}

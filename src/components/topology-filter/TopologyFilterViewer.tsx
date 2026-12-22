@@ -257,7 +257,7 @@ export function TopologyFilterViewer() {
             ))}
           </div>
         </div>
-        <Button variant="outline" size="sm" disabled={!map} onClick={() => map?.resetZoom()}>Reset zoom</Button>
+        <Button variant="outline" size="sm" disabled={!map} onClick={() => map?.resetZoom()}>Reset Zoom</Button>
       </div>
 
       <div className="overflow-x-auto">
@@ -300,7 +300,7 @@ export function TopologyFilterViewer() {
       {map && counts && (
         <div className="space-y-2">
           <h2 className="text-lg font-semibold">
-            Lowest-scoring sequences{' '}
+            Lowest-Scoring Sequences{' '}
             <span className="text-sm font-normal text-muted-foreground">
               {fmtInt(counts.removed)} of {fmtInt(map.D.nSeq)} below {fmtScore(CUTOFF)}
             </span>

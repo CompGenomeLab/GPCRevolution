@@ -165,7 +165,7 @@ export function GeneSelectionSidebar({
               )}
               {gProteinSignalingControls.length > 0 && (
                 <SelectionSection
-                  title="G-Protein Signaling Controls"
+                  title="G Protein Signaling Controls"
                   genes={gProteinSignalingControls}
                   activeGenes={activeGenes}
                   icon={<Activity className="h-4 w-4 text-muted-foreground" />}

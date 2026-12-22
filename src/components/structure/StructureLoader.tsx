@@ -23,7 +23,7 @@ export default function StructureLoader({
   onAlphaFold,
   onPdb,
   onFile,
-  modelName = 'Load AlphaFold model',
+  modelName = 'Load AlphaFold Model',
 }: StructureLoaderProps) {
   const [pdb, setPdb] = useState('');
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -60,7 +60,7 @@ export default function StructureLoader({
           </form>
           <p className="text-sm text-muted-foreground">or</p>
           <button type="button" onClick={() => fileRef.current?.click()} className={BUTTON}>
-            Open your own file
+            Open Your Own File
           </button>
           <input
             ref={fileRef}

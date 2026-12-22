@@ -1,9 +1,10 @@
-'use client';
-
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import RootContainer from '@/components/RootContainer';
 import { TRANSPARENCY_PAGES } from '@/lib/transparency';
+
+export const metadata: Metadata = { title: 'Frequently Asked Questions' };
 
 const faqs: { question: string; answer: React.ReactNode }[] = [
   {
@@ -49,7 +50,7 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
   {
     question: 'How were conservation scores calculated?',
     answer:
-      'We calculate conservation percentage by removing gaps and applying a similarity measure. For each position, we first calculate the gap percentage. If the gaps are the most frequent, we assign 0% conservation to the corresponding position. If not we count the most frequent amino acid and add other amino acid(s) that give a BLOSUM80 score greater than 1. The count of similar amino acids are divided by the number of non-gap sequences.',
+      'We calculate conservation percentage by removing gaps and applying a similarity measure. For each position, we first calculate the gap percentage. If the gaps are the most frequent, we assign 0% conservation to the corresponding position. If not, we count the most frequent amino acid and add other amino acid(s) that give a BLOSUM80 score greater than 1. The count of similar amino acids is divided by the number of non-gap sequences.',
   },
   {
     question: 'How were divergent orthologs identified?',
@@ -58,7 +59,7 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
   },
   {
     question: 'What is the header format for protein sequences?',
-    answer: 'sp: Swiss-Prot / tr: TrEMBL|Uniprot Protein ID|Gene Name _ Species Name|Tax ID',
+    answer: 'sp: Swiss-Prot / tr: TrEMBL|UniProt Protein ID|Gene Name _ Species Name|Tax ID',
   },
   // One question per transparency page (src/lib/transparency.ts), linking to it.
   ...TRANSPARENCY_PAGES.map(page => ({

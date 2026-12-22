@@ -3,7 +3,7 @@ import RootContainer from '@/components/RootContainer';
 import { UpdateList } from '@/components/Updates';
 
 export const metadata: Metadata = {
-  title: 'Updates | GPCR Evolution DB',
+  title: 'Updates',
   description: 'All updates of the GPCR Evolution Database, by date.',
 };
 

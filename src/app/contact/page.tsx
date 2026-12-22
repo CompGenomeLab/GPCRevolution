@@ -1,4 +1,7 @@
+import type { Metadata } from 'next';
 import RootContainer from '@/components/RootContainer';
+
+export const metadata: Metadata = { title: 'Contact Us' };
 
 const contacts = [
   {

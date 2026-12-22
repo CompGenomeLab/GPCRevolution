@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { FamilyAssignmentViewer } from '@/components/family-assignment/FamilyAssignmentViewer';
 
 export const metadata: Metadata = {
-  title: 'Family assignment | GPCR Evolution DB',
+  title: 'Family Assignment',
   description: 'How the members of each GPCR family were extracted from their search trees and filtered.',
 };
 

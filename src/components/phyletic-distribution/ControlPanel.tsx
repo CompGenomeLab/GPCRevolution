@@ -488,7 +488,7 @@ export function ControlPanel({
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="h-7 w-40 justify-between px-2 text-xs">
-              Species &amp; rank filters
+              Species &amp; Rank Filters
               <ChevronDown className="h-3 w-3" />
             </Button>
           </PopoverTrigger>
@@ -500,7 +500,7 @@ export function ControlPanel({
                 size="sm"
                 className="h-7 px-2 text-xs"
               >
-                Remove all-zero species
+                Remove All-Zero Species
               </Button>
               <div className="space-y-2 border-t border-border pt-3">
                 <p className="font-medium text-foreground">Filter species by gene count</p>

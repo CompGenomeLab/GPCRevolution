@@ -28,8 +28,9 @@ const sourceCodePro = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'GPCR Evolution DB',
-  description: 'Comprehensive database for evolution of human G-protein-coupled receptors',
+  // Every page gives its own name: "<page> | GPCR Evolution DB"
+  title: { default: 'GPCR Evolution DB', template: '%s | GPCR Evolution DB' },
+  description: 'Comprehensive database for evolution of human G protein-coupled receptors',
 };
 
 export default function RootLayout({

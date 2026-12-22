@@ -94,7 +94,7 @@ export function CountTable({ data, selectedLevels, availableLevels, activeGenes,
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold">
-          Counts per family{' '}
+          Counts per Family{' '}
           <ControlHint id="hint-count-table" label="About the count table">
             The genomes shown in the plot, with the lineages and families selected above, at the Source Data step
             selected. Clicking a lineage in the plot narrows the table to it. Click a column header to sort.
@@ -105,7 +105,7 @@ export function CountTable({ data, selectedLevels, availableLevels, activeGenes,
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" title="The ranks of the Taxonomy column, the last column of the table">
-              Taxonomy column ({taxonomyRanks.length ? `${taxonomyRanks.length} ranks` : 'off'})
+              Taxonomy Column ({taxonomyRanks.length ? `${taxonomyRanks.length} ranks` : 'off'})
               <ChevronDown className="ml-1 h-4 w-4" />
             </Button>
           </PopoverTrigger>
@@ -139,7 +139,7 @@ export function CountTable({ data, selectedLevels, availableLevels, activeGenes,
                     ...activeGenes.map(g => counts?.[g] ?? 0),
                     ...(taxonomyRanks.length ? [taxonomyString(r, taxonomyRanks)] : [])]
           }))}>
-          <Download className="mr-1 h-4 w-4" /> Download counts
+          <Download className="mr-1 h-4 w-4" /> Download TSV
         </Button>
         </div>
       </div>
