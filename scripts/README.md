@@ -24,6 +24,7 @@ script starts with a comment that explains its options.
 | `build_receptor_page.py` | Makes every data file of a new receptor page from the results of the ortholog pipeline. |
 | `vote_gpcrdb_numbers.py` | GPCRdb numbers for a receptor that GPCRdb does not cover, by a vote of the receptors aligned with it. |
 | `draw_snake_plot.py` | The snake plot of such a receptor, with GPCRdb's own drawing code (two files to download, named in the script). |
+| `draw_missing_snake_plots.py` | The snake plots of the 38 receptors without one in December 2026, incomplete helices included. |
 | `use_alignment_sequence.py` | Shows the sequence of the ortholog alignment on a page whose files hold a newer UniProt version. |
 
 ## Superfamily Logo data

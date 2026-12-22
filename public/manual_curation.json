@@ -340,24 +340,24 @@
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "2026-03-07T21:46:42.017Z"
+      "curationNote": "GPCRdb did not cover A0A0G2JNH3 as of 22 December 2026. Its GPCRdb numbers and snake plot were transferred on that date from its human reference OR4N4 (99% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "A0A126GWB0",
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "2026-03-07T21:46:44.272Z"
+      "curationNote": "GPCRdb did not cover A0A126GWB0 as of 22 December 2026. Its GPCRdb numbers and snake plot were transferred on that date from its human reference OR2A2 (99% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "A0A126GWI2",
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "2026-03-07T21:46:50.555Z"
+      "curationNote": "GPCRdb did not cover A0A126GWI2 as of 22 December 2026. Its GPCRdb numbers and snake plot were transferred on that date from its human reference O2A25 (99% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "A0A286YEU6",
@@ -367,8 +367,8 @@
         "tr|A0A091D5D7|A0A091D5D7_FUKDA|885580",
         "tr|G3I9I3|G3I9I3_CRIGR|10029"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-07T21:54:32.750Z"
+      "curationNote": "GPCRdb did not cover A0A286YEU6 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR1L6 (45% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "A0A2R8Y4L6",
@@ -379,8 +379,8 @@
         "tr|A0A6J3BNI4|A0A6J3BNI4_VICPA|30538",
         "tr|A0A6P3FJV8|A0A6P3FJV8_OCTDE|10160"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-07T21:54:54.364Z"
+      "curationNote": "GPCRdb did not cover A0A2R8Y4L6 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR5DD (72% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "A0A2R8YED5",
@@ -394,32 +394,32 @@
         "tr|L8Y3P0|L8Y3P0_TUPCH|246437",
         "tr|A0A1U8BH53|A0A1U8BH53_MESAU|10036"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-07T21:55:19.578Z"
+      "curationNote": "GPCRdb did not cover A0A2R8YED5 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR8S1 (50% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "A0A2R8YEG4",
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "2026-03-07T21:55:45.447Z"
+      "curationNote": "GPCRdb did not cover A0A2R8YEG4 as of 22 December 2026. Its GPCRdb numbers were transferred on that date from its human reference OR2A1 (99% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "A0A2R8YEH3",
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "2026-03-07T21:56:02.037Z"
+      "curationNote": "GPCRdb did not cover A0A2R8YEH3 as of 22 December 2026. Its GPCRdb numbers were transferred on that date from its human reference OR2A1 (99% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "A0A2R8YEV3",
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "2026-03-07T21:56:16.645Z"
+      "curationNote": "GPCRdb did not cover A0A2R8YEV3 as of 22 December 2026. Its GPCRdb numbers were transferred on that date from its human reference OR2A1 (100% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "A0A3B3IT45",
@@ -432,16 +432,16 @@
         "tr|A0A2Y9FC02|A0A2Y9FC02_PHYMC|9755",
         "tr|G3IJF9|G3IJF9_CRIGR|10029"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-07T21:58:07.613Z"
+      "curationNote": "GPCRdb did not cover A0A3B3IT45 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being O51F2 (59% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "A0A4W9AIG4",
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "2026-03-07T21:58:13.604Z"
+      "curationNote": "GPCRdb did not cover A0A4W9AIG4 as of 22 December 2026. Its GPCRdb numbers were transferred on that date from its human reference O2A14 (99% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "AA1R",
@@ -2957,8 +2957,8 @@
       "class": "A",
       "curated": false,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "1970-01-01T00:00:00.000Z"
+      "curationNote": "GPCRdb did not cover G32P1 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being GPR32 (84% identity). TM6 is incomplete and TM7 is missing: the sequence ends in TM6.",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "G37L1",
@@ -3432,8 +3432,8 @@
         "tr|A0A2I3HDJ5|A0A2I3HDJ5_NOMLE|61853",
         "tr|G5BBM9|G5BBM9_HETGA|10181"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-10T03:08:37.333Z"
+      "curationNote": "GPCRdb did not cover GNRR2 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being GNRHR (44% identity). Only TM3 to TM7 are drawn: the sequence starts at the end of TM2.",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "GP101",
@@ -6328,8 +6328,8 @@
         "tr|A0A484GU81|A0A484GU81_SOUCH|103600",
         "tr|A0A6G1AA74|A0A6G1AA74_CROCR|9678"
       ],
-      "curationNote": "[[AUTO_IDENTICAL_SEQUENCE_NOTE]] Receptors NPY42, NPY4R are identical in amino acid sequence.",
-      "updatedAt": "2026-03-15T20:55:42.589Z"
+      "curationNote": "[[AUTO_IDENTICAL_SEQUENCE_NOTE]] Receptors NPY42, NPY4R are identical in amino acid sequence.\nGPCRdb did not cover NPY42 as of 22 December 2026. Its GPCRdb numbers and snake plot were transferred on that date from its human reference NPY4R (100% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "NPY4R",
@@ -6616,8 +6616,8 @@
         "tr|S9YN42|S9YN42_CAMFR|419612",
         "tr|A0A6G1BGS4|A0A6G1BGS4_CROCR|9678"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-12T01:32:02.056Z"
+      "curationNote": "GPCRdb did not cover O10D4 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being O10D3 (71% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "O10G2",
@@ -6787,8 +6787,8 @@
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "2026-03-12T01:36:21.860Z"
+      "curationNote": "GPCRdb did not cover O10J6 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being O10J5 (74% identity). TM7 is incomplete: the sequence ends in it.",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "O10K1",
@@ -7125,8 +7125,8 @@
         "tr|A0A2Y9SU50|A0A2Y9SU50_PHYMC|9755",
         "tr|A0A7N5K9I2|A0A7N5K9I2_AILME|9646"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-12T01:46:06.177Z"
+      "curationNote": "GPCRdb did not cover O13C6 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being O13C7 (98% identity). Only TM1 to TM3 are drawn: from the start of TM4 the sequence no longer aligns with its orthologs.",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "O13C7",
@@ -7955,8 +7955,8 @@
         "tr|A0A2K5E294|A0A2K5E294_AOTNA|37293",
         "tr|A0A2K6SNC0|A0A2K6SNC0_SAIBB|39432"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-12T19:24:47.326Z"
+      "curationNote": "GPCRdb did not cover O52A4 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being O52A5 (63% identity). Only TM1 to TM6 are drawn: from the end of TM6 the sequence no longer aligns with its orthologs.",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "O52A5",
@@ -8190,8 +8190,8 @@
         "tr|A0A2R9BGZ2|A0A2R9BGZ2_PANPA|9597",
         "tr|A0A2I3SII4|A0A2I3SII4_PANTR|9598"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-12T19:32:09.663Z"
+      "curationNote": "GPCRdb did not cover O52L2 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being O52L1 (91% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "O52M1",
@@ -8308,8 +8308,8 @@
         "tr|H2NEE5|H2NEE5_PONAB|9601",
         "tr|L8HUR0|L8HUR0_9CETA|72004"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-12T19:36:48.327Z"
+      "curationNote": "GPCRdb did not cover O52Z1 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being O52B6 (60% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "O56A1",
@@ -8379,8 +8379,8 @@
         "tr|S9XYX5|S9XYX5_CAMFR|419612",
         "tr|A0A452R4E7|A0A452R4E7_URSAM|9643"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-12T19:38:57.298Z"
+      "curationNote": "GPCRdb did not cover O56B2 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being O56B1 (72% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "O56B4",
@@ -8427,8 +8427,8 @@
         "tr|A0A2K6MR10|A0A2K6MR10_RHIBE|61621",
         "tr|A0A2I2Y9K7|A0A2I2Y9K7_GORGO|9595"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-12T19:40:16.138Z"
+      "curationNote": "GPCRdb did not cover O5AK3 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being O5AK2 (83% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "O5AL1",
@@ -8593,8 +8593,8 @@
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "2026-03-12T19:45:58.794Z"
+      "curationNote": "GPCRdb did not cover O8G2P as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR8G5 (77% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OGR1",
@@ -9077,8 +9077,8 @@
         "tr|A0A096NAC5|A0A096NAC5_PAPAN|9555",
         "tr|A0A2K5HMT8|A0A2K5HMT8_COLAP|336983"
       ],
-      "curationNote": "[[AUTO_IDENTICAL_SEQUENCE_NOTE]] Receptors OPSG, OPSG2, OPSG3 are identical in amino acid sequence.",
-      "updatedAt": "2026-03-13T15:00:47.776Z"
+      "curationNote": "[[AUTO_IDENTICAL_SEQUENCE_NOTE]] Receptors OPSG, OPSG2, OPSG3 are identical in amino acid sequence.\nGPCRdb did not cover OPSG2 as of 22 December 2026. Its GPCRdb numbers and snake plot were transferred on that date from its human reference OPSG (100% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OPSG3",
@@ -9090,8 +9090,8 @@
         "tr|A0A455AMS4|A0A455AMS4_PHYMC|9755",
         "tr|A0A2K6C3S0|A0A2K6C3S0_MACNE|9545"
       ],
-      "curationNote": "[[AUTO_IDENTICAL_SEQUENCE_NOTE]] Receptors OPSG, OPSG2, OPSG3 are identical in amino acid sequence.",
-      "updatedAt": "2026-03-13T15:01:17.030Z"
+      "curationNote": "[[AUTO_IDENTICAL_SEQUENCE_NOTE]] Receptors OPSG, OPSG2, OPSG3 are identical in amino acid sequence.\nGPCRdb did not cover OPSG3 as of 22 December 2026. Its GPCRdb numbers and snake plot were transferred on that date from its human reference OPSG (100% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OPSG",
@@ -9275,8 +9275,8 @@
         "tr|A0A6J3G8T3|A0A6J3G8T3_SAPAP|9515",
         "tr|A0A2K5PNT6|A0A2K5PNT6_CEBIM|2715852"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-13T15:07:07.865Z"
+      "curationNote": "GPCRdb did not cover OR1F2 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR1F1 (79% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR1FC",
@@ -9288,8 +9288,8 @@
         "tr|A0A2I3SPY3|A0A2I3SPY3_PANTR|9598",
         "tr|A0A6J3B9V7|A0A6J3B9V7_VICPA|30538"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-13T15:07:45.868Z"
+      "curationNote": "GPCRdb did not cover OR1FC as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR1F1 (60% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR1G1",
@@ -9564,8 +9564,8 @@
         "tr|A0A6P6HB33|A0A6P6HB33_PUMCO|9696",
         "tr|A0A287BR92|A0A287BR92_PIG|9823"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-13T15:16:17.201Z"
+      "curationNote": "GPCRdb did not cover OR2B8 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR2Y1 (63% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR2BB",
@@ -9721,8 +9721,8 @@
       "maskedSequenceHeaders": [
         "tr|A0A6J0CZ16|A0A6J0CZ16_PERMB|230844"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-13T15:22:13.820Z"
+      "curationNote": "GPCRdb did not cover OR2I1 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR2Y1 (56% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR2J1",
@@ -10001,8 +10001,8 @@
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": "The human sequence appears markedly diverged from the rest of its orthologs. This suggests a meaningful functional shift and is consistent with prior annotation of this receptor as a pseudogene.",
-      "updatedAt": "2026-03-15T20:58:54.458Z"
+      "curationNote": "The human sequence appears markedly diverged from the rest of its orthologs. This suggests a meaningful functional shift and is consistent with prior annotation of this receptor as a pseudogene.\nGPCRdb did not cover OR2W5 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR2Y1 (49% identity). Only TM1 to TM4 are drawn: from the start of TM5 the sequence no longer aligns with its orthologs.",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR2W6",
@@ -10011,8 +10011,8 @@
       "maskedSequenceHeaders": [
         "tr|A0A1A6H0H3|A0A1A6H0H3_NEOLE|56216"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-13T15:34:42.364Z"
+      "curationNote": "GPCRdb did not cover OR2W6 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR2W3 (67% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR2Y1",
@@ -10069,16 +10069,16 @@
         "tr|A0A2I3RLI5|A0A2I3RLI5_PANTR|9598",
         "tr|A0A2R9BJ87|A0A2R9BJ87_PANPA|9597"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-13T15:36:16.799Z"
+      "curationNote": "GPCRdb did not cover OR3A4 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR3A3 (69% identity). Helix 8 is not drawn: after TM7 the sequence no longer aligns with its orthologs.",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR4A4",
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "2026-03-13T15:36:31.698Z"
+      "curationNote": "GPCRdb did not cover OR4A4 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being O4A47 (94% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR4A5",
@@ -10661,8 +10661,8 @@
         "tr|A0A2I3S719|A0A2I3S719_PANTR|9598",
         "tr|A0A2K5CYE4|A0A2K5CYE4_AOTNA|37293"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-13T18:41:21.377Z"
+      "curationNote": "GPCRdb did not cover OR5BL as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR5BC (71% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR5C1",
@@ -11309,8 +11309,8 @@
       "class": "Olfactory",
       "curated": true,
       "maskedSequenceHeaders": [],
-      "curationNote": null,
-      "updatedAt": "2026-03-14T02:40:29.390Z"
+      "curationNote": "GPCRdb did not cover OR7A2 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR7AA (81% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR7A5",
@@ -11412,8 +11412,8 @@
       "maskedSequenceHeaders": [
         "tr|A0A2I3RN31|A0A2I3RN31_PANTR|9598"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-14T02:46:46.745Z"
+      "curationNote": "GPCRdb did not cover OR83P as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR8G1 (77% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR8A1",
@@ -11661,8 +11661,8 @@
       "maskedSequenceHeaders": [
         "tr|A0A2K5KYM7|A0A2K5KYM7_CERAT|9531"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-14T02:53:48.890Z"
+      "curationNote": "GPCRdb did not cover OR9A1 as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OR9A2 (77% identity). Only TM1 to TM6 are drawn: the sequence ends after TM6.",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "OR9A2",
@@ -12739,8 +12739,8 @@
         "tr|A0A212CPB5|A0A212CPB5_CEREH|46360",
         "tr|L9KXS8|L9KXS8_TUPCH|246437"
       ],
-      "curationNote": null,
-      "updatedAt": "2026-03-14T19:34:22.122Z"
+      "curationNote": "GPCRdb did not cover RGR as of 22 December 2026. Its GPCRdb numbers and snake plot are based on the 15 most similar human receptors in the family alignment, the closest being OPN4 (30% identity).",
+      "updatedAt": "2026-12-22T15:46:33.000Z"
     },
     {
       "geneName": "RL3R1",

@@ -131,7 +131,8 @@ made.
 
 - **Python** for scripts that read data from outside this repository or need bioinformatics libraries (the superfamily
   analysis archive, `ortholog_pipeline/`, GPCRdb, PyMOL): `build_receptor_page.py`, `draw_snake_plot.py`,
-  `vote_gpcrdb_numbers.py`, `use_alignment_sequence.py`, `build_literature_species.py`, `add_guide_markers.py`,
+  `draw_missing_snake_plots.py`, `vote_gpcrdb_numbers.py`, `use_alignment_sequence.py`, `build_literature_species.py`,
+  `add_guide_markers.py`,
   `build_motif_structures.py`, `ncbi_taxonomy_create.py`.
 - **Node (`.mjs`)** for scripts that reshape files already in `public/`: `build-sitemap.mjs`, `index-sequence-fasta.mjs`,
   `precompute-mappings.mjs`, `generate-ncbi-taxonomy-newick.mjs`, `build_molstar_dark.mjs`.
