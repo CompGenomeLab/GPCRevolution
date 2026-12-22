@@ -1,0 +1,3 @@
+# The download buttons read these files by byte position (<family>.index.json), so their line endings must not be changed
+# when the repository is copied to Windows.
+public/sequences/** -text
