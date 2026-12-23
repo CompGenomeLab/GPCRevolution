@@ -78,13 +78,13 @@ is finished.
     midpoint the reader can move; the structure gets the same colors. Built for the plot as `src/lib/entropy-color.ts`
     (`entropyColor`, tones of the site, one set per theme), scaled from 0 to log2 of the number of receptors. Points below the
     minimum of receptors conserved are dimmed in grey, not hidden. Structure: not built yet.
-  - Not pushed (user, 2026-12-18): the Multi-Receptor Comparison plot and structure stay local until the same kind of structure
-    view is built for the Superfamily Logo page, with the overlaps of the structures (superimposed, as in the manuscript's
-    Fig. 5 data in `public/superfamily-structures/`), and the two are pushed together. Both reuse `src/lib/conservation-entropy.ts`
+  - [ ] Still to build: the same kind of structure view for the Superfamily Logo page, with the overlaps of the structures (superimposed, as in the manuscript's
+    Fig. 5 data in `public/superfamily-structures/`, not committed yet). It was to be pushed together with the Multi-Receptor
+    Comparison one, which the user released first (2026-12-23). Both reuse `src/lib/conservation-entropy.ts`
     and `src/lib/entropy-color.ts`; the superfamily one differs in its groups (families) and in what counts as a similar residue.
     Worked on 2026-12-18 with T2R39 as reference and the 16 Taste-2 receptors of the paper's analysis (25 in its alignment,
     without TA2R2, which was added later; the paper kept receptors with at least 26 orthologs).
-  - Built 2026-12-18 on Multi-Receptor Comparison, committed locally 2026-12-23, NOT pushed (user):
+  - Built 2026-12-18 on Multi-Receptor Comparison, committed and pushed 2026-12-23 (user):
     `src/components/ConservationEntropyPlot.tsx` (plot, controls on the right, area selection by dragging, a grid of cells for
     10 receptors or fewer) and `src/components/structure/EntropyStructure.tsx` (the reference receptor colored by entropy;
     residues above the thresholds and inside the area as spheres). Checked with tsc and lint only, not in a browser by me.
@@ -99,7 +99,13 @@ is finished.
     the reference has a gap there, with the receptor that misses the fewest and a button to use it as the reference; the
     structure shows the residues as C-alpha spheres, sticks of the side chains, or cartoon only.
   - [ ] FFAR1 is misaligned in `public/alignments/classA_humans_MSA.fasta` (found 2026-12-23): its residues are in columns where on
-    average 6% of the receptors have one (FFAR2-4: 81-84%). Affects every comparison with FFAR1. Not corrected yet.
+    average 6% of the receptors have one (FFAR2-4: 81-84%). Affects every comparison with FFAR1.
+    - [x] (2026-12-23) Temporary position, with the warning of `src/lib/family-alignment.ts`: FFAR1 placed through its cobra
+      ortholog V8NHE6 and FFAR3/FFAR2 (`ortholog_pipeline/fused_orthologs/place_ffar1.py`, git-ignored); all x50 positions right.
+    - [ ] Make the Class A alignment again (user), then remove the FFAR1 entry of `TEMPORARY_ALIGNMENTS`. FFAR1 was pulled away by
+      representatives that hold two receptors (A0A091DJS4, S9WZ14, A0A5J5D000). Such proteins are fine as long as the human
+      sequences look right (user, 2026-12-23), so check the x50 positions of every human receptor in the new alignment; candidates
+      are in `ortholog_pipeline/fused_orthologs/fused_orthologs_classA.tsv` (82 in 40 receptors, found by score).
   - The same calculation serves the scatter plot of the Superfamily Logo page; only the groups (families there) and what counts
     as a similar residue differ. Built 2026-12-18 as `src/lib/conservation-entropy.ts` (`summarizeColumn`, `callGroup`, a
     `same` function for similar residues). Method of the manuscript: percent conserved = groups called conserved / all groups
