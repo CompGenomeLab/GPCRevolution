@@ -39,6 +39,11 @@ export default function ReceptorPage() {
 /*  ↓↓↓ 2.  The full Client Component that builds the receptor page ↓↓↓      */
 /* ------------------------------------------------------------------------- */
 
+/* receptors with their own release were added later, with the updated pipeline */
+const ORTHOLOG_PIPELINE_URL = 'https://github.com/CompGenomeLab/GPCRevolution/tree/main/scripts/ortholog-pipeline';
+const PUBLISHED_PIPELINE_URL =
+  'https://github.com/CompGenomeLab/GPCR_Family_Divergence/tree/main/code_and_data/ortholog_pipeline';
+
 type ManualCurationPayload = {
   receptors?: Array<{
     geneName?: string;
@@ -188,7 +193,17 @@ function ReceptorContent() {
             <ChevronLeft className="h-8 w-8" />
             <h1 className="text-3xl font-bold">{`${receptor.geneName} - ${receptor.name}`}</h1>
           </Link>
-          <p className="shrink-0 pt-1 text-sm text-muted-foreground">UniProtKB Release {receptor.release ?? '2021_03'}</p>
+          <div className="shrink-0 pt-1 text-right text-sm text-muted-foreground">
+            <p>UniProtKB Release {receptor.release ?? '2021_03'}</p>
+            <a
+              href={receptor.release ? ORTHOLOG_PIPELINE_URL : PUBLISHED_PIPELINE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-foreground"
+            >
+              Ortholog pipeline
+            </a>
+          </div>
         </div>
 
         {/* basic info card ----------------------------------------------- */}

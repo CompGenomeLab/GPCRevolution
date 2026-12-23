@@ -48,6 +48,36 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
     ),
   },
   {
+    question: 'How were the orthologs of each receptor identified?',
+    answer: (
+      <>
+        We searched the human sequence against eukaryotic reference proteomes and built a tree of the hits down to the
+        third human one. From this tree we took the clade of the receptor, up to the point where another human receptor
+        joins. We then aligned the clade again, built a maximum likelihood tree and removed the paralogs that arose by
+        gene duplication. The{' '}
+        <Link
+          href="https://github.com/CompGenomeLab/GPCR_Family_Divergence/tree/main/code_and_data/ortholog_pipeline"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-foreground"
+        >
+          published pipeline
+        </Link>{' '}
+        made the orthologs of most receptors, with BLASTP. An{' '}
+        <Link
+          href="https://github.com/CompGenomeLab/GPCRevolution/tree/main/scripts/ortholog-pipeline"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-foreground"
+        >
+          updated version
+        </Link>{' '}
+        with the same rules, which searches with MMseqs2, made those of OR9H1, TA2R2 and VN1R1 to VN1R5, and can be used
+        for other receptors. Each receptor page links to the pipeline it was made with.
+      </>
+    ),
+  },
+  {
     question: 'How were conservation scores calculated?',
     answer:
       'We calculate conservation percentage by removing gaps and applying a similarity measure. For each position, we first calculate the gap percentage. If the gaps are the most frequent, we assign 0% conservation to the corresponding position. If not, we count the most frequent amino acid and add other amino acid(s) that give a BLOSUM80 score greater than 1. The count of similar amino acids is divided by the number of non-gap sequences.',

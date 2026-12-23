@@ -21,6 +21,7 @@ script starts with a comment that explains its options.
 
 | Script | Use |
 |---|---|
+| [`ortholog-pipeline/`](ortholog-pipeline/README.md) | Finds the orthologs of a human receptor in the UniProt reference proteomes. Runs on a SLURM cluster, not from the repository root. |
 | `build_receptor_page.py` | Makes every data file of a new receptor page from the results of the ortholog pipeline. |
 | `vote_gpcrdb_numbers.py` | GPCRdb numbers for a receptor that GPCRdb does not cover, by a vote of the receptors aligned with it. |
 | `draw_snake_plot.py` | The snake plot of such a receptor, with GPCRdb's own drawing code (two files to download, named in the script). |
