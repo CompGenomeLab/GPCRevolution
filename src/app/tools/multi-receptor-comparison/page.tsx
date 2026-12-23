@@ -628,6 +628,8 @@ export default function ReceptorTablePage() {
                 )}
               />
 
+              <AlignmentWarning input={`${form.watch('receptorClass')},${targetInputValue}`} />
+
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? 'Processing...' : 'Compare Receptors'}
               </Button>
@@ -639,10 +641,6 @@ export default function ReceptorTablePage() {
       {resultData.length > 0 && (
         <div ref={resultRef} className="mt-8 space-y-4">
           <h2 className="text-2xl font-bold">Comparison Results</h2>
-          <AlignmentWarning
-            family={receptors.find(r => r.geneName.toLowerCase() === processedReferenceReceptor.toLowerCase())?.class}
-            genes={processedReceptorNames}
-          />
 
           {/* Multi-Receptor Logo Chart */}
           <div className="mt-8">

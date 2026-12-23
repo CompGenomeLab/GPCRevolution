@@ -1,5 +1,5 @@
 const addedReceptors = (family: string) => (genes: string) =>
-  `The position of ${genes} in the ${family} family alignment is temporary and may contain more errors than those of the other receptors. Please evaluate the results with greater caution.`;
+  `The position of ${genes} in the ${family} family alignment is temporary and may contain more errors than those of the other receptors. Please interpret the results with greater caution.`;
 
 /**
  * Human family alignments (public/alignments/class<key>_humans_MSA.fasta) that are temporary, by `class` key of
@@ -9,8 +9,9 @@ const addedReceptors = (family: string) => (genes: string) =>
 const TEMPORARY_ALIGNMENTS: Record<string, { genes?: string[]; warning: (genes: string) => string }> = {
   Vomeronasal1: {
     warning: () =>
-      'The alignment of the Vomeronasal 1 family is temporary. It was generated with FAMSA and may contain more errors than those of the other families. Please evaluate the results with greater caution.',
+      'The alignment of the Vomeronasal 1 family is temporary. It was generated with FAMSA and may contain more errors than those of the other families. Please interpret the results with greater caution.',
   },
+  A: { genes: ['FFAR1'], warning: addedReceptors('Class A') },
   Olfactory: { genes: ['OR9H1'], warning: addedReceptors('Olfactory') },
   T: { genes: ['TA2R2'], warning: addedReceptors('Taste-2') },
 };

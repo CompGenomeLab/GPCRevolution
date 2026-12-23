@@ -28,7 +28,6 @@ import {
 import DualSequenceLogoChart from '@/components/DualSequenceLogoChart';
 import ReceptorSelectionForm from '@/components/ReceptorSelectionForm';
 import SnakePlotVisualization from '@/components/SnakePlotVisualization';
-import AlignmentWarning from '@/components/AlignmentWarning';
 import ComparisonStructure from '@/components/structure/ComparisonStructure';
 import { saveFile } from '@/lib/download';
 import { notInAlignment } from '@/lib/family-alignment';
@@ -569,10 +568,6 @@ export default function ReceptorComparisonPage() {
       
       {initialResult && (
         <div className="space-y-6">
-          <AlignmentWarning
-            family={initialResult.receptor1.class}
-            genes={[initialResult.receptor1.geneName, initialResult.receptor2.geneName]}
-          />
           <ResultsTable fetchData={fetchData} initialResult={initialResult} />
           
           <div className="bg-card text-card-foreground rounded-lg shadow-md">

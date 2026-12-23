@@ -23,6 +23,7 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Loader2 } from 'lucide-react';
+import AlignmentWarning from '@/components/AlignmentWarning';
 import { receptors } from '@/lib/receptors';
 import type { Receptor } from '@/types/receptor';
 import { receptorFamily } from '@/lib/receptor-family';
@@ -252,6 +253,8 @@ export default function ReceptorSelectionForm({
               </FormItem>
             )}
           />
+
+          <AlignmentWarning input={`${receptor1},${receptor2}`} />
 
           <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? (

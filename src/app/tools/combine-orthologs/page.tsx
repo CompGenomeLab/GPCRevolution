@@ -59,7 +59,6 @@ export default function CombineOrthologsPage() {
     if (downloadUrl) URL.revokeObjectURL(downloadUrl);
   }, [downloadUrl]);
   const [visualizationSequences, setVisualizationSequences] = useState<AlignedSequence[]>([]);
-  const [result, setResult] = useState<{ family?: string; genes: string[] }>();
   const [isLoading, setIsLoading] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [suggestions, setSuggestions] = useState<ReceptorOption[]>([]);
@@ -233,7 +232,6 @@ export default function CombineOrthologsPage() {
       }
 
       setVisualizationSequences(visualizationData);
-      setResult({ family: receptorClass, genes: values.receptorNames });
 
       const fastaString = formatFasta(combinedSequences);
       const filename = `${values.receptorNames.join('-')}_orthologs_combined.fasta`;
@@ -355,6 +353,8 @@ export default function CombineOrthologsPage() {
               )}
             />
 
+            <AlignmentWarning input={inputValue} />
+
             {error && (
               <Alert variant="destructive">
                 <AlertDescription>{error}</AlertDescription>
@@ -377,7 +377,6 @@ export default function CombineOrthologsPage() {
 
       {visualizationSequences.length > 0 && (
         <div className="space-y-4">
-          <AlignmentWarning family={result?.family} genes={result?.genes ?? []} />
           <div className="border rounded-lg p-4">
             <AlignmentViewer sequences={visualizationSequences} />
           </div>
