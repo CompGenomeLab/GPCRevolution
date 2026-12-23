@@ -33,28 +33,6 @@ is finished.
 
 ### Next to implement (user, 2026-12-23)
 
-- [ ] **Class A GPCRs of the receptor pages that the superfamily analysis does not find in human (found 2026-12-14).**
-  Reasons checked 2026-12-23 with the Class A search, alignment and tree of the pipeline archive:
-  - **ACKR1** (Q16570): missed by the HMM. Human and most mammalian orthologs have no hit, although human ACKR1 is a reviewed entry of the
-    reference proteome; it lacks the DRY motif and has a very short ICL2. 20 of 119 orthologs, mostly non-mammals, are in the Class A clade.
-  - **MRGPRG** (Q86SM5, E = 110): weak HMM match, so the human sequence gave no region for the tree. The receptor is borderline: 29 of 59
-    orthologs are in the Class A clade.
-  - **GPR149** (Q86SP6, E = 0.0059): in the tree, but outside the clade, next to the GPR1 family. Misaligned in all of TM5 and part of TM6,
-    possibly because of its long ICL3 (78 residues), and lacks several conserved residues.
-  - **GPR160** (Q9UJ42, E = 62): in the tree, but outside the clade, next to cAMP, Mth and Class B2. Misaligned in all of TM5 and parts of
-    other helices, with loops of normal length, and lacks several conserved residues. 57 of 190 orthologs were not found by the search.
-  - **GPR26** (Q8NDV2, E = 1.5e-32): in the tree, but its whole group is outside the clade, among proteins that are not GPCRs. Alignment, loops
-    and the number of conserved positions are normal, so probably an error of the tree (not tested).
-  - **GPR78** (Q96P69, E = 9.4e-27): groups with GPR26 (support 0.985), same explanation.
-  - **Overall, a limitation of the large-scale extraction (user, 2026-12-23):** the HMM can miss a receptor; a receptor can be misaligned, for
-    example because of a long loop; and it can be misplaced in the tree, mostly because it diverged from the other receptors and lacks
-    important motifs, which is similar to the HMM mismatch but not the same. GPR26 and GPR78 are misplaced without a clear lack of motifs.
-  - Next: add them back, GPR26, GPR78, GPR149 and GPR160 as whole groups (moving the clade boundary would bring in thousands of
-    non-GPCRs), ACKR1 and MRGPRG through their orthologs in the clade. Optional test of the causes: a small Class A tree without the
-    unrelated proteins, before and after realigning. Tables and scripts: `ortholog_pipeline/superfamily_coverage/` (git-ignored).
-  Test cases for the "recover the GPCRs the filters removed wrongly" item and the GPCR check tool. Also some unreviewed
-  olfactory entries (e.g. A0A126GWB0, A0A2R8YEG4) may not be in the 2025_02 reference proteome.
-
 - [ ] **Divergent orthologs found automatically, learned from the manual curation (user, 2026-12-18).** "Highlight Divergent
   Orthologs" on the receptor pages reads `public/manual_curation.json` (made with `/database-curation`): 838 of 846 receptors
   curated, 6,419 sequences flagged in 681 of them. Criteria in the FAQ: missing helices, regions of extreme or unexpected
@@ -65,10 +43,13 @@ is finished.
     left out of the fit, so the agreement with the curation is known before it is used.
   - Proposals are listed for the user to accept or reject (e.g. in `/database-curation`), never written into
     `manual_curation.json` automatically.
-
-- [ ] **Publish the ortholog pipeline of the receptors added on 2026-12-16 (user, 2026-12-16).** Put the code and the
-  intermediate files (MMseqs2 hits, alignments, trees) in a public place and link them from the FAQ. They are in the
-  git-ignored `ortholog_pipeline/` for now.
+  - **Paused 2026-12-23: not straightforward, the user continues later.** Version 1 of the rule, its metrics (precision 0.88,
+    recall 0.91 on held-out receptors), findings, open decisions and how to show the suggestions on the receptor pages
+    again: start from `ortholog_pipeline/divergent_orthologs/README.md` (git-ignored, only on the user's computer).
+  - Main difficulty: the curation measures divergence from human, the rule divergence from a normal receptor. In O51J1 the
+    human sequence itself lacks TM3 and TM4 (listed as a pseudogene), so the two are nearly opposite.
+  - User, 2026-12-23: real but divergent orthologs are to be flagged too; whether a shared deletion counts depends on where
+    it is; human sequences follow the rule, but with caution.
 
 - [ ] **New Class A human alignment (user makes it).** FFAR1 is misaligned in `public/alignments/classA_humans_MSA.fasta` (found 2026-12-23): its residues are in columns where on
   average 6% of the receptors have one (FFAR2-4: 81-84%). Affects every comparison with FFAR1.
@@ -78,6 +59,16 @@ is finished.
     representatives that hold two receptors (A0A091DJS4, S9WZ14, A0A5J5D000). Such proteins are fine as long as the human
     sequences look right (user, 2026-12-23), so check the x50 positions of every human receptor in the new alignment; candidates
     are in `ortholog_pipeline/fused_orthologs/fused_orthologs_classA.tsv` (82 in 40 receptors, found by score).
+  - [ ] **Other misaligned receptors (found 2026-12-23, the user takes care of them later).** Every receptor of Class A, B1, B2, C, F, Taste-2 and
+    Olfactory was checked as FFAR1 was. FFAR1 was the only one misaligned from end to end; these have misaligned helices:
+    - Class A: GPR160 (TM1, start of TM3, TM5, most of TM7), GPR153 and GPR162 (TM5, parts of TM6 and TM7), GPR141 (TM5), GPR149 (half of
+      TM6, end of TM7), LT4R2 (first 10 residues of TM1), GPR152 (TM5, by 1 to 3 residues), OXYR (half of TM4, by 2 residues).
+    - Class B2: AGRV1 (TM1, by 5 residues). This alignment needs a small correction too.
+    - LT4R2 has the cause of FFAR1, a representative that holds two receptors (A0A1A6HY59): remove it as well. For GPR141, GPR149, GPR153,
+      GPR160 and GPR162 no such sequence was found, so they may need better representatives.
+    - The comparison tools warn about them (2026-12-23): remove their entries of `MISALIGNED_HELICES` in `src/lib/family-alignment.ts` when
+      fixed. GP148 has a Class A page but is not in the alignment.
+    - Exact residues and shifts: `ortholog_pipeline/family_alignment_check/displaced.tsv`; `check.py` there can check a new alignment.
 
 - [ ] **New human family alignments for Vomeronasal 1, Class T and Olfactory (user, 2026-12-16; not part of the missing pages).** The
   comparison tools read `public/alignments/class<key>_humans_MSA.fasta`. Make them as for the other families: align
@@ -90,6 +81,8 @@ is finished.
   The tools show a warning for these (`src/lib/family-alignment.ts`); remove its entry when an alignment is replaced.
 
 ### Superfamily paper (GPCR superfamily manuscript)
+
+**All items of this section wait for the reviews of the paper (user, 2026-12-23).**
 
 **Priority (user, 2026-10-22):** 1. ML trees (superfamily tree visualizations), 2. per-species page. The other
 items follow.
@@ -116,6 +109,26 @@ items follow.
   and mouse muscarinic M1-M5, HRH1, GnRHR, CysLT2, GPR75 and ADGRL4, and many zebrafish muscarinic receptors
   (Filter column "Topology"). For the database, without changing the paper's counts: bring them back, e.g. as a
   separate, flagged set (no general approach yet, user 2026-10-24).
+  - **Also the six human Class A receptors lost before the filters (merged here 2026-12-23, user):** adding them back only makes sense together
+    with M1-M5 and HRH1. Found 2026-12-14; reasons checked 2026-12-23 with the Class A search, alignment and tree of the pipeline archive:
+    - **ACKR1** (Q16570): missed by the HMM. Human and most mammalian orthologs have no hit, although human ACKR1 is a reviewed entry of the
+      reference proteome; it lacks the DRY motif and has a very short ICL2. 20 of 119 orthologs, mostly non-mammals, are in the Class A clade.
+    - **MRGPRG** (Q86SM5, E = 110): weak HMM match, so the human sequence gave no region for the tree. The receptor is borderline: 29 of 59
+      orthologs are in the Class A clade.
+    - **GPR149** (Q86SP6, E = 0.0059): in the tree, but outside the clade, next to the GPR1 family. Misaligned in all of TM5 and part of TM6,
+      possibly because of its long ICL3 (78 residues), and lacks several conserved residues.
+    - **GPR160** (Q9UJ42, E = 62): in the tree, but outside the clade, next to cAMP, Mth and Class B2. Misaligned in all of TM5 and parts of
+      other helices, with loops of normal length, and lacks several conserved residues. 57 of 190 orthologs were not found by the search.
+    - **GPR26** (Q8NDV2, E = 1.5e-32): in the tree, but its whole group is outside the clade, among proteins that are not GPCRs. Alignment, loops
+      and the number of conserved positions are normal, so probably an error of the tree (not tested).
+    - **GPR78** (Q96P69, E = 9.4e-27): groups with GPR26 (support 0.985), same explanation.
+    - **Overall, a limitation of the large-scale extraction (user, 2026-12-23):** the HMM can miss a receptor; a receptor can be misaligned, for
+      example because of a long loop; and it can be misplaced in the tree, mostly because it diverged from the other receptors and lacks
+      important motifs, which is similar to the HMM mismatch but not the same. GPR26 and GPR78 are misplaced without a clear lack of motifs.
+    - Next: add them back, GPR26, GPR78, GPR149 and GPR160 as whole groups (moving the clade boundary would bring in thousands of
+      non-GPCRs), ACKR1 and MRGPRG through their orthologs in the clade. Optional test of the causes: a small Class A tree without the
+      unrelated proteins, before and after realigning. Tables and scripts: `ortholog_pipeline/superfamily_coverage/` (git-ignored).
+    - Some unreviewed olfactory entries (e.g. A0A126GWB0, A0A2R8YEG4) may not be in the 2025_02 reference proteome.
 - [ ] **Fig. 2, lineage distribution and origins** (new). Port `06_family_origins/lineage_origin_figure.html`
   of the archive, as the third card of the Family Taxonomic Distribution page, after the plot and the count
   table (user, 2026-12-14).
@@ -202,6 +215,9 @@ Planned for later, after the work they depend on.
     predictions as data, e.g. on a possible Zenodo page of the database with the larger files (user). Possible later uses, if
     any: divergent orthologs (helix counts), ortholog alignment coloring, families without GPCRdb numbers. Human FZD1 is the
     only Class F page with 8 predicted helices: residues 51-62, likely its signal peptide (41 of 158 orthologs also 8).
+- [ ] **A Zenodo repository for the whole database (user, 2026-12-23: future).** For the larger files, because GitHub Pages holds only
+  a limited amount of data. Candidates: the intermediate files of the ortholog pipeline (MMseqs2 hits, alignments, trees; clean the
+  cluster paths out of the log files first) and the DeepTMHMM predictions of the receptor pages. To decide: license and contents.
 - [ ] **Linked position selection in the comparison tools (user, 2026-12-20: postponed).** Select positions in the logo, snake
   plot or structure of Differential Residue Conservation, later also Multi-Receptor Comparison (its scatter plot and table too).
   Hover highlights the position in every view for the moment; click keeps it; a bar (sticky at the top) lists the selections,
@@ -212,6 +228,10 @@ Planned for later, after the work they depend on.
 
 ## Done
 
+- [x] (2026-12-23) **Publish the ortholog pipeline of the receptors added on 2026-12-16 (user, 2026-12-16).** Published in
+  `scripts/ortholog-pipeline/`, with a link under the UniProt release of each receptor page and an FAQ entry. Checked against the
+  published scripts; its Python steps give the December files of the seven receptors exactly. The
+  intermediate files are not needed for this (user, 2026-12-23); see the Zenodo item under *Postponed*.
 - [x] (2026-12-23) **How many of the receptor-page orthologs the superfamily analysis covers (user, 2026-12-20).** 75,085 of the 84,033
   orthologs from searched species are in a final family: 89.4%.
   - 90.0% without the 645 entries gone from UniProt before 2025_02 (75,085 of 83,388).
