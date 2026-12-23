@@ -7,21 +7,17 @@ is finished.
 
 ## Open
 
+### First when the superfamily paper is back from review (user, 2026-12-21)
+
+- [ ] **Rebuild the literature data of the species pages from the corrected Supplementary Table S3.** Some published receptors
+  show no match, or only a loose one, although we have the protein (e.g. human FZD1, FZD4, FZD5 and FZD7 of Nordstrom et al.
+  2009). The table is corrected first, with the paper, not before the decision (user).
+  - Diagnosis and order of work: `GPCR_classes_manuscript/superfamily_paper/new_pipeline/step6_literature_validation/s3_correction_2026-12-21/README.md`.
+  - Then run `scripts/build_literature_species.py` (command in README *Updating the data*) and check the Literature table of
+    `/species?taxid=9606`: the ten Frizzleds should show their own human proteins.
+
 ### Next to implement (user, 2026-12-16)
 
-- [ ] **DeepTMHMM topology on the receptor pages and comparison tools.** Show which residues are inside, outside or in a
-  helix, and the direction of each helix (inside to outside, outside to inside).
-  - Keep the UniProt 2021_03 sequences of our pages; no data update for now (user).
-  - The full-length DeepTMHMM results of the superfamily analysis match our sequence for 807 of the 846 human receptors.
-    Run DeepTMHMM on our own sequence for the other 39: 28 with a different sequence and 11 without a result (user).
-  - 2026-12-17: recounted by exact sequence, with the orthologs: 8,783 sequences of the receptor pages have no result (42 human,
-    first in the file). To run (user): `ortholog_pipeline/deeptmhmm/receptor_pages_missing_deeptmhmm.fasta`.
-  - Full-length DeepTMHMM results of the superfamily analysis (user, 2026-12-18):
-    `MS/superfamily_paper/new_pipeline/step2_deeptmhmm/all_families_oriented_Sep24.3line`. Not on this PC (not under the user
-    folder, OneDrive or another drive); outside the repository, read by no code yet. 505,024 records, 448 MB, with the
-    sequences. Labels: M helix inside to outside, W helix outside to inside, I inside, O outside, S signal peptide.
-  - The script of the 2026-12-17 recount was not saved: redo the exact-sequence comparison with this file and keep the script
-    in `ortholog_pipeline/deeptmhmm/` (2026-12-18).
 - [ ] **Structure viewer on the receptor pages and most tools.** AlphaFold model by default; possibly also a PDB entry or
   the user's own file.
   - Fetch structures when requested, do not store them (user). AlphaFold DB and RCSB PDB both allow requests from other
@@ -50,11 +46,13 @@ is finished.
     reads the B-factor column, which colors by conservation or entropy.
   - Loaded in the viewer 2026-12-18 (`gpcrdbModel`/`fetchGpcrdbModel` in `src/lib/structure/sources.ts`): for these four the
     button reads "Load GPCRdb model" and the credit says the model is retrieved from GPCRdb, with the references below.
-    Not checked at runtime. Still open: GPCRdb's license terms for redistributing the files in `public/`.
+    Not checked at runtime. License checked 2026-12-22 (docs.gpcrdb.org/legal_notice.html): CC BY 4.0,
+    redistribution allowed with credit and a link to the license. Both, and the sentence GPCRdb asks for, are below the structure.
   - References (resolved through Crossref 2026-12-18): GPCRdb models, Pándy-Szekeres G. et al. "GPCRdb in 2023: state-specific
     structure models using AlphaFold2 and new ligand resources", Nucleic Acids Research 51(D1):D395-D402, doi
     10.1093/nar/gkac1013; method, Heo L. and Feig M. "Multi-state modeling of G-protein coupled receptors at experimental
-    accuracy", Proteins 90(11):1873-1885, doi 10.1002/prot.26382. Consider citing both on the Cite Us page.
+    accuracy", Proteins 90(11):1873-1885, doi 10.1002/prot.26382. Not on the Cite Us page (user, 2026-12-22): the
+    GPCRdb article is linked next to the structure.
   - The ColabFold FASTA made before this decision (`ortholog_pipeline/colabfold/celsr_gain_to_cterm.fasta`) is not needed.
   - Use Mol* instead of a viewer of our own (user, 2026-12-16); the old unpublished viewer was removed. Used later for
     "Structure viewer of the shared motifs" (*Postponed*).
@@ -70,12 +68,44 @@ is finished.
   - Class C button: the 15 receptors of the paper by default, with a short explanation on the page (user).
   - Neutral default for the family-wide conservation threshold. No entropy thresholds, since the heatmap colors show the
     entropy; possibly let the user move the midpoint of the colors (user).
-
-- [ ] **One sans-serif and one monospace font across the site (user, 2026-12-18).** Open Sans is stored in the repository
-  since 2026-12-18 (`src/app/fonts/`; a Google Fonts fetch once failed a deploy). Still to do: `--font-mono` points at an
-  undefined Geist variable, so `font-mono` text shows in Open Sans; four different monospace lists and Arial, system-ui and
-  "Open Sans" by name in canvas and SVG text (CombinedTreeAlignment, MSAVisualization_CO, AlignmentEditor, the topology
-  and family-assignment viewers). Define both once and use them everywhere.
+  - Decided 2026-12-18 (user), to build in this order: (1) fixed conservation threshold first, the occupancy-based one later
+    (more occupied columns get a looser threshold, as in the paper); (2) controls like the Superfamily Logo page: the receptors
+    selected, a conservation threshold, and a minimum number of groups conserved, shown as a percentage; (3) a scatter plot of
+    conservation against entropy with overlapping points jittered (the manuscript's `distribute_overlapping_points` in
+    `scatter_plot_generate.py` spreads identical points on a circle); (4) the structure of the reference receptor colored by
+    entropy; (5) later, to test: bootstrapping the plot, since the conserved/not call is binary and would give a spread.
+  - Colors (user, 2026-12-18): the points of the scatter plot are a heatmap of the entropy, blue low, red high, with a
+    midpoint the reader can move; the structure gets the same colors. Built for the plot as `src/lib/entropy-color.ts`
+    (`entropyColor`, tones of the site, one set per theme), scaled from 0 to log2 of the number of receptors. Points below the
+    minimum of receptors conserved are dimmed in grey, not hidden. Structure: not built yet.
+  - Not pushed (user, 2026-12-18): the Multi-Receptor Comparison plot and structure stay local until the same kind of structure
+    view is built for the Superfamily Logo page, with the overlaps of the structures (superimposed, as in the manuscript's
+    Fig. 5 data in `public/superfamily-structures/`), and the two are pushed together. Both reuse `src/lib/conservation-entropy.ts`
+    and `src/lib/entropy-color.ts`; the superfamily one differs in its groups (families) and in what counts as a similar residue.
+    Worked on 2026-12-18 with T2R39 as reference and the 16 Taste-2 receptors of the paper's analysis (25 in its alignment,
+    without TA2R2, which was added later; the paper kept receptors with at least 26 orthologs).
+  - Built 2026-12-18 on Multi-Receptor Comparison, committed locally 2026-12-23, NOT pushed (user):
+    `src/components/ConservationEntropyPlot.tsx` (plot, controls on the right, area selection by dragging, a grid of cells for
+    10 receptors or fewer) and `src/components/structure/EntropyStructure.tsx` (the reference receptor colored by entropy;
+    residues above the thresholds and inside the area as spheres). Checked with tsc and lint only, not in a browser by me.
+    Before committing (user, 2026-12-18):
+    - [x] (2026-12-23) Reference the manuscript on the Cite Us page for this approach (`src/data/publications.ts`; the paper that describes
+      the family-wide conservation and entropy, `GPCR_classes_manuscript`) and in the explanation on the page.
+    - [ ] Explain the approach better on the page: what a receptor counts as conserved, what the entropy is over, what the grid is,
+      how the minimum, the area and the midpoint work, how the numbers are made (as the info hints of the Superfamily Logo page).
+    - [x] Better axis titles (2026-12-23, user): "Group-wide Conservation (%)" and "Group-wide Entropy (bits)".
+    - [x] Area selection and grid tried in a browser (2026-12-23, 5 and 13 receptors).
+  - Added 2026-12-23 (user): Download SVG of the plot; the number of positions that pass both thresholds but are not shown because
+    the reference has a gap there, with the receptor that misses the fewest and a button to use it as the reference; the
+    structure shows the residues as C-alpha spheres, sticks of the side chains, or cartoon only.
+  - [ ] FFAR1 is misaligned in `public/alignments/classA_humans_MSA.fasta` (found 2026-12-23): its residues are in columns where on
+    average 6% of the receptors have one (FFAR2-4: 81-84%). Affects every comparison with FFAR1. Not corrected yet.
+  - The same calculation serves the scatter plot of the Superfamily Logo page; only the groups (families there) and what counts
+    as a similar residue differ. Built 2026-12-18 as `src/lib/conservation-entropy.ts` (`summarizeColumn`, `callGroup`, a
+    `same` function for similar residues). Method of the manuscript: percent conserved = groups called conserved / all groups
+    (a gap counts as not conserved); entropy = Shannon entropy in bits of the first conserved residue of every group, gaps and
+    not-conserved groups included; the manuscript only used receptors with at least 26 orthologs.
+  - No check against the manuscript's label files (user, 2026-12-22: not needed).
 
 ### Superfamily paper (GPCR superfamily manuscript)
 
@@ -104,26 +134,9 @@ items follow.
   and mouse muscarinic M1-M5, HRH1, GnRHR, CysLT2, GPR75 and ADGRL4, and many zebrafish muscarinic receptors
   (Filter column "Topology"). For the database, without changing the paper's counts: bring them back, e.g. as a
   separate, flagged set (no general approach yet, user 2026-10-24).
-- [ ] **Liu et al. 2026 class C6 (RGS-domain 7TM, "GprK-like") is Class C (user, 2026-12-13): future work.**
-  None of the 774 C6 sequences is in any of our clades, but 226 (174 direct matches, 52 loose) were taken into
-  the Class C search tree, and by no other search (the "Class C?" red labels on the species pages). They come
-  from 128 fungal genomes, 125 of which have no Class C member of ours. Next: place them in the Class C search
-  tree and compare their scores with the extracted Class C members (archive `01_homology_search/classC/`), and
-  decide how to bring them into Class C. Related, same check: Liu C16 (112) and Garcia De Las Bayonas & King
-  Glutamate (25) red "Class C?" proteins, and the early-diverging fungi with red "Class A?" but no Class A of
-  ours (Rhizophagus irregularis, Rozella allomycis, Glomus cerebriforme, Thamnocephalis sphaerospora).
 - [ ] **Fig. 2, lineage distribution and origins** (new). Port `06_family_origins/lineage_origin_figure.html`
   of the archive, as the third card of the Family Taxonomic Distribution page, after the plot and the count
   table (user, 2026-12-14).
-- [ ] **Family-assignment page:** mark more named reference sequences (known annotations that guided the
-  extraction) besides the human ones, so the separation of the clades is easier to see. The builder takes
-  them as guide accessions (`GUIDE_MARKERS` in `build_family_assignment_data.py`).
-  - 2026-12-19: guide sequences added with `scripts/add_guide_markers.py` (reads the trees from the Zenodo archive; the builder is
-    not on this PC, so its `GUIDE_MARKERS` needs the same list): ten on every tree that holds them (STE2_YEAST, STE3_YEAST,
-    PRA1_MYCMD, CAR1_DICDI, GCR1_ARATH, FSLB_DICDI, MTH_DROME, ODR10_CAEEL, V2R26_MOUSE, RGS1_ARATH) and page-only ones for the
-    subfamilies of Nematode (one per C. elegans chemoreceptor class), FSL (dictyostelid and fungal parts) and Vomeronasal 2
-    (sequences named V2R only). The marker track is "Guide Sequences" on every family. Agent proposals per search, with final
-    families: `ortholog_pipeline/family_assignment_markers/`.
 - [ ] **Family-assignment page, decision:** Class A and Class C still count the nested families (GPR1 and
   Vomeronasal 1, Vomeronasal 2) inside their clade until "Overlaps resolved", so their counts differ from
   Table S1 at the first three steps. Decide whether to remove them at clade extraction, as in the Methods.
@@ -133,8 +146,6 @@ items follow.
   residue alignment the topology alignments were projected from, `<family>_genes_7TMfilter_db_TMonly_FAMSA.fasta`
   per family; it is on the cluster (`$P/families/<family>/`) but not yet in the Zenodo archive. Roughly doubles
   the page data (Class A about 14 MB more).
-- [ ] **Data Availability links:** the manuscript links `/transparency/family-assignment` (Methods and the
-  Figure 1 legend) and `/taxonomic-distribution`; check every linked page is live once pushed.
 - [ ] **Lineage on the receptor pages (user, 2026-12-14): wait until the superfamily paper is accepted.** Add a
   "Lineage" line next to "Family" on each receptor page, with the paper's lineages (e.g. "Lineage: Rhodopsin-related"
   for Class A, Olfactory, Taste-2; Glutamate-related, cAMP-related). Not "Class A (Rhodopsin-like)": in the paper
@@ -152,6 +163,17 @@ items follow.
   - ACKR1 (Q16570): hit by no search; check whether it is in the 2025_02 human reference proteome.
   Test cases for the "recover the GPCRs the filters removed wrongly" item and the GPCR check tool. Also some unreviewed
   olfactory entries (e.g. A0A126GWB0, A0A2R8YEG4) may not be in the 2025_02 reference proteome.
+
+- [ ] **How many of the receptor-page orthologs the superfamily analysis covers (user, 2026-12-20).** The superfamily analysis
+  captures most GPCRs across eukaryotes but can miss individual receptors that are divergent within their family (e.g. the six
+  human Class A receptors above). Measure the share of the ortholog sequences of the receptor pages (`public/alignments/*_orthologs_MSA.fasta`)
+  that are in the final families of the superfamily analysis, overall and per family and receptor.
+  - Compare with the final family sets (Zenodo archive `GPCR_Superfamily_data.zip`, not located on this PC yet), not with the
+    DeepTMHMM file `all_families_oriented_Sep24.3line`: that holds every search hit, before the filters, so its 8,783 missing
+    sequences (2026-12-17) are not this number.
+  - Match by accession and by exact sequence: the pages use UniProt 2021_03, the superfamily analysis the 2025_02 reference
+    proteomes, so species and accessions not in 2025_02 should be counted apart, not as missed.
+  - Per-receptor result for TMEM116 already exists (`ortholog_pipeline/scripts/compare_with_superfamily.py`, from a per-family TSV).
 
 - [ ] **Divergent orthologs found automatically, learned from the manual curation (user, 2026-12-18).** "Highlight Divergent
   Orthologs" on the receptor pages reads `public/manual_curation.json` (made with `/database-curation`): 838 of 846 receptors
@@ -198,14 +220,14 @@ Planned for later, after the work they depend on.
   which motifs and domains it has. Two uses: people check their own sequences, and match a receptor of interest
   to a family to see its motifs and domains (an annotation tool). Could also be the general way to recover the
   GPCRs the filters removed wrongly (open item). Test cases from the literature comparison (species pages):
-  - likely GPCRs we miss: Liu C6 (Class C searches only), Liu C16 and Garcia Glutamate red "Class C?",
+  - likely GPCRs we miss: Liu C16 and Garcia Glutamate red "Class C?",
     Garcia GPRch1 (GP143 search; e.g. A9UZG3 Monosiga brevicollis, F2TZB4 Salpingoeca rosetta), Krishnan 2012
     fungal "Nutrient receptor" removed by topology from the Class C clade (e.g. E9DY03, A0A0L0S2M4, I1BSI9),
     Liu C14 / Pth11-like removed by topology from the Class A clade (e.g. V5IR26 Neurospora crassa), and Class A
     receptors with long ICL3 (muscarinic M1-5, HRH1).
   - likely not GPCRs, as negative controls: Liu C4 (PQ-loop), C8 (HlyIII), C9 (bacteriorhodopsin), C11 (GPR89),
     C13 (Ost-alpha / TMEM184); Garcia TMEM87, GPR107/108, GPR137, GPR180, TMEM145.
-  - unknown: Liu C10, C12, C14 bulk; Garcia GPCR_TKL/K (174, acanthoecid choanoflagellates only; their 7TM
+  - unknown: Liu C6 (RGS-domain 7TM, item below), C10, C12, C14 bulk; Garcia GPCR_TKL/K (174, acanthoecid choanoflagellates only; their 7TM
     parts, 142-371 aa, have no hit in our proteomes, best E = 0.68).
   - Build it on the structure viewer of the shared motifs (below): align a new candidate to the same structures and
     annotate its motifs (user, 2026-12-16).
@@ -222,9 +244,119 @@ Planned for later, after the work they depend on.
     positions of the figure, in `public/superfamily-structures/`. Next: the viewer on the page.
   - Readers' own structures are not added here, but in the GPCR check tool above, which compares them with these structures and
     motifs to annotate GPCRs (user, 2026-12-17).
+- [ ] **Liu et al. 2026 class C6 (RGS-domain 7TM, "GprK-like"): future characterization (user, 2026-12-20).**
+  Checked 2026-12-20: they do not appear to belong to any GPCR family, and there is no evidence that they are
+  GPCRs (probably not, user), though their RGS domains are interesting. This replaces the 2026-12-13 note that
+  they are Class C. Background: none of the 774 C6 sequences is in any of our clades; 226 (174 direct matches,
+  52 loose) were taken into the Class C search tree and by no other search (the red "Class C?" labels on the
+  species pages), from 128 fungal genomes, 125 of which have no Class C member of ours. Still open, same kind of
+  check: Liu C16 (112) and Garcia De Las Bayonas & King Glutamate (25) red "Class C?" proteins, and the
+  early-diverging fungi with red "Class A?" but no Class A of ours (Rhizophagus irregularis, Rozella allomycis,
+  Glomus cerebriforme, Thamnocephalis sphaerospora).
+- [ ] **DeepTMHMM topology on the receptor pages and comparison tools: future (user, 2026-12-20: no clear benefit for now;
+  moved from *Next to implement*).** Show which residues are inside, outside or in a
+  helix, and the direction of each helix (inside to outside, outside to inside).
+  - Keep the UniProt 2021_03 sequences of our pages; no data update for now (user).
+  - The full-length DeepTMHMM results of the superfamily analysis match our sequence for 807 of the 846 human receptors.
+    Run DeepTMHMM on our own sequence for the other 39: 28 with a different sequence and 11 without a result (user).
+  - 2026-12-17: recounted by exact sequence, with the orthologs: 8,783 sequences of the receptor pages have no result (42 human,
+    first in the file). To run (user): `ortholog_pipeline/deeptmhmm/receptor_pages_missing_deeptmhmm.fasta`.
+  - Full-length DeepTMHMM results of the superfamily analysis (user, 2026-12-18):
+    `Desktop/GPCR_classes_manuscript/superfamily_paper/new_pipeline/step2_deeptmhmm/all_families_oriented_Sep24.3line` (on this PC,
+    in OneDrive; corrected 2026-12-19). Outside the repository. 505,024 records, 448 MB, with the
+    sequences. Labels: M helix inside to outside, W helix outside to inside, I inside, O outside, S signal peptide.
+  - The script of the 2026-12-17 recount was not saved: redo the exact-sequence comparison with this file and keep the script
+    in `ortholog_pipeline/deeptmhmm/` (2026-12-18).
+  - 2026-12-19: the 8,783 missing sequences are run (`ortholog_pipeline/predicted_topologies.3line`) and oriented with
+    `deeptmhmm/orient_3line.py` into `deeptmhmm/receptor_pages_oriented.3line` (M and W as the superfamily file). Tried 2026-12-19 as a topology row under the
+    conservation plot and logo (FZD7, FZD1) and removed (user): for the human sequence it repeats the GPCRdb regions. Keep the
+    predictions as data, e.g. on a possible Zenodo page of the database with the larger files (user). Possible later uses, if
+    any: divergent orthologs (helix counts), ortholog alignment coloring, families without GPCRdb numbers. Human FZD1 is the
+    only Class F page with 8 predicted helices: residues 51-62, likely its signal peptide (41 of 158 orthologs also 8).
+- [ ] **Linked position selection in the comparison tools (user, 2026-12-20: postponed).** Select positions in the logo, snake
+  plot or structure of Differential Residue Conservation, later also Multi-Receptor Comparison (its scatter plot and table too).
+  Hover highlights the position in every view for the moment; click keeps it; a bar (sticky at the top) lists the selections,
+  each removable, with Clear; possibly "show only selected". Tried 2026-12-20 for the snake plot and reverted (user: not for
+  now). Design of that try: a small shared store with useSyncExternalStore, so a hover re-renders only the views that read
+  it; positions keyed by the residue pair (`resNum1|resNum2`), so a new threshold keeps the selection; hover orange, selected
+  navy outlines. Order: snake plot and bar, then the logo, then the structure.
 
 ## Done
 
+- 2026-12-23 (confirmed done by the user)
+  - **One sans-serif and one monospace font across the site (user, 2026-12-18).** Open Sans is stored in the repository
+    since 2026-12-18 (`src/app/fonts/`; a Google Fonts fetch once failed a deploy). Still to do: `--font-mono` points at an
+    undefined Geist variable, so `font-mono` text shows in Open Sans; four different monospace lists and Arial, system-ui and
+    "Open Sans" by name in canvas and SVG text (CombinedTreeAlignment, MSAVisualization_CO, AlignmentEditor, the topology
+    and family-assignment viewers). Define both once and use them everywhere. Now done within the architecture review below
+    (Source Code Pro chosen 2026-12-21; the font steps there).
+  - **Review of the whole website and database architecture, for consistency and easier editing (user, 2026-12-20).** The site
+    was built with several different agents, so the same things are done in different ways. Go over all pages, components, data
+    and scripts and make them consistent and easier to edit; the font item above is one part of it. Quick count (2026-12-20):
+    132 TS/TSX files; `interface Receptor` defined 9 times, `CategorizedResidue` 4, `getCategoryLabels` 3; hex colors written
+    in 38 files (#424874 in 11); five logo components (SequenceLogoChart, DualSequenceLogoChart, MultiReceptorLogoChart,
+    CustomMultiReceptorLogo, SuperfamilyLogo, 800-2,200 lines each); 10 `superfamily_logo_mappings*` folders in `public/`.
+    Plan agreed 2026-12-20 (user), one step at a time, each reviewed before the next. Rules (user, 2026-12-21): the site must
+    work exactly as before; every visible or critical change is asked first; fixes and refactors are not announced on the
+    Updates page. Inventory, decisions log and details for agents: git-ignored `plans/architecture-review/`.
+    - [x] Inventory and report (2026-12-21), and the decisions taken one by one with the user.
+    - [x] Bug fixes found by it (2026-12-21, pushed `a4d390c`): receptor page "not found", Superfamily Logo controls match the
+      existing data, snake plot Reset colors, EPS button removed, Combine Orthologs download kept, Multi-Receptor table text,
+      sitemap without `/database-curation`, `/phyletic-distribution` forwarding page, "UniProt Entry" label.
+    - [x] GPCRdb acknowledgment and CC BY 4.0 link where GPCRdb models are shown (2026-12-21, `aebb5e4`).
+    - [x] Google Analytics: the site sends no page views of its own; GA's "Page changes based on browser history events"
+      (on) counts every move, so nothing is counted twice (2026-12-21). Per-receptor views: Explore, dimension "Page path +
+      query string".
+    - [x] Conventions written down for people and agents: `CONTRIBUTING.md`; `CLAUDE.md` only points to it (2026-12-21).
+    Remaining, in this order:
+    - [x] Unused code deleted (2026-12-21, `3d917dc`, pushed): 8 component files no page imports (the "10" noted before was a
+      miscount) and 12 packages (Chart.js and plugins, papaparse, react-window, react-virtual, three, react-toast, types).
+    - [x] Fonts, safe part (2026-12-21, `a7212b5`, pushed): Source Code Pro stored in the repository and behind `font-mono`,
+      `<code>` and `<pre>`; unread `tailwind.config.ts` and `tailwindcss-animate` removed. Tables stay in Open Sans (user, after
+      seeing both): monospace is for alignments, plus citation and code text. The shared font module comes with the first chart step.
+    - [x] Shared receptor type and one loader for `receptors.json` (2026-12-21, `d0eb853`): `src/types/receptor.ts`, `src/lib/receptors.ts`.
+    - [x] Combine Orthologs alignment (2026-12-21, `7b1fe8c`, pushed): Source Code Pro at 13 px, and zoom buttons
+      with a slider that replace the letters by colored blocks when zoomed out. In `src/components/combine-orthologs/`,
+      `src/lib/combine-orthologs/` and `src/types/combine-orthologs.ts`; dark-mode colors.
+    - [x] Structure alignment editor in Source Code Pro (2026-12-21, `c639546`, pushed). Seen while testing,
+      also with the old font: a very fast drag can end one letter short of the pointer (AlignmentEditor.tsx).
+    - [x] Receptor page tree + alignment in Source Code Pro, with the font stored in its SVG download (2026-12-21, `f8a0be8`,
+      pushed): `src/hooks/useMonoFont.ts`, `src/lib/svg-fonts.ts`. Species labels and column numbers stay in Arial.
+    - [x] One home for colors, exact values kept (2026-12-21, `dce7e5a`): `amino-acid-colors.ts`, `comparison-categories.ts`,
+      `figure-colors.ts`, `useIsDark.ts`.
+    - [x] Fonts in charts (2026-12-21, `e95c6dc`, `596f6fd`): the site's font on screen and stored in the downloads. Arial stays in
+      the Superfamily Trees and the receptor tree + alignment view; Helvetica stays as the logo fallback letter.
+    - [x] Shared readers for conservation and FASTA files and one download helper (2026-12-21, `e88cd49`): `src/lib/fasta.ts`,
+      `conservation.ts`, `download.ts`.
+    - [x] Unused published files deleted (2026-12-21, `1a6fa2b`, 213 MB; `public/` is now 906 MB) and the old root scripts. Kept: the
+      inputs in `superfamily_logo_source_files/`, which `precompute-mappings.mjs` reads.
+    - [x] Page text (2026-12-21, `a57ad03`; logo tooltips `828cec1`): tab titles, Title Case, download buttons, spelling, home page
+      counts read from the data.
+    - [x] `scripts/README.md` (2026-12-21, `cb032a8`). The published logo folders are finished by two scripts of the superfamily
+      analysis; `precompute-mappings.mjs` alone would replace them with other values, so it now stops unless `--overwrite`.
+    - [x] One shared logo engine for the five logos (2026-12-21, `8b704ba`): `src/lib/logo/`, `src/components/logo/`.
+    - [x] Checks (2026-12-21, `ce2f814`): lint rule for the shared colors, `scripts/check-public-files.mjs`.
+    - [x] Final check (2026-12-21): production build of the commits, every page compared with before. It showed that the receptor
+      tab would have been named "Receptor" online: fixed (`9728bca`). `7b22767` keeps the sequence files intact in Windows copies.
+    - [x] The user looks at the steps from `1a6fa2b` on (local commits, start marked by the tag `review-start-2026-12-21`), then push.
+    - [x] Class C logos count 17,609 sequences in every set (2026-12-22). The final membership of 2026-10-22 leaves out A0A8C6WFI5
+      (a goby Vomeronasal 2 receptor below the topology cutoff); the tree-guided sets already did, the other four sets still had it.
+      The outputs in `new_pipeline/step11_motif_detection/` still hold 17,610: do not copy them over.
+  - **Family-assignment page:** mark more named reference sequences (known annotations that guided the
+    extraction) besides the human ones, so the separation of the clades is easier to see. The builder takes
+    them as guide accessions (`GUIDE_MARKERS` in `build_family_assignment_data.py`).
+    - 2026-12-19: guide sequences added with `scripts/add_guide_markers.py` (reads the trees from the Zenodo archive; the builder is
+      not on this PC, so its `GUIDE_MARKERS` needs the same list): ten on every tree that holds them (STE2_YEAST, STE3_YEAST,
+      PRA1_MYCMD, CAR1_DICDI, GCR1_ARATH, FSLB_DICDI, MTH_DROME, ODR10_CAEEL, V2R26_MOUSE, RGS1_ARATH) and page-only ones for the
+      subfamilies of Nematode (one per C. elegans chemoreceptor class), FSL (dictyostelid and fungal parts) and Vomeronasal 2
+      (sequences named V2R only). The marker track is "Guide Sequences" on every family. Agent proposals per search, with final
+      families: `ortholog_pipeline/family_assignment_markers/`.
+  - **Data Availability links:** the manuscript links `/transparency/family-assignment` (Methods and the
+    Figure 1 legend) and `/taxonomic-distribution`; check every linked page is live once pushed.
+- 2026-12-22
+  - Snake plots, GPCRdb numbers and curation notes for the 38 receptors without them (`scripts/draw_missing_snake_plots.py`),
+    reviewed by the user and checked again: every residue is right, and all 38 keep their page. The notes of all 69 receptors
+    whose human gene is labeled as a pseudogene by UniProt, HGNC or NCBI Gene say so.
 - 2026-12-16
   - Missing human receptor pages (user, 2026-12-14): the superfamily analysis found 11 human candidates without a page.
     Seven pages added, with orthologs from UniProt 2025_02 (846 receptors now): OR9H1, TA2R2 (TAS2R2), VN1R1 to VN1R5.
