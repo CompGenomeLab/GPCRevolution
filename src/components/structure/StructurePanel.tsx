@@ -36,6 +36,8 @@ interface StructurePanelProps {
   legend?: ImageLegend;
   /** controls of the page, below the name of the structure */
   children: ReactNode;
+  /** inside the card of another section: no card of its own, and a smaller title */
+  embedded?: boolean;
 }
 
 /**
@@ -53,6 +55,7 @@ export default function StructurePanel({
   imageName,
   legend,
   children,
+  embedded = false,
 }: StructurePanelProps) {
   const { human, geneName, structure, match, automatic, edited } = state;
   const stored = gpcrdbModel(accession);
@@ -71,8 +74,8 @@ export default function StructurePanel({
   };
 
   return (
-    <div className="rounded-lg bg-card text-card-foreground shadow-md">
-      <div className="flex items-center justify-between gap-4 border-b border-border p-6">
+    <div className={embedded ? 'border-t border-border pt-2' : 'rounded-lg bg-card text-card-foreground shadow-md'}>
+      <div className={`flex items-center justify-between gap-4 ${embedded ? 'pb-4 pt-4' : 'border-b border-border p-6'}`}>
         <h2 className="text-xl font-semibold text-foreground">{title}</h2>
         <button
           type="button"
@@ -84,7 +87,7 @@ export default function StructurePanel({
           <Download className="h-4 w-4" /> {downloading ? 'Saving…' : 'Download PNG'}
         </button>
       </div>
-      <div className="space-y-4 p-6">
+      <div className={`space-y-4 ${embedded ? '' : 'p-6'}`}>
         <div className="flex flex-col gap-6 lg:flex-row">
           <div className="relative aspect-square w-full shrink-0 self-start overflow-hidden rounded-lg border border-border lg:w-[680px]">
             {structure ? (

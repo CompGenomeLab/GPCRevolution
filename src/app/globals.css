@@ -239,3 +239,30 @@ input[type="checkbox"] {
     @apply bg-background text-foreground;
   }
 }
+
+/* A citation card opened through a link to it (/cite-us#<id>) is highlighted for a moment: the highlight fades in and out. The mixed
+   color is a variable because the build drops a keyframe that contains color-mix(). */
+.citation-card:target {
+  --citation-highlight: color-mix(in srgb, var(--primary) 14%, var(--card));
+  outline: 2px solid transparent;
+  animation: citation-highlight 2.5s ease-in-out;
+}
+
+@keyframes citation-highlight {
+  0% {
+    background-color: var(--card);
+    outline-color: transparent;
+  }
+  16% {
+    background-color: var(--citation-highlight);
+    outline-color: var(--primary);
+  }
+  36% {
+    background-color: var(--citation-highlight);
+    outline-color: var(--primary);
+  }
+  100% {
+    background-color: var(--card);
+    outline-color: transparent;
+  }
+}

@@ -82,7 +82,7 @@ export default function PublicationEntry({ publication }: Props) {
   }
 
   return (
-    <article className="space-y-4 rounded-lg bg-card p-6 text-card-foreground shadow-md sm:p-8">
+    <article id={publication.id} className="citation-card scroll-mt-24 space-y-4 rounded-lg bg-card p-6 text-card-foreground shadow-md sm:p-8">
       <div className="space-y-2">
         <h2 className="text-xl font-semibold text-foreground">{publication.title}</h2>
         {citable ? (

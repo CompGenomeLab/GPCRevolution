@@ -14,9 +14,12 @@ export interface ColoredChain {
   chain: string;
   /** colors as #rrggbb, by residue number (label_seq_id); the other residues get the base color */
   colors: Map<number, string>;
-  /** residue numbers (label_seq_id) shown as spheres; only residues with coordinates */
+  /** residue numbers (label_seq_id) shown as spheres, or as `residuesAs` of the style says; only residues with coordinates */
   spheres: number[];
 }
+
+/** How residues are picked out: spheres of all their atoms, one sphere at the C-alpha atom, or sticks of the side chain. */
+export type ResidueShape = 'spheres' | 'alpha-spheres' | 'sticks';
 
 export interface ViewerStyle {
   /** the receptor chains; the view is centered on the first one */
@@ -27,8 +30,10 @@ export interface ViewerStyle {
   others: Array<{ chain: string; color: string }>;
   /** color of the carbon atoms of the ligands, or null to hide them */
   ligands: string | null;
-  /** opacity of the spheres, 0 to 1 */
+  /** opacity of the spheres or sticks, 0 to 1 */
   opacity: number;
+  /** 'spheres' if not given */
+  residuesAs?: ResidueShape;
 }
 
 const hexColor = (hex: string) => Color(parseInt(hex.slice(1), 16));
@@ -50,9 +55,26 @@ const part = (label: string, expression: Expression) => ({
   label,
 });
 
+const shapeOf = (style: ViewerStyle) => style.residuesAs ?? 'spheres';
+const atomIn = (...names: string[]) => MS.core.set.has([MS.set(...names), MS.ammp('label_atom_id')]);
+/** The atoms drawn of a residue. Sticks start at the C-alpha atom, on the cartoon; the ring of proline includes its N. */
+const shapeAtoms = (shape: ResidueShape) => {
+  if (shape === 'alpha-spheres') return { 'atom-test': atomIn('CA') };
+  if (shape === 'sticks') {
+    const proline = MS.core.rel.eq([MS.ammp('label_comp_id'), 'PRO']);
+    return {
+      'atom-test': MS.core.logic.or([
+        MS.core.logic.not([atomIn('N', 'C', 'O', 'OXT')]),
+        MS.core.logic.and([proline, atomIn('N')]),
+      ]),
+    };
+  }
+  return {};
+};
+
 const sphereResidues = (style: ViewerStyle) =>
   part(
-    'Residues as spheres',
+    shapeOf(style) === 'sticks' ? 'Residues as sticks' : 'Residues as spheres',
     MS.struct.combinator.merge(
       style.receptors
         .filter(r => r.spheres.length)
@@ -60,6 +82,7 @@ const sphereResidues = (style: ViewerStyle) =>
           MS.struct.generator.atomGroups({
             'chain-test': inChain(r.chain),
             'residue-test': MS.core.set.has([MS.set(...r.spheres), MS.ammp('label_seq_id')]),
+            ...shapeAtoms(shapeOf(style)),
           })
         )
     )
@@ -164,10 +187,16 @@ export async function openStructure(plugin: PluginContext, file: LoadedStructure
   const { StructureRepresentation3D } = StateTransforms.Representation;
   const cartoon = { name: 'cartoon', params: registry.get('cartoon').defaultValues };
   const cartoonSize = { name: 'uniform', params: { value: 1 } };
-  const sphereType = (style: ViewerStyle) => ({
-    name: 'spacefill',
-    params: { ...registry.get('spacefill').defaultValues, alpha: style.opacity },
-  });
+  const sphereType = (style: ViewerStyle) =>
+    shapeOf(style) === 'sticks'
+      ? {
+          name: 'ball-and-stick',
+          // atoms as wide as the bonds
+          params: { ...registry.get('ball-and-stick').defaultValues, sizeFactor: 0.3, sizeAspectRatio: 1, alpha: style.opacity },
+        }
+      : { name: 'spacefill', params: { ...registry.get('spacefill').defaultValues, alpha: style.opacity } };
+  const sphereSize = (style: ViewerStyle) =>
+    shapeOf(style) === 'sticks' ? { name: 'uniform', params: { value: 1 } } : { name: 'physical', params: { scale: 1 } };
 
   type Update = ReturnType<typeof plugin.state.data.build>;
   // Parts without atoms are not added: on an empty part Mol* replaces the type of the drawing by another.
@@ -177,7 +206,7 @@ export async function openStructure(plugin: PluginContext, file: LoadedStructure
       .apply(StructureComponent, sphereResidues(style), { ref: PART.spheres })
       .apply(
         StructureRepresentation3D,
-        { type: sphereType(style), colorTheme: theme(style), sizeTheme: { name: 'physical', params: { scale: 1 } } },
+        { type: sphereType(style), colorTheme: theme(style), sizeTheme: sphereSize(style) },
         { ref: DRAWN.spheres }
       );
 
@@ -258,6 +287,9 @@ export async function openStructure(plugin: PluginContext, file: LoadedStructure
       if (!hasSpheres(style)) {
         if (hasSpheres(before)) update.delete(PART.spheres);
       } else if (!hasSpheres(before)) {
+        addSpheres(update, style);
+      } else if (shapeOf(style) !== shapeOf(before)) {
+        update.delete(PART.spheres);
         addSpheres(update, style);
       } else {
         if (recolor || style.opacity !== before.opacity) {

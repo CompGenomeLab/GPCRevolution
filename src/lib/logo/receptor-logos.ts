@@ -101,6 +101,8 @@ export function drawReceptorLogos(
 
   // Low rows have two ticks and a level title, so that nothing overlaps
   const low = rowHeight < 60;
+  // the three lines of a title have to fit in a row and the gap below it
+  const titleLine = rowHeight < 30 ? '1em' : '1.2em';
   logos.forEach(({ receptorName }, row) => {
     const axis = low
       ? d3.axisLeft(y).tickValues([0, 4]).tickFormat(d => Number(d).toFixed(0))
@@ -121,8 +123,8 @@ export function drawReceptorLogos(
       .attr('class', 'text-foreground fill-current')
       .style('font-size', '12px');
     title.append('tspan').attr('x', 0).attr('dy', nameOffset ?? null).text(receptorName);
-    title.append('tspan').attr('x', 0).attr('dy', '1.2em').text('Information');
-    title.append('tspan').attr('x', 0).attr('dy', '1.2em').text('Content (bits)');
+    title.append('tspan').attr('x', 0).attr('dy', titleLine).text('Information');
+    title.append('tspan').attr('x', 0).attr('dy', titleLine).text('Content (bits)');
   });
 
   logos.forEach(({ receptorName, columns }, row) => {

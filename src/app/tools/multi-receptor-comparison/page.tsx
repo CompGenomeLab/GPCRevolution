@@ -52,6 +52,8 @@ import { saveFile } from '@/lib/download';
 import { notInAlignment } from '@/lib/family-alignment';
 import { readFastaFile } from '@/lib/receptorComparison';
 
+import ConservationEntropyPlot, { DEFAULT_THRESHOLDS } from '@/components/ConservationEntropyPlot';
+
 const MultiReceptorLogoChart = dynamic(
   () => import('@/components/MultiReceptorLogoChart'),
   { ssr: false }
@@ -63,6 +65,13 @@ const formSchema = z.object({
   maxOrthologs: z.string().optional(),
 });
 
+/** The columns of the results table: region and GPCRdb number of the reference, then the values of every receptor. */
+const tableColumns = (referenceGene: string, receptorNames: string[]) => [
+  `${referenceGene}_region`,
+  `${referenceGene}_gpcrdb`,
+  ...receptorNames.flatMap(gene => [`${gene}_resNum`, `${gene}_AA`, `${gene}_Conservation`, `${gene}_Conserved_AA`]),
+];
+
 const columnHelper = createColumnHelper<ResidueMapping>();
 
 export default function ReceptorTablePage() {
@@ -70,6 +79,10 @@ export default function ReceptorTablePage() {
   const [hasSearchedReference, setHasSearchedReference] = useState(false);
 
   const [resultData, setResultData] = useState<ResidueMapping[]>([]);
+  /** every column of the alignment, also those where the reference has a gap; empty when only some residues were asked for */
+  const [alignmentRows, setAlignmentRows] = useState<ResidueMapping[]>([]);
+  /** kept here, so that another reference is compared with the same thresholds */
+  const [thresholds, setThresholds] = useState(DEFAULT_THRESHOLDS);
   const [resultColumns, setResultColumns] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +90,7 @@ export default function ReceptorTablePage() {
   const [processedReferenceReceptor, setProcessedReferenceReceptor] = useState<string>('');
   const resultRef = useRef<HTMLDivElement>(null);
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [logoHeight, setLogoHeight] = useState(75);
+  const [logoHeight, setLogoHeight] = useState(50);
 
   const [targetInputValue, setTargetInputValue] = useState('');
   const [targetSuggestions, setTargetSuggestions] = useState<Receptor[]>([]);
@@ -192,6 +205,7 @@ export default function ReceptorTablePage() {
     }
   }
 
+  /** One row per column of the alignment in which at least one of the receptors has a residue. */
   function mapResiduesAllReceptors(
     receptorSequences: { geneName: string; sequence: string }[],
     conservationDataMap: { [key: string]: { [key: string]: ConservationData } } = {}
@@ -204,7 +218,6 @@ export default function ReceptorTablePage() {
     });
 
     const accumulatedMappings: ResidueMapping[] = [];
-    const referenceGeneName = receptorSequences[0].geneName;
 
     for (let i = 0; i < sequenceLength; i++) {
       const mapping: ResidueMapping = {};
@@ -225,34 +238,25 @@ export default function ReceptorTablePage() {
             mapping[`${receptor.geneName}_Conservation`] =
               conservationData.conservation.toFixed(2) + '%';
             mapping[`${receptor.geneName}_Conserved_AA`] = conservationData.conservedAA;
-
-            if (receptor.geneName === referenceGeneName) {
-              mapping[`${receptor.geneName}_region`] = conservationData.region;
-              mapping[`${receptor.geneName}_gpcrdb`] = conservationData.gpcrdb;
-            }
+            mapping[`${receptor.geneName}_region`] = conservationData.region;
+            mapping[`${receptor.geneName}_gpcrdb`] = conservationData.gpcrdb;
           } else {
             mapping[`${receptor.geneName}_Conservation`] = '-';
             mapping[`${receptor.geneName}_Conserved_AA`] = '-';
-
-            if (receptor.geneName === referenceGeneName) {
-              mapping[`${receptor.geneName}_region`] = '-';
-              mapping[`${receptor.geneName}_gpcrdb`] = '-';
-            }
+            mapping[`${receptor.geneName}_region`] = '-';
+            mapping[`${receptor.geneName}_gpcrdb`] = '-';
           }
         } else {
           mapping[`${receptor.geneName}_resNum`] = '-';
           mapping[`${receptor.geneName}_AA`] = '-';
           mapping[`${receptor.geneName}_Conservation`] = '-';
           mapping[`${receptor.geneName}_Conserved_AA`] = '-';
-
-          if (receptor.geneName === referenceGeneName) {
-            mapping[`${receptor.geneName}_region`] = '-';
-            mapping[`${receptor.geneName}_gpcrdb`] = '-';
-          }
+          mapping[`${receptor.geneName}_region`] = '-';
+          mapping[`${receptor.geneName}_gpcrdb`] = '-';
         }
       });
 
-      if (mapping[`${referenceGeneName}_resNum`] !== '-') {
+      if (receptorSequences.some(receptor => receptor.sequence[i] !== '-')) {
         accumulatedMappings.push(mapping);
       }
     }
@@ -279,6 +283,7 @@ export default function ReceptorTablePage() {
     
     // Clear previous results to ensure proper re-rendering
     setResultData([]);
+    setAlignmentRows([]);
     setResultColumns([]);
     setProcessedReceptorNames([]);
     setProcessedReferenceReceptor('');
@@ -364,31 +369,17 @@ export default function ReceptorTablePage() {
       }
 
       const receptorNames = allReceptors.map(r => r.geneName);
-      let mappingData = mapResiduesAllReceptors(receptorSequences, conservationDataMap);
+      const allColumns = mapResiduesAllReceptors(receptorSequences, conservationDataMap);
+      let mappingData = allColumns.filter(row => row[`${referenceReceptor.geneName}_resNum`] !== '-');
 
       if (residueNumbers.length > 0) {
         mappingData = filterByResidueNumbers(mappingData, referenceGene, residueNumbers);
       }
 
-      const columns: string[] = [];
-
-      if (includeConservation) {
-        columns.push(`${referenceGene}_region`);
-        columns.push(`${referenceGene}_gpcrdb`);
-      }
-
-      receptorNames.forEach(receptor => {
-        columns.push(`${receptor}_resNum`);
-        columns.push(`${receptor}_AA`);
-
-        if (includeConservation) {
-          columns.push(`${receptor}_Conservation`);
-          columns.push(`${receptor}_Conserved_AA`);
-        }
-      });
-
       setResultData(mappingData);
-      setResultColumns(columns);
+      setAlignmentRows(residueNumbers.length > 0 ? [] : allColumns);
+      setThresholds(DEFAULT_THRESHOLDS);
+      setResultColumns(tableColumns(referenceGene, receptorNames));
       setProcessedReceptorNames(receptorNames);
       setProcessedReferenceReceptor(referenceGene);
 
@@ -401,6 +392,28 @@ export default function ReceptorTablePage() {
       setIsLoading(false);
     }
   }
+
+  /** Compares the same receptors with another of them as the reference, from the alignment that is already read. */
+  function changeReference(gene: string) {
+    const targets = processedReceptorNames.filter(name => name !== gene);
+    const names = [gene, ...targets];
+    setResultData(alignmentRows.filter(row => row[`${gene}_resNum`] !== '-'));
+    setResultColumns(tableColumns(gene, names));
+    setProcessedReceptorNames(names);
+    setProcessedReferenceReceptor(gene);
+    setSorting([]);
+    // the form shows the comparison on the page
+    form.setValue('receptorClass', gene);
+    form.setValue('minOrthologs', targets);
+    setTargetInputValue(targets.join(', '));
+  }
+
+  const referenceInfo = React.useMemo(() => {
+    const found = receptors.find(r => r.geneName === processedReferenceReceptor);
+    return found
+      ? { geneName: found.geneName, accession: found.accession, conservationFile: found.conservationFile }
+      : { geneName: processedReferenceReceptor, accession: '', conservationFile: '' };
+  }, [processedReferenceReceptor]);
 
   const columns = React.useMemo(() => {
     if (resultColumns.length === 0) return [];
@@ -631,6 +644,37 @@ export default function ReceptorTablePage() {
             genes={processedReceptorNames}
           />
 
+          {/* Multi-Receptor Logo Chart */}
+          <div className="mt-8">
+            {processedReceptorNames.length > 0 && (
+              <MultiReceptorLogoChart
+                resultData={resultData}
+                receptorNames={processedReceptorNames}
+                referenceReceptor={processedReferenceReceptor}
+                logoHeight={logoHeight}
+                onLogoHeightChange={setLogoHeight}
+              />
+            )}
+          </div>
+
+          <div className="mt-8">
+          {processedReceptorNames.length > 0 && (
+            <ConservationEntropyPlot
+              key={processedReceptorNames.join(' ')}
+              resultData={resultData}
+              receptorNames={processedReceptorNames}
+              referenceReceptor={processedReferenceReceptor}
+              reference={referenceInfo}
+              alignmentRows={alignmentRows}
+              thresholds={thresholds}
+              onThresholdsChange={setThresholds}
+              onReferenceChange={changeReference}
+            />
+          )}
+          </div>
+
+          <h3 className="mt-8 text-xl font-semibold text-foreground">Comparison Table</h3>
+
           <div className="flex flex-col sm:flex-row sm:justify-between gap-2">
             <div>
               <span className="text-sm text-muted-foreground">
@@ -688,18 +732,6 @@ export default function ReceptorTablePage() {
             </Table>
           </div>
 
-          {/* Multi-Receptor Logo Chart */}
-          <div className="mt-8">
-            {processedReceptorNames.length > 0 && (
-              <MultiReceptorLogoChart
-                resultData={resultData}
-                receptorNames={processedReceptorNames}
-                referenceReceptor={processedReferenceReceptor}
-                logoHeight={logoHeight}
-                onLogoHeightChange={setLogoHeight}
-              />
-            )}
-          </div>
         </div>
       )}
     </div>

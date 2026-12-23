@@ -46,8 +46,11 @@ async function readPerReceptor<T>(names: string[], path: (name: string) => strin
   return Object.fromEntries(entries) as Record<string, T>;
 }
 
+/** lowest and highest row the reader can choose, in pixels */
+const ROW_HEIGHT = { min: 25, max: 250 };
+
 /** The logos of the Multi-Receptor Comparison, from the ortholog alignment of each receptor. */
-export default function MultiReceptorLogoChart({ resultData, receptorNames, referenceReceptor, logoHeight = 75, onLogoHeightChange }: MultiReceptorLogoChartProps) {
+export default function MultiReceptorLogoChart({ resultData, receptorNames, referenceReceptor, logoHeight = 50, onLogoHeightChange }: MultiReceptorLogoChartProps) {
   const yAxisContainerRef = useRef<HTMLDivElement>(null);
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const { tooltip, actions } = useHoverTooltip();
@@ -59,7 +62,7 @@ export default function MultiReceptorLogoChart({ resultData, receptorNames, refe
   useEffect(() => setHeightInputValue(String(logoHeight)), [logoHeight]);
   const handleHeightInputCommit = () => {
     const value = Number(heightInputValue);
-    if (value >= 30 && value <= 300) onLogoHeightChange?.(value);
+    if (value >= ROW_HEIGHT.min && value <= ROW_HEIGHT.max) onLogoHeightChange?.(value);
     else setHeightInputValue(String(logoHeight));
   };
 
@@ -117,7 +120,7 @@ export default function MultiReceptorLogoChart({ resultData, receptorNames, refe
   if (!receptorNames.some(name => files.alignments[name]?.length)) {
     return (
       <div className="max-w-7xl mx-auto bg-card text-card-foreground rounded-lg p-6 shadow-md">
-        <h2 className="text-2xl font-bold mb-4">Multi-Receptor Sequence Logos</h2>
+        <h2 className="text-xl font-semibold text-foreground mb-4">Multi-Receptor Sequence Logos</h2>
         <div className="flex items-center justify-center">
           <div className="text-center">
             <p className="text-muted-foreground">No alignment data available for the selected receptors.</p>
@@ -154,8 +157,8 @@ export default function MultiReceptorLogoChart({ resultData, receptorNames, refe
           <label className="text-sm font-medium whitespace-nowrap">Row Height:</label>
           <input
             type="range"
-            min="30"
-            max="300"
+            min={ROW_HEIGHT.min}
+            max={ROW_HEIGHT.max}
             value={logoHeight}
             onChange={(e) => onLogoHeightChange?.(Number(e.target.value))}
             className="flex-1 max-w-xs"
