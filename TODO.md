@@ -16,102 +16,78 @@ is finished.
   - Then run `scripts/build_literature_species.py` (command in README *Updating the data*) and check the Literature table of
     `/species?taxid=9606`: the ten Frizzleds should show their own human proteins.
 
-### Next to implement (user, 2026-12-16)
-
-- [ ] **Structure viewer on the receptor pages and most tools.** AlphaFold model by default; possibly also a PDB entry or
-  the user's own file.
-  - Fetch structures when requested, do not store them (user). AlphaFold DB and RCSB PDB both allow requests from other
-    websites (checked 2026-12-16). Get the file address from the AlphaFold API, since it contains the model version. Read
-    the user's own file in the browser, without uploading it.
-  - AlphaFold uses the current UniProt sequence (e.g. 345 residues for OPSB, 348 on our page): map the 25 changed
-    receptors with the `uniprot_2025_02` column. Map PDB entries and user files by aligning their sequence to ours.
-  - Receptor pages done and reviewed 2026-12-17 (`src/components/structure/`): AlphaFold model, PDB entry or own file; colored by
-    conservation or entropy; conserved residues as spheres; other chains and ligands; alignment editor; PNG download.
-  - Next (user, 2026-12-17): add the viewer to more places. pLDDT coloring dropped (user, 2026-12-18: unclear what it adds).
-  - Differential Residue Conservation, decided 2026-12-17 (user): one viewer with a toggle between the two receptors, as the
-    snake plot; colored by the four categories only, in the tool's shared color map and with the form's threshold (no gradient,
-    no threshold slider); spheres for the categories the reader checks, all four by default; a PDB entry with chains of both
-    receptors (e.g. GABA-B1/B2) colors both chains by their own residues.
-  - Built 2026-12-17, pushed 2026-12-18 (`ComparisonStructure.tsx`, with the shared
-    `useStructure.ts` and `StructurePanel.tsx`; PNG legend in `src/lib/structure/legend.ts`). 
-  - No full-length AlphaFold DB model for CELR1, CELR2, CELR3, AGRG4 and AGRV1 (found 2026-12-16/17). Decided 2026-12-18 (user):
-    no ColabFold run; use the full-length GPCRdb AlphaFold2-Multistate models, inactive state, stored in
-    `public/structures/gpcrdb/` (GPCRdb gives no cross-origin access and serves ZIPs, so they cannot be fetched on request).
-    Checked: sequences identical to our pages, all seven helices formed, chain continuous. The active models have 19 to 216
-    chain breaks and are not used. GPCRdb warns that the placement of the domains relative to each other can be wrong. AGRV1 has
-    no GPCRdb model: keeps the AlphaFold DB model of isoform 2 (checked 2026-12-18: residues 21-1967 of the isoform are
-    identical to 4360-6306 of the page, so the GAIN domain and all seven helices are covered).
-  - B-factor column of the GPCRdb files (their model pages say so): GPCRdb generic numbers in the Cα atoms, pLDDT in the C
-    atoms. So pLDDT is there after all; mean over the helices of CELR1 is 62 and over its GAIN domain 45. Nothing in the viewer
-    reads the B-factor column, which colors by conservation or entropy.
-  - Loaded in the viewer 2026-12-18 (`gpcrdbModel`/`fetchGpcrdbModel` in `src/lib/structure/sources.ts`): for these four the
-    button reads "Load GPCRdb model" and the credit says the model is retrieved from GPCRdb, with the references below.
-    Not checked at runtime. License checked 2026-12-22 (docs.gpcrdb.org/legal_notice.html): CC BY 4.0,
-    redistribution allowed with credit and a link to the license. Both, and the sentence GPCRdb asks for, are below the structure.
-  - References (resolved through Crossref 2026-12-18): GPCRdb models, Pándy-Szekeres G. et al. "GPCRdb in 2023: state-specific
-    structure models using AlphaFold2 and new ligand resources", Nucleic Acids Research 51(D1):D395-D402, doi
-    10.1093/nar/gkac1013; method, Heo L. and Feig M. "Multi-state modeling of G-protein coupled receptors at experimental
-    accuracy", Proteins 90(11):1873-1885, doi 10.1002/prot.26382. Not on the Cite Us page (user, 2026-12-22): the
-    GPCRdb article is linked next to the structure.
-  - The ColabFold FASTA made before this decision (`ortholog_pipeline/colabfold/celsr_gain_to_cterm.fasta`) is not needed.
-  - Use Mol* instead of a viewer of our own (user, 2026-12-16); the old unpublished viewer was removed. Used later for
-    "Structure viewer of the shared motifs" (*Postponed*).
-- [ ] **Conservation and entropy plots in Multi-Receptor Comparison,** as in the GPCR divergence manuscript.
-  - An entropy-conservation plot to explore the data, and a heatmap coloring by entropy with a conservation threshold, as
-    in the supplementary figure of the manuscript. Later, the same colors on the structure (item above).
-  - Likely starting points, in `GPCR_classes_manuscript/`: `family_wide_conservation_entropy_calculate.py`,
-    `entropy_conservat_comparison_classes.py`, `sum_ent_cons_plot.py` (found by name, not read yet).
-  - Two ways to call a residue conserved, for the user to choose from (user): a fixed threshold, and the occupancy-based
-    threshold that matches the paper (the C/NC labels in the pipeline's `AAconservation.txt` files, which
-    `family_wide_conservation_entropy_calculate.py` reads). The entropy is the same with both.
-  - Calculate over the receptors the user selected. Buttons switch to whole families, from pre-calculated data (user).
-  - Class C button: the 15 receptors of the paper by default, with a short explanation on the page (user).
-  - Neutral default for the family-wide conservation threshold. No entropy thresholds, since the heatmap colors show the
-    entropy; possibly let the user move the midpoint of the colors (user).
-  - Decided 2026-12-18 (user), to build in this order: (1) fixed conservation threshold first, the occupancy-based one later
-    (more occupied columns get a looser threshold, as in the paper); (2) controls like the Superfamily Logo page: the receptors
-    selected, a conservation threshold, and a minimum number of groups conserved, shown as a percentage; (3) a scatter plot of
-    conservation against entropy with overlapping points jittered (the manuscript's `distribute_overlapping_points` in
-    `scatter_plot_generate.py` spreads identical points on a circle); (4) the structure of the reference receptor colored by
-    entropy; (5) later, to test: bootstrapping the plot, since the conserved/not call is binary and would give a spread.
-  - Colors (user, 2026-12-18): the points of the scatter plot are a heatmap of the entropy, blue low, red high, with a
-    midpoint the reader can move; the structure gets the same colors. Built for the plot as `src/lib/entropy-color.ts`
-    (`entropyColor`, tones of the site, one set per theme), scaled from 0 to log2 of the number of receptors. Points below the
-    minimum of receptors conserved are dimmed in grey, not hidden. Structure: not built yet.
-  - [ ] Still to build: the same kind of structure view for the Superfamily Logo page, with the overlaps of the structures (superimposed, as in the manuscript's
+- [ ] **Structure viewer of the shared motifs** (Fig. 5). Goes on the superfamily motifs page (Superfamily Logo Comparison)
+  with the Mol* structure viewer (*Done*), and uses the same viewer (user, 2026-12-16).
+  - Use the superimposed structures of the submitted manuscript, with its three lineage colors, to show the structural alignment and
+    its variation (user, 2026-12-17). Data made 2026-12-17 with `scripts/build_motif_structures.py`: 23 structures and the motif
+    positions of the figure, in `public/superfamily-structures/`. Next: the viewer on the page.
+  - Readers' own structures are not added here, but in the GPCR check tool above, which compares them with these structures and
+    motifs to annotate GPCRs (user, 2026-12-17).
+  - Waits for the review (user, 2026-12-23), then the superimposed structures are added to the Superfamily Logo page.
+  - The same kind of structure view for the Superfamily Logo page, with the overlaps of the structures (superimposed, as in the manuscript's
     Fig. 5 data in `public/superfamily-structures/`, not committed yet). It was to be pushed together with the Multi-Receptor
     Comparison one, which the user released first (2026-12-23). Both reuse `src/lib/conservation-entropy.ts`
     and `src/lib/entropy-color.ts`; the superfamily one differs in its groups (families) and in what counts as a similar residue.
     Worked on 2026-12-18 with T2R39 as reference and the 16 Taste-2 receptors of the paper's analysis (25 in its alignment,
     without TA2R2, which was added later; the paper kept receptors with at least 26 orthologs).
-  - Built 2026-12-18 on Multi-Receptor Comparison, committed and pushed 2026-12-23 (user):
-    `src/components/ConservationEntropyPlot.tsx` (plot, controls on the right, area selection by dragging, a grid of cells for
-    10 receptors or fewer) and `src/components/structure/EntropyStructure.tsx` (the reference receptor colored by entropy;
-    residues above the thresholds and inside the area as spheres). Checked with tsc and lint only, not in a browser by me.
-    Before committing (user, 2026-12-18):
-    - [x] (2026-12-23) Reference the manuscript on the Cite Us page for this approach (`src/data/publications.ts`; the paper that describes
-      the family-wide conservation and entropy, `GPCR_classes_manuscript`) and in the explanation on the page.
-    - [ ] Explain the approach better on the page: what a receptor counts as conserved, what the entropy is over, what the grid is,
-      how the minimum, the area and the midpoint work, how the numbers are made (as the info hints of the Superfamily Logo page).
-    - [x] Better axis titles (2026-12-23, user): "Group-wide Conservation (%)" and "Group-wide Entropy (bits)".
-    - [x] Area selection and grid tried in a browser (2026-12-23, 5 and 13 receptors).
-  - Added 2026-12-23 (user): Download SVG of the plot; the number of positions that pass both thresholds but are not shown because
-    the reference has a gap there, with the receptor that misses the fewest and a button to use it as the reference; the
-    structure shows the residues as C-alpha spheres, sticks of the side chains, or cartoon only.
-  - [ ] FFAR1 is misaligned in `public/alignments/classA_humans_MSA.fasta` (found 2026-12-23): its residues are in columns where on
-    average 6% of the receptors have one (FFAR2-4: 81-84%). Affects every comparison with FFAR1.
-    - [x] (2026-12-23) Temporary position, with the warning of `src/lib/family-alignment.ts`: FFAR1 placed through its cobra
-      ortholog V8NHE6 and FFAR3/FFAR2 (`ortholog_pipeline/fused_orthologs/place_ffar1.py`, git-ignored); all x50 positions right.
-    - [ ] Make the Class A alignment again (user), then remove the FFAR1 entry of `TEMPORARY_ALIGNMENTS`. FFAR1 was pulled away by
-      representatives that hold two receptors (A0A091DJS4, S9WZ14, A0A5J5D000). Such proteins are fine as long as the human
-      sequences look right (user, 2026-12-23), so check the x50 positions of every human receptor in the new alignment; candidates
-      are in `ortholog_pipeline/fused_orthologs/fused_orthologs_classA.tsv` (82 in 40 receptors, found by score).
-  - The same calculation serves the scatter plot of the Superfamily Logo page; only the groups (families there) and what counts
-    as a similar residue differ. Built 2026-12-18 as `src/lib/conservation-entropy.ts` (`summarizeColumn`, `callGroup`, a
-    `same` function for similar residues). Method of the manuscript: percent conserved = groups called conserved / all groups
-    (a gap counts as not conserved); entropy = Shannon entropy in bits of the first conserved residue of every group, gaps and
-    not-conserved groups included; the manuscript only used receptors with at least 26 orthologs.
-  - No check against the manuscript's label files (user, 2026-12-22: not needed).
+
+### Next to implement (user, 2026-12-23)
+
+- [ ] **Class A GPCRs of the receptor pages that the superfamily analysis does not find in human (found 2026-12-14).**
+  Compared by accession, from the human sequence of each ortholog alignment:
+  - GPR26 (Q8NDV2, E = 1.5e-32), GPR78 (Q96P69, 9.4e-27), GPR149 (Q86SP6, 0.0059), GPR160 (Q9UJ42, 62): hits of
+    the Class A search, in the Class A tree through their 80% cluster representatives (A0A8J6AHL6, A0A2K5UEN4,
+    A0A667GVA1, A0A384BDR2), but outside the extracted Class A clades. GPR26 and GPR78 are strong hits: check the
+    clade boundary.
+  - MRGPRG (Q86SM5, E = 110): no domain above the inclusion threshold, so no HMM-matched region for the tree.
+  - ACKR1 (Q16570): hit by no search; check whether it is in the 2025_02 human reference proteome.
+  Test cases for the "recover the GPCRs the filters removed wrongly" item and the GPCR check tool. Also some unreviewed
+  olfactory entries (e.g. A0A126GWB0, A0A2R8YEG4) may not be in the 2025_02 reference proteome.
+
+- [ ] **How many of the receptor-page orthologs the superfamily analysis covers (user, 2026-12-20).** The superfamily analysis
+  captures most GPCRs across eukaryotes but can miss individual receptors that are divergent within their family (e.g. the six
+  human Class A receptors above). Measure the share of the ortholog sequences of the receptor pages (`public/alignments/*_orthologs_MSA.fasta`)
+  that are in the final families of the superfamily analysis, overall and per family and receptor.
+  - Compare with the final family sets (Zenodo archive `GPCR_Superfamily_data.zip`, not located on this PC yet), not with the
+    DeepTMHMM file `all_families_oriented_Sep24.3line`: that holds every search hit, before the filters, so its 8,783 missing
+    sequences (2026-12-17) are not this number.
+  - Match by accession and by exact sequence: the pages use UniProt 2021_03, the superfamily analysis the 2025_02 reference
+    proteomes, so species and accessions not in 2025_02 should be counted apart, not as missed.
+  - Per-receptor result for TMEM116 already exists (`ortholog_pipeline/scripts/compare_with_superfamily.py`, from a per-family TSV).
+
+- [ ] **Divergent orthologs found automatically, learned from the manual curation (user, 2026-12-18).** "Highlight Divergent
+  Orthologs" on the receptor pages reads `public/manual_curation.json` (made with `/database-curation`): 838 of 846 receptors
+  curated, 6,419 sequences flagged in 681 of them. Criteria in the FAQ: missing helices, regions of extreme or unexpected
+  divergence, termini mostly ignored. Goal: an algorithm that reproduces these choices, then proposes flags for the 8 receptors
+  not curated (VN1R1 to VN1R5 and one each in Class A, Olfactory and Taste-2) and the sequences missed in the curated ones.
+  - Plan: per sequence, measures against the human sequence of the page outside the termini (gaps per helix from the GPCRdb
+    numbers, identity per helix and loop, the worst window, insertions); fit them to the manual flags and check on receptors
+    left out of the fit, so the agreement with the curation is known before it is used.
+  - Proposals are listed for the user to accept or reject (e.g. in `/database-curation`), never written into
+    `manual_curation.json` automatically.
+
+- [ ] **Publish the ortholog pipeline of the receptors added on 2026-12-16 (user, 2026-12-16).** Put the code and the
+  intermediate files (MMseqs2 hits, alignments, trees) in a public place and link them from the FAQ. They are in the
+  git-ignored `ortholog_pipeline/` for now.
+
+- [ ] **New Class A human alignment (user makes it).** FFAR1 is misaligned in `public/alignments/classA_humans_MSA.fasta` (found 2026-12-23): its residues are in columns where on
+  average 6% of the receptors have one (FFAR2-4: 81-84%). Affects every comparison with FFAR1.
+  - [x] (2026-12-23) Temporary position, with the warning of `src/lib/family-alignment.ts`: FFAR1 placed through its cobra
+    ortholog V8NHE6 and FFAR3/FFAR2 (`ortholog_pipeline/fused_orthologs/place_ffar1.py`, git-ignored); all x50 positions right.
+  - [ ] Make the Class A alignment again (user), then remove the FFAR1 entry of `TEMPORARY_ALIGNMENTS`. FFAR1 was pulled away by
+    representatives that hold two receptors (A0A091DJS4, S9WZ14, A0A5J5D000). Such proteins are fine as long as the human
+    sequences look right (user, 2026-12-23), so check the x50 positions of every human receptor in the new alignment; candidates
+    are in `ortholog_pipeline/fused_orthologs/fused_orthologs_classA.tsv` (82 in 40 receptors, found by score).
+
+- [ ] **New human family alignments for Vomeronasal 1, Class T and Olfactory (user, 2026-12-16; not part of the missing pages).** The
+  comparison tools read `public/alignments/class<key>_humans_MSA.fasta`. Make them as for the other families: align
+  the human receptors together with the representatives of their family, then remove the representatives.
+  - Vomeronasal 1: temporary file since 2026-12-16, taken from the superfamily alignment
+    (`Vomeronasal1_genes_filtered_db_FAMSA.ref_trimmed.fasta`) with the trimmed residues put back. VN1R5 is not in it: its TM5
+    does not align with the others.
+  - Class T: TA2R2 was added to the existing alignment as a row (2026-12-16), not aligned with the others.
+  - Olfactory: OR9H1 was added the same way (2026-12-16).
+  The tools show a warning for these (`src/lib/family-alignment.ts`); remove its entry when an alignment is replaced.
 
 ### Superfamily paper (GPCR superfamily manuscript)
 
@@ -159,52 +135,6 @@ items follow.
 
 ### Human receptor data (ortholog set)
 
-- [ ] **Class A GPCRs of the receptor pages that the superfamily analysis does not find in human (found 2026-12-14).**
-  Compared by accession, from the human sequence of each ortholog alignment:
-  - GPR26 (Q8NDV2, E = 1.5e-32), GPR78 (Q96P69, 9.4e-27), GPR149 (Q86SP6, 0.0059), GPR160 (Q9UJ42, 62): hits of
-    the Class A search, in the Class A tree through their 80% cluster representatives (A0A8J6AHL6, A0A2K5UEN4,
-    A0A667GVA1, A0A384BDR2), but outside the extracted Class A clades. GPR26 and GPR78 are strong hits: check the
-    clade boundary.
-  - MRGPRG (Q86SM5, E = 110): no domain above the inclusion threshold, so no HMM-matched region for the tree.
-  - ACKR1 (Q16570): hit by no search; check whether it is in the 2025_02 human reference proteome.
-  Test cases for the "recover the GPCRs the filters removed wrongly" item and the GPCR check tool. Also some unreviewed
-  olfactory entries (e.g. A0A126GWB0, A0A2R8YEG4) may not be in the 2025_02 reference proteome.
-
-- [ ] **How many of the receptor-page orthologs the superfamily analysis covers (user, 2026-12-20).** The superfamily analysis
-  captures most GPCRs across eukaryotes but can miss individual receptors that are divergent within their family (e.g. the six
-  human Class A receptors above). Measure the share of the ortholog sequences of the receptor pages (`public/alignments/*_orthologs_MSA.fasta`)
-  that are in the final families of the superfamily analysis, overall and per family and receptor.
-  - Compare with the final family sets (Zenodo archive `GPCR_Superfamily_data.zip`, not located on this PC yet), not with the
-    DeepTMHMM file `all_families_oriented_Sep24.3line`: that holds every search hit, before the filters, so its 8,783 missing
-    sequences (2026-12-17) are not this number.
-  - Match by accession and by exact sequence: the pages use UniProt 2021_03, the superfamily analysis the 2025_02 reference
-    proteomes, so species and accessions not in 2025_02 should be counted apart, not as missed.
-  - Per-receptor result for TMEM116 already exists (`ortholog_pipeline/scripts/compare_with_superfamily.py`, from a per-family TSV).
-
-- [ ] **Divergent orthologs found automatically, learned from the manual curation (user, 2026-12-18).** "Highlight Divergent
-  Orthologs" on the receptor pages reads `public/manual_curation.json` (made with `/database-curation`): 838 of 846 receptors
-  curated, 6,419 sequences flagged in 681 of them. Criteria in the FAQ: missing helices, regions of extreme or unexpected
-  divergence, termini mostly ignored. Goal: an algorithm that reproduces these choices, then proposes flags for the 8 receptors
-  not curated (VN1R1 to VN1R5 and one each in Class A, Olfactory and Taste-2) and the sequences missed in the curated ones.
-  - Plan: per sequence, measures against the human sequence of the page outside the termini (gaps per helix from the GPCRdb
-    numbers, identity per helix and loop, the worst window, insertions); fit them to the manual flags and check on receptors
-    left out of the fit, so the agreement with the curation is known before it is used.
-  - Proposals are listed for the user to accept or reject (e.g. in `/database-curation`), never written into
-    `manual_curation.json` automatically.
-
-- [ ] **Publish the ortholog pipeline of the receptors added on 2026-12-16 (user, 2026-12-16).** Put the code and the
-  intermediate files (MMseqs2 hits, alignments, trees) in a public place and link them from the FAQ. They are in the
-  git-ignored `ortholog_pipeline/` for now.
-- [ ] **New human family alignments for Vomeronasal 1, Class T and Olfactory (user, 2026-12-16; not part of the missing pages).** The
-  comparison tools read `public/alignments/class<key>_humans_MSA.fasta`. Make them as for the other families: align
-  the human receptors together with the representatives of their family, then remove the representatives.
-  - Vomeronasal 1: temporary file since 2026-12-16, taken from the superfamily alignment
-    (`Vomeronasal1_genes_filtered_db_FAMSA.ref_trimmed.fasta`) with the trimmed residues put back. VN1R5 is not in it: its TM5
-    does not align with the others.
-  - Class T: TA2R2 was added to the existing alignment as a row (2026-12-16), not aligned with the others.
-  - Olfactory: OR9H1 was added the same way (2026-12-16).
-  The tools show a warning for these (`src/lib/family-alignment.ts`); remove its entry when an alignment is replaced.
-
 - [ ] **Pages for the families without human receptor pages (idea, user, 2026-12-14).** The receptor pages are
   built per human receptor, so the families of the 19-family organization that have no human member, or a single
   one, are missing or reduced to one page. Give each a page from the superfamily data (final members, Table S1
@@ -243,13 +173,6 @@ Planned for later, after the work they depend on.
   and links from the tools to the matching step. For now the transparency pages stay reachable only through the
   FAQ, not linked from the menu or the tools.
 
-- [ ] **Structure viewer of the shared motifs** (Fig. 5). Goes on the superfamily motifs page (Superfamily Logo Comparison)
-  once the Mol* structure viewer (*Next to implement*) is there, and uses the same viewer (user, 2026-12-16).
-  - Use the superimposed structures of the submitted manuscript, with its three lineage colors, to show the structural alignment and
-    its variation (user, 2026-12-17). Data made 2026-12-17 with `scripts/build_motif_structures.py`: 23 structures and the motif
-    positions of the figure, in `public/superfamily-structures/`. Next: the viewer on the page.
-  - Readers' own structures are not added here, but in the GPCR check tool above, which compares them with these structures and
-    motifs to annotate GPCRs (user, 2026-12-17).
 - [ ] **Liu et al. 2026 class C6 (RGS-domain 7TM, "GprK-like"): future characterization (user, 2026-12-20).**
   Checked 2026-12-20: they do not appear to belong to any GPCR family, and there is no evidence that they are
   GPCRs (probably not, user), though their RGS domains are interesting. This replaces the 2026-12-13 note that
@@ -289,6 +212,89 @@ Planned for later, after the work they depend on.
 
 ## Done
 
+- [x] **Conservation and entropy plots in Multi-Receptor Comparison,** as in the GPCR divergence manuscript.
+  - An entropy-conservation plot to explore the data, and a heatmap coloring by entropy with a conservation threshold, as
+    in the supplementary figure of the manuscript. Later, the same colors on the structure.
+  - Likely starting points, in `GPCR_classes_manuscript/`: `family_wide_conservation_entropy_calculate.py`,
+    `entropy_conservat_comparison_classes.py`, `sum_ent_cons_plot.py` (found by name, not read yet).
+  - Two ways to call a residue conserved, for the user to choose from (user): a fixed threshold, and the occupancy-based
+    threshold that matches the paper (the C/NC labels in the pipeline's `AAconservation.txt` files, which
+    `family_wide_conservation_entropy_calculate.py` reads). The entropy is the same with both.
+  - Calculate over the receptors the user selected. Buttons switch to whole families, from pre-calculated data (user).
+  - Class C button: the 15 receptors of the paper by default, with a short explanation on the page (user).
+  - Neutral default for the family-wide conservation threshold. No entropy thresholds, since the heatmap colors show the
+    entropy; possibly let the user move the midpoint of the colors (user).
+  - Decided 2026-12-18 (user), to build in this order: (1) fixed conservation threshold first, the occupancy-based one later
+    (more occupied columns get a looser threshold, as in the paper); (2) controls like the Superfamily Logo page: the receptors
+    selected, a conservation threshold, and a minimum number of groups conserved, shown as a percentage; (3) a scatter plot of
+    conservation against entropy with overlapping points jittered (the manuscript's `distribute_overlapping_points` in
+    `scatter_plot_generate.py` spreads identical points on a circle); (4) the structure of the reference receptor colored by
+    entropy; (5) later, to test: bootstrapping the plot, since the conserved/not call is binary and would give a spread.
+  - Colors (user, 2026-12-18): the points of the scatter plot are a heatmap of the entropy, blue low, red high, with a
+    midpoint the reader can move; the structure gets the same colors. Built for the plot as `src/lib/entropy-color.ts`
+    (`entropyColor`, tones of the site, one set per theme), scaled from 0 to log2 of the number of receptors. Points below the
+    minimum of receptors conserved are dimmed in grey, not hidden. Structure: not built yet.
+  - Built 2026-12-18 on Multi-Receptor Comparison, committed and pushed 2026-12-23 (user):
+    `src/components/ConservationEntropyPlot.tsx` (plot, controls on the right, area selection by dragging, a grid of cells for
+    10 receptors or fewer) and `src/components/structure/EntropyStructure.tsx` (the reference receptor colored by entropy;
+    residues above the thresholds and inside the area as spheres). Checked with tsc and lint only, not in a browser by me.
+    Before committing (user, 2026-12-18):
+    - [x] (2026-12-23) Reference the manuscript on the Cite Us page for this approach (`src/data/publications.ts`; the paper that describes
+      the family-wide conservation and entropy, `GPCR_classes_manuscript`) and in the explanation on the page.
+    - [x] (2026-12-23, user) Explain the approach better on the page: what a receptor counts as conserved, what the entropy is over, what the grid is,
+      how the minimum, the area and the midpoint work, how the numbers are made (as the info hints of the Superfamily Logo page).
+    - [x] Better axis titles (2026-12-23, user): "Group-wide Conservation (%)" and "Group-wide Entropy (bits)".
+    - [x] Area selection and grid tried in a browser (2026-12-23, 5 and 13 receptors).
+  - Added 2026-12-23 (user): Download SVG of the plot; the number of positions that pass both thresholds but are not shown because
+    the reference has a gap there, with the receptor that misses the fewest and a button to use it as the reference; the
+    structure shows the residues as C-alpha spheres, sticks of the side chains, or cartoon only.
+  - The same calculation serves the scatter plot of the Superfamily Logo page; only the groups (families there) and what counts
+    as a similar residue differ. Built 2026-12-18 as `src/lib/conservation-entropy.ts` (`summarizeColumn`, `callGroup`, a
+    `same` function for similar residues). Method of the manuscript: percent conserved = groups called conserved / all groups
+    (a gap counts as not conserved); entropy = Shannon entropy in bits of the first conserved residue of every group, gaps and
+    not-conserved groups included; the manuscript only used receptors with at least 26 orthologs.
+  - No check against the manuscript's label files (user, 2026-12-22: not needed).
+  - Closed 2026-12-23: built and pushed. The Superfamily Logo structure view waits for the review; FFAR1 is under *Next to implement*.
+- [x] **Structure viewer on the receptor pages and most tools.** AlphaFold model by default; possibly also a PDB entry or
+  the user's own file.
+  - Fetch structures when requested, do not store them (user). AlphaFold DB and RCSB PDB both allow requests from other
+    websites (checked 2026-12-16). Get the file address from the AlphaFold API, since it contains the model version. Read
+    the user's own file in the browser, without uploading it.
+  - AlphaFold uses the current UniProt sequence (e.g. 345 residues for OPSB, 348 on our page): map the 25 changed
+    receptors with the `uniprot_2025_02` column. Map PDB entries and user files by aligning their sequence to ours.
+  - Receptor pages done and reviewed 2026-12-17 (`src/components/structure/`): AlphaFold model, PDB entry or own file; colored by
+    conservation or entropy; conserved residues as spheres; other chains and ligands; alignment editor; PNG download.
+  - Next (user, 2026-12-17): add the viewer to more places. pLDDT coloring dropped (user, 2026-12-18: unclear what it adds).
+  - Differential Residue Conservation, decided 2026-12-17 (user): one viewer with a toggle between the two receptors, as the
+    snake plot; colored by the four categories only, in the tool's shared color map and with the form's threshold (no gradient,
+    no threshold slider); spheres for the categories the reader checks, all four by default; a PDB entry with chains of both
+    receptors (e.g. GABA-B1/B2) colors both chains by their own residues.
+  - Built 2026-12-17, pushed 2026-12-18 (`ComparisonStructure.tsx`, with the shared
+    `useStructure.ts` and `StructurePanel.tsx`; PNG legend in `src/lib/structure/legend.ts`). 
+  - No full-length AlphaFold DB model for CELR1, CELR2, CELR3, AGRG4 and AGRV1 (found 2026-12-16/17). Decided 2026-12-18 (user):
+    no ColabFold run; use the full-length GPCRdb AlphaFold2-Multistate models, inactive state, stored in
+    `public/structures/gpcrdb/` (GPCRdb gives no cross-origin access and serves ZIPs, so they cannot be fetched on request).
+    Checked: sequences identical to our pages, all seven helices formed, chain continuous. The active models have 19 to 216
+    chain breaks and are not used. GPCRdb warns that the placement of the domains relative to each other can be wrong. AGRV1 has
+    no GPCRdb model: keeps the AlphaFold DB model of isoform 2 (checked 2026-12-18: residues 21-1967 of the isoform are
+    identical to 4360-6306 of the page, so the GAIN domain and all seven helices are covered).
+  - B-factor column of the GPCRdb files (their model pages say so): GPCRdb generic numbers in the Cα atoms, pLDDT in the C
+    atoms. So pLDDT is there after all; mean over the helices of CELR1 is 62 and over its GAIN domain 45. Nothing in the viewer
+    reads the B-factor column, which colors by conservation or entropy.
+  - Loaded in the viewer 2026-12-18 (`gpcrdbModel`/`fetchGpcrdbModel` in `src/lib/structure/sources.ts`): for these four the
+    button reads "Load GPCRdb model" and the credit says the model is retrieved from GPCRdb, with the references below.
+    Not checked at runtime. License checked 2026-12-22 (docs.gpcrdb.org/legal_notice.html): CC BY 4.0,
+    redistribution allowed with credit and a link to the license. Both, and the sentence GPCRdb asks for, are below the structure.
+  - References (resolved through Crossref 2026-12-18): GPCRdb models, Pándy-Szekeres G. et al. "GPCRdb in 2023: state-specific
+    structure models using AlphaFold2 and new ligand resources", Nucleic Acids Research 51(D1):D395-D402, doi
+    10.1093/nar/gkac1013; method, Heo L. and Feig M. "Multi-state modeling of G-protein coupled receptors at experimental
+    accuracy", Proteins 90(11):1873-1885, doi 10.1002/prot.26382. Not on the Cite Us page (user, 2026-12-22): the
+    GPCRdb article is linked next to the structure.
+  - The ColabFold FASTA made before this decision (`ortholog_pipeline/colabfold/celsr_gain_to_cterm.fasta`) is not needed.
+  - Use Mol* instead of a viewer of our own (user, 2026-12-16); the old unpublished viewer was removed. Used later for
+    "Structure viewer of the shared motifs" (*Postponed*).
+  - Closed 2026-12-23 (user): on the receptor pages, Differential Residue Conservation and Multi-Receptor Comparison. The last
+    place, the Superfamily Logo page, waits for the review of the superfamily paper.
 - 2026-12-23 (confirmed done by the user)
   - **One sans-serif and one monospace font across the site (user, 2026-12-18).** Open Sans is stored in the repository
     since 2026-12-18 (`src/app/fonts/`; a Google Fonts fetch once failed a deploy). Still to do: `--font-mono` points at an
