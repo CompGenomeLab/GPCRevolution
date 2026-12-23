@@ -17,6 +17,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    date: '2026-12-23',
+    items: [
+      { text: 'Multi-Receptor Comparison extended with a conservation and entropy analysis, also shown on the structure of the reference receptor', href: '/tools/multi-receptor-comparison' },
+    ],
+  },
+  {
     date: '2026-12-18',
     items: [
       { text: 'Structure viewer in the Differential Residue Conservation tool', href: '/tools/receptor-comparison' },
