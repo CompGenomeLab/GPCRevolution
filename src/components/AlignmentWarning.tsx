@@ -4,7 +4,7 @@ import { alignmentWarning } from '@/lib/family-alignment';
 import { receptors } from '@/lib/receptors';
 
 /**
- * Warning in the form of a comparison tool as soon as a receptor with a temporary alignment is entered; nothing
+ * Warning in the form of a comparison tool as soon as a receptor with a temporary or misaligned position is entered; nothing
  * otherwise. `input`: gene names, comma-separated.
  */
 export default function AlignmentWarning({ input }: { input: string }) {
